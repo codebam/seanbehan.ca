@@ -40,15 +40,14 @@ const seanbehan = {
 		after: ' and ships to the edge.'
 	},
 	intro:
-		'Full-stack and systems engineer with professional experience since 2018. I daily-drive NixOS, write TypeScript and Rust, and ship production software in the open — a Wayland compositor with a custom Vulkan renderer, a federated Matrix homeserver on Cloudflare Workers, and a Telegram bot framework with 330 GitHub stars.',
+		'Full-stack and systems engineer since 2018. I daily-drive NixOS, write Rust and TypeScript, and ship open-source Linux graphics and Cloudflare Workers systems.',
 	writingLinkLabel: 'Read the writing',
 	email: 'sean@seanbehan.ca',
 	newsletter: {
 		...NEWSLETTER,
 		eyebrow: 'Email updates',
-		heading: 'New posts, straight to your inbox.',
-		blurb:
-			'Occasional notes from Sean — new writing, releases, and whatever I am taking apart. No spam, unsubscribe any time.',
+		heading: 'New posts, in your inbox.',
+		blurb: 'Occasional notes on new writing and releases. No spam.',
 		shortBlurb: 'Occasional notes from Sean. Unsubscribe any time.'
 	},
 	// The two lines below are the ones a hiring reader meets before the page:
@@ -67,7 +66,7 @@ const seanbehan = {
 	showResume: true,
 	availability: {
 		label: 'Open to work',
-		detail: 'Full-time Senior Full-Stack or Systems Engineer · remote, or GTA hybrid'
+		detail: 'Senior Full-Stack or Systems · remote or GTA hybrid'
 	},
 	// This origin is the one an employer reads, so its first ask is the résumé
 	// and its header leads with it. "Read the writing" moves to the quiet row
@@ -149,15 +148,14 @@ const codebam = {
 		after: ' — compositors, workers, and the odd bot.'
 	},
 	intro:
-		'Building software since 2018, most of it in public. I daily-drive NixOS, write Rust and TypeScript, and put the results on GitHub — a Wayland compositor with a custom Vulkan renderer, a federated Matrix homeserver on Cloudflare Workers, and open-source bots and tooling.',
+		'Building open-source software since 2018 on NixOS in Rust and TypeScript — Wayland compositors, Cloudflare Workers, and bots.',
 	writingLinkLabel: 'Writing',
 	email: 'codebam@codebam.ca',
 	newsletter: {
 		...NEWSLETTER,
 		eyebrow: 'Email updates',
 		heading: 'Follow the build by email.',
-		blurb:
-			'Occasional notes from Sean on new projects, releases and writing. No spam, unsubscribe any time.',
+		blurb: 'Occasional notes on new projects, releases, and writing. No spam.',
 		shortBlurb: 'Occasional notes from Sean. Unsubscribe any time.'
 	},
 	description:
