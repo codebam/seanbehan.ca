@@ -16,6 +16,11 @@
 const prefersReducedMotion = () =>
 	typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const supportsScrollViewTimeline = () =>
+	typeof CSS !== 'undefined' &&
+	typeof CSS.supports === 'function' &&
+	CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+
 export function initReveal() {
 	if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return;
 
@@ -51,4 +56,44 @@ export function initReveal() {
 	}
 }
 
+/**
+ * Fallback for browsers without native CSS scroll-driven view timelines.
+ * Native browsers animate `[data-scroll-card]` purely on the compositor thread
+ * via `animation-timeline: view()` in app.css; this observer mirrors the focal
+ * spotlight state only when that CSS capability is absent.
+ */
+export function initScrollCards() {
+	if (
+		prefersReducedMotion() ||
+		supportsScrollViewTimeline() ||
+		typeof IntersectionObserver === 'undefined'
+	) {
+		return;
+	}
+
+	const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-scroll-card]'));
+	if (cards.length === 0) return;
+
+	for (const card of cards) {
+		const rect = card.getBoundingClientRect();
+		const inFocus = rect.top < window.innerHeight * 0.82 && rect.bottom > window.innerHeight * 0.18;
+		card.classList.add(inFocus ? 'is-scroll-focused' : 'is-scroll-dim');
+	}
+
+	const observer = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				const node = entry.target as HTMLElement;
+				const active = entry.isIntersecting;
+				node.classList.toggle('is-scroll-focused', active);
+				node.classList.toggle('is-scroll-dim', !active);
+			}
+		},
+		{ rootMargin: '-18% 0px -18% 0px', threshold: 0.1 }
+	);
+
+	for (const card of cards) observer.observe(card);
+}
+
 initReveal();
+initScrollCards();

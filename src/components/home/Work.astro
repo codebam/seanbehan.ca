@@ -22,6 +22,8 @@ interface Props {
 
 const { projects } = Astro.props;
 const [lead, ...rest] = projects;
+const totalProjects = String(projects.length).padStart(2, '0');
+const formatIndex = (index: number) => `${String(index + 1).padStart(2, '0')} / ${totalProjects}`;
 
 /** "2026 · ★ 324" — only the facts a row actually has. The count is the
  *  row's one live number (github.ts refreshes it), which is why no other
@@ -53,7 +55,7 @@ const metaLine = (project: FeaturedProject) =>
 	{lead && (
 		<article
 			class="project-feature card studio-project"
-			data-reveal
+			data-scroll-card
 			style={{ '--project-plate': lead.mockupBackground }}
 		>
 			<a class="project-media" href={projectHref(`/projects/${lead.slug}`)}>
@@ -69,7 +71,10 @@ const metaLine = (project: FeaturedProject) =>
 				<SiblingMark href={projectHref(`/projects/${lead.slug}`)} overlay />
 			</a>
 			<div class="project-body">
-				<p class="project-meta">{metaLine(lead)}</p>
+				<p class="project-meta">
+					<span class="project-index">{formatIndex(0)}</span>
+					<span>{metaLine(lead)}</span>
+				</p>
 				<h3 class="project-title">
 					<a href={projectHref(`/projects/${lead.slug}`)}>
 						{lead.title}
@@ -113,8 +118,7 @@ const metaLine = (project: FeaturedProject) =>
 		{rest.map((project, i) => (
 			<article
 				class="project-card card studio-project"
-				data-reveal
-				data-reveal-delay={Math.min(i, 3) * 60}
+				data-scroll-card
 				style={{ '--project-plate': project.mockupBackground }}
 			>
 				<a class="project-media" href={projectHref(`/projects/${project.slug}`)}>
@@ -130,7 +134,10 @@ const metaLine = (project: FeaturedProject) =>
 					<SiblingMark href={projectHref(`/projects/${project.slug}`)} overlay />
 				</a>
 				<div class="project-body">
-					<p class="project-meta">{metaLine(project)}</p>
+					<p class="project-meta">
+						<span class="project-index">{formatIndex(i + 1)}</span>
+						<span>{metaLine(project)}</span>
+					</p>
 					<h3 class="project-title">
 						<a href={projectHref(`/projects/${project.slug}`)}>
 							{project.title}

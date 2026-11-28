@@ -172,6 +172,7 @@
 		--radius-lg: 22px;
 		--shadow-sm: 0 1px 2px rgb(36 33 29 / 0.05), 0 2px 5px rgb(36 33 29 / 0.06);
 		--shadow-md: 0 12px 30px rgb(36 33 29 / 0.1), 0 3px 8px rgb(36 33 29 / 0.05);
+		--shadow-lg: 0 24px 52px rgb(36 33 29 / 0.14), 0 6px 18px rgb(36 33 29 / 0.07);
 	}
 
 	@media (prefers-color-scheme: dark) {
@@ -206,6 +207,7 @@
 
 			--shadow-sm: 0 1px 2px rgb(0 0 0 / 0.28), 0 2px 5px rgb(0 0 0 / 0.24);
 			--shadow-md: 0 12px 30px rgb(0 0 0 / 0.38), 0 3px 8px rgb(0 0 0 / 0.28);
+			--shadow-lg: 0 26px 56px rgb(0 0 0 / 0.52), 0 8px 20px rgb(0 0 0 / 0.34);
 		}
 	}
 
@@ -1231,23 +1233,40 @@ html body .hero-lead {
 }
 
 /* Projects are objects on a workbench: a full-width image plate beside a
-   paper panel, stacked with enough air to read each one as a discrete study. */
+   paper panel, stacked with enough air to read each one as a discrete study.
+   overflow stays visible on the card itself so the scroll-spotlight halo on
+   ::after is never clipped; the media plate owns its own corner clipping. */
 html body .studio-project.studio-project {
+	position: relative;
 	display: grid;
 	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
 	min-height: 28rem;
-	overflow: hidden;
+	overflow: visible;
 	border: 1px solid var(--line-strong);
 	border-radius: var(--radius-lg);
 	background: var(--panel);
 	box-shadow: var(--shadow-sm);
 	transition:
-		transform 0.2s var(--ease-out-soft),
-		box-shadow 0.2s ease,
-		border-color 0.2s ease;
+		transform 0.22s var(--ease-out-soft),
+		box-shadow 0.22s ease,
+		border-color 0.22s ease;
+}
+html body .studio-project::after {
+	position: absolute;
+	inset: -1px;
+	z-index: 2;
+	border-radius: inherit;
+	border: 1.5px solid color-mix(in srgb, var(--accent) 62%, transparent);
+	box-shadow:
+		var(--shadow-lg),
+		inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent);
+	opacity: 0;
+	pointer-events: none;
+	content: '';
+	transition: opacity 0.28s var(--ease-out-soft);
 }
 html body .studio-project + .studio-project {
-	margin-top: 1.5rem;
+	margin-top: 1.75rem;
 }
 html body .studio-project .project-media {
 	position: relative;
@@ -1255,6 +1274,8 @@ html body .studio-project .project-media {
 	min-height: 0;
 	place-items: center;
 	overflow: hidden;
+	border-right: 1px solid var(--line);
+	border-radius: calc(var(--radius-lg) - 1px) 0 0 calc(var(--radius-lg) - 1px);
 	background: var(--project-plate, var(--bg));
 }
 html body .studio-project .project-media img {
@@ -1273,11 +1294,23 @@ html body .studio-project .project-body {
 	padding: clamp(1.5rem, 4vw, 3.5rem);
 }
 html body .studio-project .project-meta {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.65rem;
 	font-family: var(--font-ui);
 	font-size: 0.74rem;
 	font-weight: 650;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
+	color: var(--accent);
+}
+html body .studio-project .project-index {
+	padding: 0.16rem 0.5rem;
+	border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line-strong));
+	border-radius: 999px;
+	background: var(--accent-wash);
+	font-variant-numeric: tabular-nums;
 	color: var(--accent);
 }
 html body .studio-project .project-title {
@@ -1315,12 +1348,141 @@ html body .studio-project .project-links {
 	gap: 1.25rem;
 	margin-top: 1.5rem;
 }
-/* The card lifts, but the picture never scales: every edge stays visible. */
+/* The card lifts, but the picture never crops: hover composes on transform
+   while the scroll-spotlight timeline drives scale and translate separately. */
 @media (hover: hover) {
 	html body .studio-project:hover {
-		transform: translateY(-3px);
-		border-color: var(--line-strong);
+		transform: translateY(-4px);
+		border-color: color-mix(in srgb, var(--accent) 55%, var(--line-strong));
 		box-shadow: var(--shadow-md);
+	}
+	html body .studio-project:hover::after {
+		opacity: 1;
+	}
+}
+
+/* Selected work scroll spotlight: each card rises into full scale and lights
+   up its accent frame as it passes through the reading zone, then settles
+   back so the next card takes focus. Uses individual transform properties so
+   hover lift composes cleanly, and a shared named view-timeline so the card,
+   its spotlight halo, its mockup plate and its copy stay locked in phase. */
+@media (prefers-reduced-motion: no-preference) {
+	@keyframes studioCardFocus {
+		0% {
+			opacity: 0.42;
+			scale: 0.945;
+			translate: 0 32px;
+		}
+		25%,
+		75% {
+			opacity: 1;
+			scale: 1;
+			translate: 0 0;
+		}
+		100% {
+			opacity: 0.56;
+			scale: 0.965;
+			translate: 0 -14px;
+		}
+	}
+	@keyframes studioCardSpotlight {
+		0%,
+		18% {
+			opacity: 0;
+		}
+		30%,
+		70% {
+			opacity: 1;
+		}
+		82%,
+		100% {
+			opacity: 0;
+		}
+	}
+	@keyframes studioMediaSettle {
+		0% {
+			scale: 0.95;
+			translate: 0 12px;
+		}
+		30%,
+		70% {
+			scale: 1;
+			translate: 0 0;
+		}
+		100% {
+			scale: 0.975;
+			translate: 0 -10px;
+		}
+	}
+	@keyframes studioBodySettle {
+		0% {
+			opacity: 0.6;
+			translate: 0 18px;
+		}
+		26%,
+		74% {
+			opacity: 1;
+			translate: 0 0;
+		}
+		100% {
+			opacity: 0.72;
+			translate: 0 -8px;
+		}
+	}
+
+	@supports ((animation-timeline: view()) and (animation-range: entry)) {
+		html body .studio-project[data-scroll-card] {
+			view-timeline: --studio-card block;
+			animation: studioCardFocus auto linear both;
+			animation-timeline: --studio-card;
+			animation-range: cover 0% cover 100%;
+		}
+		html body .studio-project[data-scroll-card]::after {
+			animation: studioCardSpotlight auto linear both;
+			animation-timeline: --studio-card;
+			animation-range: cover 0% cover 100%;
+		}
+		html body .studio-project[data-scroll-card] .project-media img {
+			animation: studioMediaSettle auto linear both;
+			animation-timeline: --studio-card;
+			animation-range: cover 0% cover 100%;
+		}
+		html body .studio-project[data-scroll-card] .project-body {
+			animation: studioBodySettle auto linear both;
+			animation-timeline: --studio-card;
+			animation-range: cover 0% cover 100%;
+		}
+	}
+
+	/* Fallback for browsers without scroll-driven animations: reveal.ts toggles
+	   is-scroll-dim / is-scroll-focused via IntersectionObserver so each card
+	   still stands out as it enters the focal band. */
+	html body .studio-project.is-scroll-dim {
+		opacity: 0.62;
+		scale: 0.965;
+		translate: 0 18px;
+		transition:
+			opacity 0.45s var(--ease-out-soft),
+			scale 0.45s var(--ease-out-soft),
+			translate 0.45s var(--ease-out-soft),
+			transform 0.22s var(--ease-out-soft),
+			box-shadow 0.22s ease,
+			border-color 0.22s ease;
+	}
+	html body .studio-project.is-scroll-focused {
+		opacity: 1;
+		scale: 1;
+		translate: 0 0;
+		transition:
+			opacity 0.45s var(--ease-out-soft),
+			scale 0.45s var(--ease-out-soft),
+			translate 0.45s var(--ease-out-soft),
+			transform 0.22s var(--ease-out-soft),
+			box-shadow 0.22s ease,
+			border-color 0.22s ease;
+	}
+	html body .studio-project.is-scroll-focused::after {
+		opacity: 1;
 	}
 }
 
@@ -1407,6 +1569,9 @@ html body .studio-writing .writing-lead-more {
 	html body .studio-project .project-media {
 		height: auto;
 		aspect-ratio: 16 / 10;
+		border-right: 0;
+		border-bottom: 1px solid var(--line);
+		border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
 	}
 }
 @media (width < 48rem) {
@@ -1539,9 +1704,15 @@ html body .studio-writing .writing-lead-more {
 	}
 	.enter,
 	.reveal-in,
-	.reveal-pending {
+	.reveal-pending,
+	.studio-project[data-scroll-card] {
 		opacity: 1 !important;
 		transform: none !important;
+		scale: none !important;
+		translate: none !important;
+	}
+	.studio-project::after {
+		display: none !important;
 	}
 
 	/* The whole search form, not the field's div: hiding only the div left
