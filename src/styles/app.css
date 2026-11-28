@@ -420,10 +420,12 @@
 
 	/* The heading row shared by every content section: a title on the left, a
 	   count, link or note on the right, separated from the content below by a
-	   single hairline. */
+	   single hairline and a short studio-blue accent rule that draws in on
+	   reveal. */
 	.section-head,
 	.section-heading,
 	.archive-heading {
+		position: relative;
 		display: flex;
 		align-items: flex-end;
 		justify-content: space-between;
@@ -431,6 +433,18 @@
 		padding-bottom: 1rem;
 		margin-bottom: clamp(2rem, 4vw, 3rem);
 		border-bottom: 1px solid var(--line);
+	}
+	.section-head::after,
+	.section-heading::after,
+	.archive-heading::after {
+		position: absolute;
+		bottom: -1px;
+		left: 0;
+		width: 3.75rem;
+		height: 2px;
+		background: var(--accent);
+		transform-origin: left;
+		content: '';
 	}
 	.section-head > p,
 	.section-heading > p,
@@ -481,8 +495,17 @@
 		background: var(--accent-hover);
 		box-shadow: var(--shadow-md);
 	}
-	.btn:active {
-		transform: translateY(1px);
+	@media (hover: hover) {
+		.btn:hover,
+		.site-cta:hover,
+		.site-secondary:hover {
+			transform: translateY(-1.5px);
+		}
+	}
+	.btn:active,
+	.site-cta:active,
+	.site-secondary:active {
+		transform: translateY(0.5px);
 	}
 
 	/* Kumo's emphasis button, re-inked to the house pair.
@@ -496,12 +519,17 @@
 		background-color: var(--accent) !important;
 		background-image: none !important;
 		--tw-ring-color: transparent;
+		transition:
+			background-color 0.2s ease,
+			transform 0.16s var(--ease-out-soft),
+			box-shadow 0.2s ease;
 	}
 	.site-cta > span[aria-hidden='true'] {
 		display: none;
 	}
 	.site-cta:hover {
 		background-color: var(--accent-hover) !important;
+		box-shadow: var(--shadow-md);
 	}
 
 	/* Kumo's secondary button, re-inked to the studio paper/charcoal surface so
@@ -510,10 +538,17 @@
 		background-color: var(--panel) !important;
 		border: 1px solid var(--line-strong) !important;
 		--tw-ring-color: transparent;
+		transition:
+			background-color 0.2s ease,
+			border-color 0.2s ease,
+			color 0.2s ease,
+			transform 0.16s var(--ease-out-soft),
+			box-shadow 0.2s ease;
 	}
 	.site-secondary:hover {
 		background-color: var(--surface-alt) !important;
 		border-color: var(--accent) !important;
+		box-shadow: var(--shadow-md);
 	}
 
 	/* Kumo ships rounder, softer controls than the house style; every Kumo
@@ -545,11 +580,20 @@
 		color: var(--body);
 		border-bottom: 1px solid var(--line-strong);
 		padding-bottom: 2px;
-		transition: color 0.2s ease;
+		background-image: linear-gradient(var(--accent), var(--accent));
+		background-repeat: no-repeat;
+		background-position: 0 100%;
+		background-size: 0 1.5px;
+		transition:
+			color 0.2s ease,
+			border-color 0.2s ease,
+			background-size 0.24s var(--ease-out-soft);
 	}
-	.link-quiet:hover {
+	.link-quiet:hover,
+	.link-quiet:focus-visible {
 		color: var(--accent);
-		border-color: var(--accent);
+		border-color: transparent;
+		background-size: 100% 1.5px;
 	}
 
 	.link-accent {
@@ -1080,27 +1124,105 @@
 @keyframes fadeInUp {
 	from {
 		opacity: 0;
-		transform: translateY(8px);
+		transform: translateY(14px) scale(0.988);
 	}
 	to {
 		opacity: 1;
-		transform: translateY(0);
+		transform: translateY(0) scale(1);
+	}
+}
+
+@keyframes heroRise {
+	from {
+		translate: 0 10px;
+	}
+	to {
+		translate: 0 0;
+	}
+}
+
+@keyframes heroFadeUp {
+	from {
+		opacity: 0;
+		translate: 0 12px;
+	}
+	to {
+		opacity: 1;
+		translate: 0 0;
+	}
+}
+
+@keyframes heroTileIn {
+	from {
+		opacity: 0;
+		translate: 0 16px;
+		scale: 0.96;
+	}
+	to {
+		opacity: 1;
+		translate: 0 0;
+		scale: 1;
+	}
+}
+
+@keyframes drawRule {
+	from {
+		transform: scaleX(0);
+	}
+	to {
+		transform: scaleX(1);
 	}
 }
 
 .enter {
-	animation: fadeInUp 0.4s var(--ease-out-soft) both;
+	animation: fadeInUp 0.42s var(--ease-out-soft) both;
 	animation-delay: var(--enter-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* Hero entrance keeps the display headline at full opacity from frame zero
+	   so LCP is never delayed, while secondary copy and material swatches settle
+	   in with a crisp studio stagger. */
+	.hero-rise {
+		animation: heroRise 0.45s var(--ease-out-soft) both;
+	}
+	.hero-fade {
+		animation: heroFadeUp 0.48s var(--ease-out-soft) both;
+		animation-delay: var(--hero-delay, 0ms);
+	}
+	.material-grid > * {
+		animation: heroTileIn 0.5s var(--ease-out-soft) both;
+	}
+	.material-grid > :nth-child(1) {
+		animation-delay: 50ms;
+	}
+	.material-grid > :nth-child(2) {
+		animation-delay: 105ms;
+	}
+	.material-grid > :nth-child(3) {
+		animation-delay: 160ms;
+	}
+	.material-grid > :nth-child(4) {
+		animation-delay: 215ms;
+	}
+	.reveal-pending::after {
+		transform: scaleX(0);
+	}
+	.section-head.reveal-in::after,
+	.section-heading.reveal-in::after,
+	.archive-heading.reveal-in::after {
+		animation: drawRule 0.55s var(--ease-out-soft) 0.12s both;
+	}
 }
 
 /* `reveal-pending` is added by the reveal script (src/scripts/reveal.ts),
    never by markup, so content is visible when JS is not. */
 .reveal-pending {
 	opacity: 0;
-	transform: translateY(12px);
+	transform: translateY(14px) scale(0.988);
 }
 .reveal-in {
-	animation: fadeInUp 0.6s var(--ease-out-soft) both;
+	animation: fadeInUp 0.55s var(--ease-out-soft) both;
 	animation-delay: var(--reveal-delay, 0ms);
 }
 
@@ -1176,6 +1298,10 @@ html body .hero-lead {
 	border-radius: var(--radius);
 	background: var(--panel);
 	box-shadow: var(--shadow-sm);
+	transition:
+		transform 0.24s var(--ease-out-soft),
+		border-color 0.22s ease,
+		box-shadow 0.24s ease;
 }
 .material-grid > *::after {
 	position: absolute;
@@ -1186,6 +1312,23 @@ html body .hero-lead {
 	border-radius: 50%;
 	background: color-mix(in srgb, var(--accent) 12%, transparent);
 	content: '';
+	transition:
+		transform 0.35s var(--ease-out-soft),
+		background-color 0.25s ease;
+}
+@media (hover: hover) {
+	.material-grid > *:hover {
+		transform: translateY(-4px);
+		border-color: color-mix(in srgb, var(--accent) 55%, var(--line-strong));
+		box-shadow: var(--shadow-md);
+	}
+	.material-grid > *:hover::after {
+		transform: scale(1.22) translate(-5px, -5px);
+		background: color-mix(in srgb, var(--accent) 18%, transparent);
+	}
+	.material-grid > *:hover > span {
+		color: var(--accent);
+	}
 }
 .material-grid > :nth-child(1) {
 	background: var(--studio-sage);
@@ -1535,7 +1678,8 @@ html body .studio-writing .writing-lead-more {
 }
 @media (hover: hover) {
 	html body .studio-writing:hover {
-		transform: translateY(-3px);
+		transform: translateY(-4px);
+		border-color: color-mix(in srgb, var(--accent) 52%, var(--line-strong));
 		box-shadow: var(--shadow-md);
 	}
 }
@@ -1632,6 +1776,9 @@ html body .studio-writing .writing-lead-more {
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
 	::view-transition-old(root) {
 		animation: vtFadeOut 0.18s ease-in both;
 	}

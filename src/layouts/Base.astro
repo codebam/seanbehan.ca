@@ -445,9 +445,25 @@ const navItems = nav.map((item) => ({
 		position: sticky;
 		top: 0;
 		z-index: 50;
-		background: color-mix(in srgb, var(--bg) 88%, transparent);
-		backdrop-filter: blur(12px);
+		background: color-mix(in srgb, var(--bg) 86%, transparent);
+		backdrop-filter: blur(14px);
 		border-bottom: 1px solid var(--line);
+	}
+	@keyframes headerElevate {
+		to {
+			background: color-mix(in srgb, var(--panel) 92%, transparent);
+			border-bottom-color: var(--line-strong);
+			box-shadow: var(--shadow-sm);
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: scroll()) {
+			.site-header {
+				animation: headerElevate auto linear both;
+				animation-timeline: scroll(root block);
+				animation-range: 0px 48px;
+			}
+		}
 	}
 	.header-inner {
 		display: flex;
@@ -471,7 +487,14 @@ const navItems = nav.map((item) => ({
 		color: var(--accent);
 	}
 	.brand-dot {
+		display: inline-block;
 		color: var(--accent-warm);
+		transition: transform 0.24s var(--ease-out-soft);
+	}
+	@media (hover: hover) {
+		.brand:hover .brand-dot {
+			transform: scale(1.3);
+		}
 	}
 
 	.site-nav {
@@ -546,6 +569,19 @@ const navItems = nav.map((item) => ({
 		border: 1px solid var(--line);
 		border-radius: var(--radius);
 		box-shadow: var(--shadow-md);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.nav-menu[open] .nav-menu-panel {
+			opacity: 1;
+			translate: 0 0;
+			transition:
+				opacity 0.2s var(--ease-out-soft),
+				translate 0.22s var(--ease-out-soft);
+			@starting-style {
+				opacity: 0;
+				translate: 0 -8px;
+			}
+		}
 	}
 	.nav-menu-links {
 		display: flex;

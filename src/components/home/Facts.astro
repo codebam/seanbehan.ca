@@ -55,15 +55,26 @@ const facts = [
 		.stats-grid {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
+		.stats-grid > div + div {
+			border-left: 1px solid var(--line);
+			padding-left: 1.5rem;
+		}
 	}
 	.stat-value {
 		display: block;
 		font-family: var(--font-display);
 		font-size: clamp(1.5rem, 2.5vw, 1.9rem);
 		font-weight: 700;
+		font-variant-numeric: tabular-nums;
 		letter-spacing: -0.04em;
 		line-height: 1.1;
 		color: var(--text);
+		transition: color 0.2s ease;
+	}
+	@media (hover: hover) {
+		.stats-grid > div:hover .stat-value {
+			color: var(--accent);
+		}
 	}
 	.stat-label {
 		display: block;

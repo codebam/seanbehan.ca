@@ -41,6 +41,7 @@ const monthYear = (date: string) =>
 	{lead && (
 		<article class="writing-lead card studio-writing" data-reveal>
 			<p class="entry-meta">
+				<span class="writing-badge">Latest</span>
 				<time datetime={lead.meta.date}>{monthYear(lead.meta.date)}</time>
 				{lead.readingMinutes && <span>· {lead.readingMinutes} min read</span>}
 			</p>
@@ -95,6 +96,14 @@ const monthYear = (date: string) =>
 
 	.writing-lead {
 		padding: clamp(1.5rem, 3vw, 2.5rem);
+		border-top: 2.5px solid var(--accent);
+	}
+	.writing-badge {
+		padding: 0.14rem 0.5rem;
+		border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line-strong));
+		border-radius: 999px;
+		background: var(--accent-wash);
+		color: var(--accent);
 	}
 	.writing-lead-title {
 		max-width: 30ch;

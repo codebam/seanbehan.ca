@@ -173,10 +173,15 @@ newsletter form, using the light paper surface or the dark warm umber surface
 rather than an unrelated inversion. The legal, site and elsewhere lists remain
 explicit and accessible.
 
-**8. Motion.** Cards lift three pixels over 180ms. Text links draw a one-pixel
-underline over 180ms. The existing entrance ladder, reading progress and view
-transitions remain under 0.6s. All looping and transition motion is off under
-`prefers-reduced-motion`.
+**8. Motion.** Cards lift on hover and text links draw a studio-blue underline.
+Selected work cards run a compositor-only CSS scroll-driven view-timeline
+spotlight (`animation-timeline: view()`, with an `IntersectionObserver` fallback)
+so each card scales into full presence and illuminates its accent frame as it
+enters the reading zone. The hero settles with a zero-opacity-penalty headline
+rise and staggered material swatches, section headings draw a short accent rule,
+the sticky header elevates on scroll, and cross-document `@view-transition`
+bridges page navigations. All motion opts in under
+`prefers-reduced-motion: no-preference` and degrades cleanly with JS off.
 
 ---
 

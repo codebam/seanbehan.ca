@@ -65,16 +65,22 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 		<section class="hero studio-hero">
 			<div class="shell hero-inner">
 				<div>
-					<p class="eyebrow hero-eyebrow">{site.eyebrow}</p>
-					<p class="hero-byline">{site.byline}</p>
-					<h1 class="display display-xl hero-title">
+					<p class="eyebrow hero-eyebrow hero-fade" style="--hero-delay:20ms">
+						{site.eyebrow}
+					</p>
+					<p class="hero-byline hero-fade" style="--hero-delay:50ms">
+						{site.byline}
+					</p>
+					<h1 class="display display-xl hero-title hero-rise">
 						{site.headline.before}
 						<em>{site.headline.emphasis}</em>
 						{site.headline.after}
 					</h1>
-					<p class="hero-lead">{intro}</p>
+					<p class="hero-lead hero-fade" style="--hero-delay:90ms">
+						{intro}
+					</p>
 
-					<div class="hero-actions">
+					<div class="hero-actions hero-fade" style="--hero-delay:140ms">
 						<LinkButton
 							href={linkHref(primary)}
 							variant="primary"
@@ -123,7 +129,11 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 							<small>Distributed services</small>
 						</article>
 					</div>
-					<Availability availability={site.availability} />
+					{site.availability && (
+						<div class="hero-fade" style="--hero-delay:240ms">
+							<Availability availability={site.availability} />
+						</div>
+					)}
 				</aside>
 			</div>
 		</section>
@@ -216,15 +226,20 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 		position: absolute;
 		inset: 0;
 		z-index: -1;
-		background-image: conic-gradient(
-			from 45deg at 82% 18%,
-			color-mix(in srgb, var(--line) 60%, transparent) 0 25%,
-			transparent 0 50%,
-			color-mix(in srgb, var(--accent) 16%, transparent) 0 51%,
-			transparent 0 75%,
-			color-mix(in srgb, var(--line) 60%, transparent) 0
-		);
-		mask-image: linear-gradient(180deg, #000 0%, transparent 92%);
+		background-image:
+			radial-gradient(color-mix(in srgb, var(--line-strong) 38%, transparent) 1px, transparent 1px),
+			conic-gradient(
+				from 45deg at 82% 18%,
+				color-mix(in srgb, var(--line) 60%, transparent) 0 25%,
+				transparent 0 50%,
+				color-mix(in srgb, var(--accent) 18%, transparent) 0 51%,
+				transparent 0 75%,
+				color-mix(in srgb, var(--line) 60%, transparent) 0
+			);
+		background-size:
+			24px 24px,
+			100% 100%;
+		mask-image: linear-gradient(180deg, #000 0%, transparent 94%);
 		content: '';
 		pointer-events: none;
 	}
