@@ -78,3 +78,6 @@ __pycache__/
 
 # Claude Code's local settings and permissions.
 .claude/
+
+# Local visual verification screenshots.
+.previews/

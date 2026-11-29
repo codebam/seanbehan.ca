@@ -15,12 +15,13 @@ proposed, roughly ordered by value within each section.
 
 ## 1. Per-request cost (in progress)
 
-- [ ] Post page fetches the whole archive for nav (`src/pages/posts/[slug].astro:40`).
+- [ ] Post page fetches the whole archive for nav (`src/pages/posts/[slug].astro:70`).
       It needs ≤4 summaries (older/newer + 2 related) but pays for all ~24:
       full entry transfer plus body-text extraction per entry. Add a nav-only
       query (ordered slugs/titles + tags, reading time only for the selected
-      rows). Blocked on EmDash offering field selection — `getEmDashCollection`
-      returns whole entries, so the D1 payload is fixed until then.
+      rows). Blocked on EmDash offering field selection — verified on
+      `emdash@1.6.0` (`getEmDashCollection` still returns whole entries, with no
+      projection/field filter), so the D1 payload is fixed until then.
 - [x] Skip the shared bodies map where nobody reads it. `getPosts()` built a
       slug → full-text map on every call, but only `search.json` consumes it.
       `getPosts({ includeBodies: false })` now opts out; all list/detail/sitemap
@@ -54,7 +55,7 @@ proposed, roughly ordered by value within each section.
       does now, with no script involved.
 - [ ] Related fallback. **Declined:** the empty state is deliberate — siblings
       already cover recency, and a "related" row of unrelated posts misleads
-      (`src/pages/posts/[slug].astro:58-73`).
+      (`src/pages/posts/[slug].astro:82-104`).
 - [ ] Contact form. Investigated: `<Form id="…">` from
       `@emdash-cms/plugin-forms/ui` renders nothing when the form does not
       exist (`if (!form) return`), so embedding is safe — but the form itself,
@@ -114,9 +115,10 @@ proposed, roughly ordered by value within each section.
       post activity (updated, else published) instead. Covered in tests.
 - [ ] `managingEditor`/`webMaster` expose the raw email. **Kept:** RSS wants an
       address there and readers show the name beside it.
-- [ ] `twitter:site @seanwbehan` vs handle `codebam` (`src/layouts/Base.astro`, the `twitter:site` meta).
-      **Kept:** consistent with the author's long-standing handle; no evidence
-      it is wrong.
+- [x] `twitter:site @seanwbehan` vs handle `codebam` (`src/layouts/Base.astro`).
+      **Resolved Nov 2026 (`c3a0e9f`):** `twitter:site` and `twitter:creator`
+      metas were dropped from `src/layouts/Base.astro` because the handle
+      appears nowhere else on the site.
 - [x] `robots.txt` emitted two `User-agent: *` groups — mergeable per RFC 9309,
       but one group is the shape every crawler agrees on. The body now lives in
       `src/lib/robots.ts` (tested) and the route is three lines.
@@ -132,17 +134,17 @@ proposed, roughly ordered by value within each section.
 - [x] Search label mismatch fixed: the redundant `aria-label="Search posts"`
       is gone, so the visible `<label>Filter</label>` names the field
       (`src/components/PostSearch.astro`).
-- [ ] Portable Text images: EmDash's default renderer owns them (only `block`
-      and `code` are overridden); intrinsic dimensions/alt need verifying
-      against real content — could not check with an empty local DB.
-      **Verified Sept 2026** against the live archive (three posts carry an
-      image): the renderer emits `alt` from the block (empty when the source
-      has none) and `loading="lazy" decoding="async"`, but no `width`/`height`,
-      so every body image is a layout shift. Two content fixes belong in the
-      admin, not in code: the DDoS post inlines a 41 kB base64 PNG with no alt
-      text, and the Silverblue post embeds the full 2560×1440 screenshot
-      (204 kB) at column width. Overriding the renderer to carry dimensions
-      needs the media record to have them.
+- [ ] Portable Text images: **Code done (`6cfa50c`, `8fef515`, `147a850`);
+      production D1 content repair remains.** Both `src/pages/posts/[slug].astro`
+      and `src/pages/pages/[slug].astro` now override `image` with
+      `src/components/portable-text/Image.astro`, which emits `alt` (flagging
+      omissions with `data-alt-missing`), integer `width`/`height`, responsive
+      `srcset`/`sizes` from `variants`, `<figure>/<figcaption>` when captioned,
+      and eager/`fetchpriority="high"` on the first body image while keeping
+      later ones lazy. What remains belongs in production D1 / the admin
+      (`docs/content-repairs.md` C2–C3, `scripts/repair-post-paragraphs.mjs`):
+      replacing the DDoS post's inline 41 kB base64 PNG (missing alt) and
+      backfilling dimensions/variants on existing body image blocks.
 - [x] No 500 page (`src/pages/500.astro`): an unhandled error fell back to
       Astro's bare default. It now matches the 404, offers a retry and a report
       link, and is noindex.
