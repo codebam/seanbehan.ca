@@ -226,8 +226,11 @@ if [[ $WANT_TXT -eq 1 ]]; then
   txt=(
     "${common[@]}"
     # --standalone is what makes pandoc consult --template at all; the
-    # template is the whole file, header block included.
+    # template is the whole file, header block included. --wrap=none keeps each
+    # bullet on one line so ATS parsers and web form textareas do not inherit
+    # hard line breaks mid-sentence.
     --standalone
+    --wrap=none
     -t plain
     --template="$TXT_TEMPLATE"
     # The date moves to its own line and the hooks arrive as words rather

@@ -16,9 +16,9 @@ monofont: DejaVu Sans Mono
 # fallbackfont: DejaVu Serif    # second choice for the body face
 # fallbacksans: DejaVu Sans
 # fallbackmono: Liberation Mono
-nameTracking: 8                 # % letter-spacing, name
-titleTracking: 6                # % letter-spacing, section titles
-subtitleTracking: 8               # 16 wrapped "Rust" onto a second line in the 0.44-width header minipage
+nameTracking: 4                 # % letter-spacing, name (kept low so PDF extractors do not split words)
+titleTracking: 2                # % letter-spacing, section titles
+subtitleTracking: 0             # 0 prevents PDF text extractors from splitting small tracked letters
 
 # ---------- colour palette (HTML hex, no leading #) ----------
 # Open Studio Index keeps the PDF on white paper so it remains inexpensive to
@@ -34,7 +34,7 @@ linkcolor: 315DC5
 # ---------- behaviour ----------
 links: true             # clickable, colourised links
 icons: false            # true -> FontAwesome glyphs in the contact line
-# nofooter: true        # true -> drop the "Page 2 of 2" footer
+nofooter: true          # drop continuation footer so linear PDF extractors do not inject it mid-body
 
 # ---------- filter switches (filters/resume-entries.lua) ----------
 dash_lists: true                # "label + - item" lines -> real bullet lists
@@ -43,7 +43,8 @@ date_rows: true                 # right-align the italic line under a heading
 split_entries: true             # "Role · Company" -> role + accent company
 entry_separator: "·"
 inline_bullets: true            # collapse short bullet lists onto one line
-inline_bullet_max: 30           # "short" threshold, in characters
+inline_bullet_max: 40           # "short" threshold, in characters (40 covers Cloudflare product names)
+inline_bullet_join: ","         # comma-separated skills parse cleanly in ATS tokenizers
 uppercase_sections: false       # set true if headings are written lowercase
 build_contacts: true            # phone/email/website -> template header
 # plain_text is set true by build.sh for the .txt pass only: it moves the

@@ -234,8 +234,13 @@ local function with_class(attr, class)
                       attr.attributes)
 end
 
--- A middle-dot separator: accent coloured in LaTeX, plain text elsewhere.
+-- Separator between compacted items. Punctuation like `,` or `;` attaches to
+-- the preceding item with a single trailing space (and no `.resume-sep`
+-- margin), so comma-separated skill lines extract cleanly for ATS parsers.
 local function joiner()
+  if opt.inline_bullet_join == ',' or opt.inline_bullet_join == ';' then
+    return { pandoc.Str(opt.inline_bullet_join), pandoc.Space() }
+  end
   local out = { pandoc.Space() }
   emit_hook(out, 'sep', { pandoc.Str(opt.inline_bullet_join) },
             '\\resumeEntrySep{', '}')
@@ -349,9 +354,11 @@ local function entry_row(content, meta_inlines)
   end
 
   if meta_inlines and opt.date_rows then
-    -- \hfill is the flush-right machinery in TeX; on the page that column is
-    -- CSS's job, and the space it needs is not part of the text.
-    if opt.tex_markup then out[#out + 1] = pandoc.Space() end
+    -- Always emit a space before the meta column: TeX uses it before \hfill,
+    -- and HTML needs it so DOM text extraction / copy-paste does not glue the
+    -- employer name directly onto the date ("AssetDashApr 2021"). Flexbox in
+    -- app.css ignores the text-node whitespace visually.
+    out[#out + 1] = pandoc.Space()
     emit_hook(out, 'meta', meta_inlines,
               '\\hfill{}\\mbox{\\resumeEntryMeta{', '}}')
   end
@@ -513,7 +520,7 @@ local function normalise_contacts(meta)
     { 'phone',       nil,                            'phone' },
     { 'email',       function(v) return 'mailto:' .. v end,   'envelope' },
     { 'website',     function(v) return v end,       'globe' },
-    { 'linkedin',    function(v) return 'https://www.linkedin.com/in/' .. v end, 'linkedin' },
+    { 'linkedin',    function(v) return 'https://linkedin.com/in/' .. v end, 'linkedin' },
     { 'github',      function(v) return 'https://github.com/' .. v end,          'github' },
   }) do
     local v = meta_text(meta, spec[1])

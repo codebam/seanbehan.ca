@@ -1,121 +1,154 @@
 ---
 title: "SEAN BEHAN"
-subtitle: "Senior Full-Stack & Systems Engineer · TypeScript & Rust"
-location: "Greater Toronto Area"
+author: "Sean Behan"
+subtitle: "Senior Full-Stack & Systems Engineer | TypeScript & Rust"
+location: "Toronto, ON, Canada"
 email: "sean@seanbehan.ca"
 website: "https://seanbehan.ca"
 linkedin: "sean-behan"
 github: "codebam"
-abstract: "Senior full-stack and systems engineer shipping production software in TypeScript and Rust — from Cloudflare Workers edge services (a federated Matrix homeserver and a 330-star Telegram bot framework with ~1,500 monthly npm downloads) to a Rust Wayland compositor with a custom Vulkan renderer. Open to full-time Senior Full-Stack or Systems roles — remote, or GTA hybrid."
+keywords:
+  - TypeScript
+  - JavaScript
+  - Rust
+  - Full-Stack Engineer
+  - Systems Engineer
+  - Cloudflare Workers
+  - Distributed Systems
+  - Wayland
+  - Vulkan
+  - Linux
+  - NixOS
+  - React
+  - Next.js
+  - Node.js
+  - SQL
+  - CI/CD
+abstract: "Senior Full-Stack and Systems Engineer shipping production software in TypeScript and Rust, from distributed Cloudflare Workers edge services (a federated Matrix homeserver and a 330-star Telegram bot framework with ~1,500 monthly npm downloads) to a Rust Wayland compositor with a custom Vulkan renderer. Open to full-time Senior Full-Stack or Systems roles (remote or Toronto, ON)."
 ---
 
 # EXPERIENCE
 
-### Independent Developer · Open Source
+### Independent Software Engineer · Open Source
 *2021 – Present*
 
-- Architected @codebam/cf-workers-telegram-bot, a zero-dependency TypeScript Cloudflare Workers framework (330 stars, 214 forks, 120 npm releases, ~1,500 monthly downloads)
-- Ship distributed TypeScript services on Cloudflare Workers, Durable Objects, Workflows, D1, and R2 — including Matrix Workers (two-way matrix.org federation, 45,000-test suite)
-- Build Linux userspace systems in Rust on NixOS across 8+ public repos, including Viewport (Wayland compositor, 6 browser engines) and viewport-vulkan (standalone Vulkan renderer)
+- Architected and maintain @codebam/cf-workers-telegram-bot, a zero-dependency TypeScript framework for Cloudflare Workers (330 GitHub stars, 214 forks, 120 npm releases, ~1,500 monthly downloads)
+- Build and ship distributed TypeScript services on Cloudflare Workers, Durable Objects, Cloudflare Workflows, D1 (SQLite), and R2, including Matrix Workers with verified two-way matrix.org federation and a 45,000-test Vitest suite
+- Develop Linux userspace systems in Rust on NixOS across 8+ open-source repositories, including Viewport (Wayland compositor supporting 6 browser engines) and viewport-vulkan (standalone Vulkan renderer)
 
-### Sysadmin and Moderator · mstdn.ca
-*Jan. 2024 – Present*
+### Systems Administrator and Moderator · mstdn.ca
+*Jan 2024 – Present*
 
-- Operate a Mastodon instance serving 36,000+ users: upgrades, federation troubleshooting, and moderation across the Fediverse
+- Operate and maintain a production Mastodon instance serving 36,000+ users, managing version upgrades, ActivityPub federation troubleshooting, and moderation across the Fediverse
 
 ### Frontend Web Developer · AssetDash
-*Apr. 2021 – Oct. 2021*
+*Apr 2021 – Oct 2021*
 
-- Rebuilt the company site on Next.js, TypeScript, and React with Firebase, cutting bounce rate 15% and raising engagement 20%
+- Rebuilt the company web application with Next.js, TypeScript, React, and Firebase, reducing bounce rate by 15% and increasing user engagement by 20%
 
-### Development Intern · AVROD
-*Sep. 2019 – Apr. 2020*
+### Software Development Intern · AVROD
+*Sep 2019 – Apr 2020*
 
-- Built a web store with Django and MySQL
+- Built a full-stack e-commerce web store using Python, Django, and MySQL
 
 ### Assistant Automation Coordinator · Elections Canada
-*Oct. 2019*
+*Oct 2019*
 
-- Kept polling-station computer systems online through the 2019 federal election alongside a team of 10+
+- Maintained polling-station computer systems and technical operations through the 2019 Canadian federal election alongside a team of 10+
 
 ### IT Student Advisor · Trent University IT
-*May 2018 – Apr. 2020*
+*May 2018 – Apr 2020*
 
-- Diagnosed and repaired student and faculty machines across Windows and macOS
+- Diagnosed and repaired hardware and software issues on student and faculty systems across Windows and macOS
 
-# SELECTED WORK
+# PROJECTS
 
 ### Viewport & viewport-vulkan · Wayland Compositor & Vulkan Renderer
 *[github.com/codebam/viewport](https://github.com/codebam/viewport)*
 
-- Rust/Smithay Wayland compositor whose desktop shell is a web page across six interchangeable backends (chromium, webkitgtk, wpe, servoshell, cef, servo), with CSS flexbox tiling and a Nix flake building WPE WebKit from source
-- Authored [viewport-vulkan](https://github.com/codebam/viewport-vulkan), a standalone Vulkan renderer for Smithay: zero-copy DMA-BUF, drm_syncobj fences, vblank pacing, HDR/color management (wp-color-management-v1, wp-color-representation-v1, ICC LUTs), real-time background blur, and cross-GPU shadow buffers
-- Built RemoteDesktop, InputCapture, and Clipboard portals (libei with per-session consent), plus an in-tree lock screen, live settings panel, and screen magnifier
+- Engineered a Rust and Smithay Wayland compositor rendering a web-based desktop shell across six interchangeable browser backends (Chromium, WebKitGTK, WPE, ServoShell, CEF, Servo), with CSS flexbox tiling and a Nix flake building WPE WebKit from source
+- Authored [viewport-vulkan](https://github.com/codebam/viewport-vulkan), a standalone Vulkan graphics renderer for Smithay featuring zero-copy DMA-BUF import, drm_syncobj explicit sync fences, vblank pacing, HDR and color management (wp-color-management-v1, wp-color-representation-v1, ICC LUTs), real-time background blur, and cross-GPU shadow buffers
+- Implemented XDG Desktop Portals for RemoteDesktop, InputCapture, and Clipboard (libei with per-session consent), plus an in-tree lock screen, live settings panel, and screen magnifier
 
 ### Matrix Workers · Federated Matrix Homeserver
 *[github.com/codebam/matrix-workers](https://github.com/codebam/matrix-workers)*
 
-- Matrix homeserver on Cloudflare Workers (Hono, D1, R2, Durable Objects, Workflows) taken from a failing PoC to verified two-way matrix.org federation (invites, joins, backfill, E2EE, media) across room versions 1–12; live at codebam.ca
-- Implemented Matrix v1.19 + v1.20 work (delayed/sticky events, header-only Bearer auth), Sliding Sync (MSC3575/MSC4186), room v12 IDs (MSC4291/MSC4289), per-version redaction/signing, and an HTTP/1.1 TLS client over cloudflare:sockets for port-8448 peers
-- Hardened auth and federation (removed credential-free login, closed unauthenticated v2 join, gated registration behind single-use hashed tokens) while keeping the 45,000-test suite green
+- Engineered a federated Matrix homeserver on Cloudflare Workers (TypeScript, Hono, D1, R2, Durable Objects, Cloudflare Workflows) from a failing proof-of-concept to verified two-way matrix.org federation (invites, joins, backfill, end-to-end encryption (E2EE), remote media) across room versions 1–12; live at codebam.ca
+- Implemented Matrix v1.19 and v1.20 specifications (delayed and sticky events, header-only Bearer authentication), Sliding Sync (MSC3575, MSC4186), room v12 IDs (MSC4291, MSC4289), per-version event redaction and signing, and an HTTP/1.1 TLS client over cloudflare:sockets for port-8448 federation peers
+- Hardened authentication and federation security (removed credential-free login, closed unauthenticated v2 join path, gated registration behind single-use hashed invite tokens) while maintaining a passing 45,000-test Vitest suite
 
 ### seanbehan.ca · Personal Site & Storefront
 *[seanbehan.ca](https://seanbehan.ca)*
 
-- Astro and EmDash CMS on Cloudflare Workers with D1 and R2: server-rendered writing, Stripe storefront, and two site identities from one codebase with CI migrations
+- Built a server-rendered personal site, technical blog, and Stripe storefront with Astro, TypeScript, EmDash CMS, Cloudflare Workers, D1, and R2, serving two site identities from one codebase with automated GitHub Actions CI/CD migrations
 
 ### Tux Robot · Telegram Bot on Cloudflare Workers
 *[github.com/codebam/tux-robot](https://github.com/codebam/tux-robot)*
 
-- AI Telegram bot on one Cloudflare Worker (grammY, TypeScript, Svelte 5, Cloudflare AI, Tavily search and document retrieval); live at t.me/TuxRobot
+- Developed an AI-powered Telegram bot in a single Cloudflare Worker using TypeScript, grammY, Svelte 5, Cloudflare AI, and Tavily web search and document retrieval; live at t.me/TuxRobot
 
 ### Pastebin-R2 · Serverless Snippet Service
 *[github.com/codebam/pastebin-r2](https://github.com/codebam/pastebin-r2)*
 
-- Hono + R2 snippet service with REST API, read-enforced + hourly-cron TTL expiry, and syntax-highlighted views; live at paste.codebam.ca
+- Created a serverless snippet service with TypeScript, Hono, and Cloudflare R2 exposing a REST API, read-enforced and hourly-cron TTL expiry, and syntax-highlighted views; live at paste.codebam.ca
 
-# SKILLS
+# TECHNICAL SKILLS
 
-## LANGUAGES
-
-**Expert:**
-- TypeScript & JavaScript
+**Languages:**
+- TypeScript
+- JavaScript
 - Rust
 - Python
 - Nix
-- Shell
-
-**Proficient:**
+- Bash / Shell
+- SQL
 - C
 - Lua
-- SQL
 - Java
-- HTML & CSS
+- HTML
+- CSS
 
-## PLATFORMS AND FRAMEWORKS
-
-**Web:**
-- React & Next.js
-- Svelte 5 & Astro
+**Frontend & Web:**
+- React
+- Next.js
+- Svelte 5
+- Astro
 - Hono
+- Django
+- REST APIs
 - Web Extension API
+- Node.js
 
-**Systems:**
-- Wayland, Smithay & Vulkan
+**Cloud & Infrastructure:**
+- Cloudflare Workers
+- Cloudflare Pages
+- Durable Objects
+- Cloudflare Workflows
+- Cloudflare D1 (SQLite)
+- Cloudflare R2
+- Cloudflare KV
+- Firebase
+- MySQL
+- Stripe
+- GitHub Actions
+- CI/CD
+
+**Systems & DevOps:**
 - Linux
-- Nix & NixOS
-- Docker & Podman
-
-**Cloud:**
-- Cloudflare Workers & Pages
-- Durable Objects, Workflows & D1
-- R2 & KV storage
-- Stripe billing
+- NixOS
+- Wayland
+- Smithay
+- Vulkan
+- Docker
+- Podman
+- Git
+- Vitest
+- Automated Testing
 
 # EDUCATION
 
 ### Trent University
-*Peterborough, ON* | *2016 – 2023*
+*Peterborough, ON | 2016 – 2023*
 
 - Coursework toward an Honours B.Sc. in Computer Science
 
