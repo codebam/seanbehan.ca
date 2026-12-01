@@ -67,6 +67,9 @@ resume/out/
 resume/*.pdf
 resume/*.html
 resume/*.tex
+resume/cover-letter.md
+cover-letter.md
+cover-letter.pdf
 
 # resume/check-html-fragment.py is Python; running it by hand leaves bytecode
 # next to itself, which should not dirty the tree.

@@ -1,0 +1,324 @@
+%%%%% ------------------------------------------------------------------- %%%%%
+%%  cover-letter.latex -- a cover letter template for Pandoc matching
+%%  templates/resume.latex
+%%
+%%  Works with any Unicode engine: Tectonic (recommended), XeLaTeX, LuaLaTeX.
+%%
+%%  Minimal invocation:
+%%      pandoc cover-letter.md --template=templates/cover-letter.latex \
+%%        --metadata-file=metadata.yaml --lua-filter=filters/resume-entries.lua \
+%%        --pdf-engine=tectonic -o cover-letter.pdf
+%%
+%%  Shares all typography, colour, geometry, and header variables with
+%%  resume.latex, plus optional cover-letter front-matter keys:
+%%    date              letter date line
+%%    recipient         recipient name / hiring manager
+%%    company           company or organisation name
+%%    recipient_address list or string for recipient address lines
+%%    subject           optional "Re:" line
+%%    closing           optional sign-off (e.g. "Sincerely,")
+%%    signature         name under closing (falls back to author)
+%%
+%%  MAINTENANCE NOTE: pandoc expands template tokens (dollar-name-dollar and
+%%  the if/for forms) everywhere in this file, including inside LaTeX
+%%  comments. Never spell a real variable name that way in a comment -- it gets
+%%  substituted, and long values are re-wrapped, which breaks the comment.
+%%%%% ------------------------------------------------------------------- %%%%%
+
+\documentclass[%
+$if(papersize)$$papersize$$else$letter$endif$paper,10pt]{article}
+
+$if(fontsize)$\usepackage[fontsize=$fontsize$pt]{fontsize}$else$\usepackage[fontsize=10.5pt]{fontsize}$endif$
+
+%%%%% ------------------------------------------------------------------- %%%%%
+%%%%%  Colour
+%%%%% ------------------------------------------------------------------- %%%%%
+\usepackage[dvipsnames]{xcolor}
+\definecolor{resumeaccent}{HTML}{$if(accentcolor)$$accentcolor$$else$1F3A5F$endif$}
+\definecolor{resumeink}{HTML}{$if(inkcolor)$$inkcolor$$else$1A1D21$endif$}
+\definecolor{resumemuted}{HTML}{$if(mutedcolor)$$mutedcolor$$else$5C6672$endif$}
+\definecolor{resumerule}{HTML}{$if(rulecolor)$$rulecolor$$else$AEB7C0$endif$}
+\definecolor{resumelink}{HTML}{$if(linkcolor)$$linkcolor$$else$1F3A5F$endif$}
+
+%%%%% ------------------------------------------------------------------- %%%%%
+%%%%%  Fonts
+%%%%% ------------------------------------------------------------------- %%%%%
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+
+\newcommand{\resumeSetFace}[4]{%
+  \IfFontExistsTF{#2}{#1{#2}}{%
+    \IfFontExistsTF{#3}{#1{#3}}{%
+      \IfFontExistsTF{#4}{#1{#4}}{%
+        \typeout{cover-letter: font "#2" unavailable; using the engine default}%
+      }{}%
+    }{}%
+  }%
+}
+\resumeSetFace{\setmainfont}
+  {$if(mainfont)$$mainfont$$else$TeX Gyre Pagella$endif$}
+  {$if(fallbackfont)$$fallbackfont$$else$TeX Gyre Pagella$endif$}
+  {DejaVu Serif}
+\resumeSetFace{\setsansfont}
+  {$if(sansfont)$$sansfont$$else$TeX Gyre Heros$endif$}
+  {$if(fallbacksans)$$fallbacksans$$else$TeX Gyre Heros$endif$}
+  {DejaVu Sans}
+\resumeSetFace{\setmonofont}
+  {$if(monofont)$$monofont$$else$DejaVu Sans Mono$endif$}
+  {$if(fallbackmono)$$fallbackmono$$else$DejaVu Sans Mono$endif$}
+  {Liberation Mono}
+
+%%%%% ------------------------------------------------------------------- %%%%%
+%%%%%  Page geometry and paragraph rhythm
+%%%%% ------------------------------------------------------------------- %%%%%
+\usepackage[%
+$if(margin)$margin=$margin$$else$left=0.62in,right=0.62in,top=0.5in,bottom=0.62in$endif$%
+$if(top)$,top=$top$$endif$$if(bottom)$,bottom=$bottom$$endif$%
+$if(left)$,left=$left$$endif$$if(right)$,right=$right$$endif$%
+$for(geometry)$,$geometry$$endfor$,%
+nohead,headheight=0pt,footskip=0.26in]{geometry}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.75em}
+\linespread{1.06}
+\raggedbottom
+
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\tolerance=1400
+\emergencystretch=2.4em
+\clubpenalty=1000
+\widowpenalty=1000
+
+%%%%% ------------------------------------------------------------------- %%%%%
+%%%%%  Micro-typography & ornamental glyphs
+%%%%% ------------------------------------------------------------------- %%%%%
+\usepackage{microtype}
+\usepackage{ragged2e}
+\usepackage{amssymb}
+\usepackage{textcase}
+\usepackage{newunicodechar}
+\newcommand{\resumesymbol}[1]{\ensuremath{#1}}
+\newcommand{\resumestar}{\raisebox{-0.06em}{\scalebox{1.15}{\ensuremath{\bigstar}}}}
+\newunicodechar{★}{\textcolor{resumeaccent}{\resumestar}}
+\newunicodechar{☆}{\resumesymbol{\star}}
+\newunicodechar{✓}{\textcolor{resumeaccent}{\resumesymbol{\checkmark}}}
+\newunicodechar{✔}{\textcolor{resumeaccent}{\resumesymbol{\checkmark}}}
+\newunicodechar{●}{\resumesymbol{\bullet}}
+\newunicodechar{○}{\resumesymbol{\circ}}
+\newunicodechar{■}{\resumesymbol{\blacksquare}}
+\newunicodechar{□}{\resumesymbol{\square}}
+\newunicodechar{◆}{\resumesymbol{\blacklozenge}}
+\newunicodechar{♥}{\resumesymbol{\heartsuit}}
+\newunicodechar{☞}{\textbullet}
+
+%%%%% ------------------------------------------------------------------- %%%%%
+%%%%%  Section & list styling (if used in letter body)
+%%%%% ------------------------------------------------------------------- %%%%%
+\usepackage{titlesec}
+\usepackage{enumitem}
+
+\newcommand{\resumeSectionRule}{%
+  \par\nobreak\vskip 1.7pt\nointerlineskip
+  {\color{resumeaccent}\hrule height 0.95pt}%
+  \nointerlineskip\vskip 0.6pt
+  {\color{resumerule}\hrule height 0.25pt}%
+  \par\nobreak}
+
+\titleformat{\section}[hang]
+  {\normalfont\sffamily\bfseries\large\color{resumeaccent}%
+   \addfontfeatures{LetterSpace=$if(titleTracking)$$titleTracking$$else$6$endif$}}
+  {}{0pt}{}
+  [\resumeSectionRule]
+\titlespacing*{\section}{0pt}{1.05em plus 3pt minus 2pt}{0.62em plus 1pt}
+
+\titleformat{\subsection}[hang]
+  {\normalfont\sffamily\bfseries\small\color{resumeaccent}%
+   $if(subsectionTracking)$\addfontfeatures{LetterSpace=$subsectionTracking$}$endif$}
+  {}{0pt}{}
+\titlespacing*{\subsection}{0pt}{0.8em plus 2pt minus 2pt}{0.28em}
+
+\setlist[itemize]{%
+  topsep=2pt, partopsep=0pt, parsep=0pt, itemsep=2pt,%
+  leftmargin=1.25em, labelsep=0.45em,%
+  label=\textcolor{resumeaccent}{\small\textbullet}}
+\setlist[enumerate]{%
+  topsep=2pt, partopsep=0pt, parsep=0pt, itemsep=2pt,%
+  leftmargin=1.6em, labelsep=0.42em}
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}%
+  \setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
+
+%%%%% ------------------------------------------------------------------- %%%%%
+%%%%%  Header block (identical to resume.latex)
+%%%%% ------------------------------------------------------------------- %%%%%
+\newcommand{\resumeName}[1]{{\sffamily\bfseries\fontsize{$if(namesize)$$namesize$$else$21$endif$}{26}\selectfont
+  \color{resumeink}%
+  \addfontfeatures{LetterSpace=$if(nameTracking)$$nameTracking$$else$8$endif$}%
+  \MakeTextUppercase{#1}}}
+
+\newcommand{\resumeSubtitle}[1]{\par\nobreak\vskip 3pt
+  {\sffamily\mdseries\footnotesize\color{resumeaccent}%
+   \addfontfeatures{LetterSpace=$if(subtitleTracking)$$subtitleTracking$$else$16$endif$}%
+   #1\par}}
+
+\newif\ifresumecontact
+\newcommand{\resumeContact}[1]{%
+  \ifresumecontact
+    \textcolor{resumerule}{$if(contactSep)$$contactSep$$else$\ \textbar\ $endif$}\allowbreak
+  \else
+    \resumecontacttrue
+  \fi
+  \mbox{\sffamily\footnotesize\color{resumemuted}#1}}
+
+$if(icons)$
+\usepackage{fontawesome5}
+\newcommand{\resumeIcon}[1]{\textcolor{resumerule}{\faIcon{#1}}\,}
+$else$
+\newcommand{\resumeIcon}[1]{}
+$endif$
+
+%%%%% ------------------------------------------------------------------- %%%%%
+%%%%%  Hyperlinks
+%%%%% ------------------------------------------------------------------- %%%%%
+\usepackage[%
+  unicode, bookmarks=true, bookmarksnumbered=false, bookmarksopen=true,%
+  breaklinks=true, hypertexnames=false, pdfborder={0 0 0}]{hyperref}
+\hypersetup{%
+  colorlinks=$if(links)$$links$$else$true$endif$,%
+  linkcolor=resumelink,urlcolor=resumelink,citecolor=resumelink,%
+$if(title)$  pdftitle={$title$ — Cover Letter},
+$endif$$if(subtitle)$  pdfsubject={$subtitle$},
+$endif$$if(author)$  pdfauthor={$for(author)$$author$$sep$, $endfor$},
+$else$$if(title)$  pdfauthor={$title$},
+$endif$$endif$  pdfkeywords={$if(keywords)$$for(keywords)$$keywords$$sep$, $endfor$$else$cover letter$endif$}}
+\Urlmuskip=0mu plus 1mu\relax
+
+\newcommand{\resumeLink}[2]{\href{#1}{\textcolor{resumemuted}{#2}}}
+
+$if(highlighting-macros)$
+$highlighting-macros$
+$endif$
+
+$for(header-includes)$
+$header-includes$
+$endfor$
+
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+
+%%%%% ------------------------------------------------------------------- %%%%%
+%%%%%  Running footer for continuation pages
+%%%%% ------------------------------------------------------------------- %%%%%
+$if(nofooter)$
+\pagestyle{empty}
+\newcommand{\resumeFirstPage}{}
+$else$
+\usepackage{fancyhdr}
+\IfFileExists{lastpage.sty}%
+  {\usepackage{lastpage}\def\resumePageLast{~of \pageref{LastPage}}}%
+  {\def\resumePageLast{}}
+\pagestyle{fancy}%
+\fancyhf{}%
+\renewcommand{\headrulewidth}{0pt}%
+\renewcommand{\footrulewidth}{0.25pt}%
+\makeatletter
+\renewcommand{\footrule}{\hbox to\headwidth{\color{resumerule}\leaders\hrule height \footrulewidth\hfill}}
+\makeatother
+\fancyfoot[L]{{\sffamily\scriptsize\color{resumemuted}%
+  $if(title)$$title$$else$Cover Letter$endif$$if(subtitle)$\qquad·\qquad{}$subtitle$$endif$}}
+\fancyfoot[R]{{\sffamily\scriptsize\color{resumemuted}Page \thepage\resumePageLast}}
+\newcommand{\resumeFirstPage}{\thispagestyle{empty}}
+$endif$
+
+%%%%% ------------------------------------------------------------------- %%%%%
+%%%%%  Document
+%%%%% ------------------------------------------------------------------- %%%%%
+\begin{document}
+\color{resumeink}
+\resumeFirstPage
+
+\RaggedRight
+\setlength{\emergencystretch}{1.5em}
+
+%%%%% ---- Identity ------------------------------------------------------ %%%%%
+\begingroup
+\setlength{\parskip}{0pt}%
+\noindent\resumeName{$if(title)$$title$$else$Your Name$endif$}%
+$if(subtitle)$\resumeSubtitle{$subtitle$}$else$\par$endif$%
+\nobreak\vskip 3pt%
+\resumecontactfalse
+$if(contacts)$
+  $for(contacts)$\resumeContact{%
+    $if(contacts.icon)$\resumeIcon{$contacts.icon$}$endif$%
+    $if(contacts.url)$\resumeLink{$contacts.url$}%
+      {$if(contacts.text)$$contacts.text$$else$$contacts$$endif$}%
+    $else$$if(contacts.text)$$contacts.text$$else$$contacts$$endif$$endif$}%
+  $endfor$
+$else$
+  $if(location)$\resumeContact{\resumeIcon{location-dot}$location$}$endif$%
+  $if(phone)$\resumeContact{\resumeIcon{phone}$phone$}$endif$%
+  $if(email)$\resumeContact{\resumeIcon{envelope}\resumeLink{mailto:$email$}{$email$}}$endif$%
+  $if(website)$\resumeContact{\resumeIcon{globe}\resumeLink{$website$}{$website$}}$endif$%
+  $if(github)$\resumeContact{\resumeIcon{github}\resumeLink{https://github.com/$github$}{$github$}}$endif$%
+  $if(linkedin)$\resumeContact{\resumeIcon{linkedin}\resumeLink{https://linkedin.com/in/$linkedin$}{$linkedin$}}$endif$%
+$endif$
+\par\nobreak\vskip 4.5pt\nointerlineskip
+{\color{resumeaccent}\hrule height 1.7pt}%
+\nointerlineskip\vskip 1.2pt
+{\color{resumerule}\hrule height 0.3pt}%
+\par\nobreak\vskip 1.6em
+\endgroup
+
+$if(date)$
+%%%%% ---- Date & Recipient ---------------------------------------------- %%%%%
+\begingroup
+\setlength{\parskip}{0pt}%
+{\sffamily\small\color{resumemuted}$date$\par}%
+$if(recipient)$\vskip 0.7em{\sffamily\bfseries\color{resumeink}$recipient$\par}$endif$%
+$if(company)${\sffamily\color{resumeaccent}$company$\par}$endif$%
+$if(recipient_address)${\sffamily\small\color{resumemuted}$for(recipient_address)$$recipient_address$$sep$\\$endfor$\par}$endif$%
+\par\nobreak\vskip 1.1em
+\endgroup
+$else$
+$if(recipient)$
+\begingroup
+\setlength{\parskip}{0pt}%
+{\sffamily\bfseries\color{resumeink}$recipient$\par}%
+$if(company)${\sffamily\color{resumeaccent}$company$\par}$endif$%
+$if(recipient_address)${\sffamily\small\color{resumemuted}$for(recipient_address)$$recipient_address$$sep$\\$endfor$\par}$endif$%
+\par\nobreak\vskip 1.1em
+\endgroup
+$else$
+$if(company)$
+\begingroup
+\setlength{\parskip}{0pt}%
+{\sffamily\bfseries\color{resumeaccent}$company$\par}%
+$if(recipient_address)${\sffamily\small\color{resumemuted}$for(recipient_address)$$recipient_address$$sep$\\$endfor$\par}$endif$%
+\par\nobreak\vskip 1.1em
+\endgroup
+$endif$
+$endif$
+$endif$
+
+$if(subject)$
+\begingroup
+\setlength{\parskip}{0pt}%
+{\sffamily\bfseries\color{resumeaccent}Re:\ \color{resumeink}$subject$\par}%
+\par\nobreak\vskip 0.9em
+\endgroup
+$endif$
+
+%%%%% ---- Body ---------------------------------------------------------- %%%%%
+$body$
+
+$if(closing)$
+\par\nobreak\vskip 0.9em
+$closing$\par
+$if(signature)$\vskip 0.5em{\sffamily\bfseries\color{resumeink}$signature$\par}$else$$if(author)$\vskip 0.5em{\sffamily\bfseries\color{resumeink}$author$\par}$endif$$endif$
+$endif$
+\end{document}

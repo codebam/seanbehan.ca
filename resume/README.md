@@ -8,7 +8,9 @@ writing the document and about the knobs that change how it looks.
 
 ```bash
 npm run resume                    # from the repo root; all three outputs into resume/out/
+nix run .#cover-letter            # from the repo root; cover-letter.md -> cover-letter.pdf
 ./build.sh                        # from here; all three outputs into .
+./build.sh --cover-letter         # from here; cover-letter.md -> cover-letter.pdf
 ./build.sh --html --outdir /tmp/o # just the fragment: pandoc, no TeX, no bundle
 ./build.sh --txt --outdir /tmp/o  # just the plain text: pandoc, no TeX, no bundle
 ./build.sh --pdf --keep-tex       # just the PDF, and the .tex it came from

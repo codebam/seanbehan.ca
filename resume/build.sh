@@ -8,6 +8,8 @@
 #   ./build.sh --txt                 only the plain text (needs pandoc alone)
 #   ./build.sh -o out.pdf            name the PDF; the fragment lands beside it
 #   ./build.sh -i other.md           custom input
+#   ./build.sh --cover-letter        cover-letter.md -> cover-letter.pdf
+#   ./build.sh -t templates/x.latex  custom LaTeX template
 #   ./build.sh --font "TeX Gyre Heros"  override the body font
 #   ./build.sh --open                also open the PDF in the browser
 #   ./build.sh --keep-tex            keep the generated .tex for debugging
@@ -45,6 +47,7 @@ USE_NIX=1
 WANT_PDF=1
 WANT_HTML=1
 WANT_TXT=1
+DEFAULT_INPUT="resume.md"
 INPUT=""
 OUTPUT=""
 HTML_OUTPUT=""
@@ -60,6 +63,8 @@ while [[ $# -gt 0 ]]; do
     -o|--output)   OUTPUT="$2"; shift 2 ;;
     --html-output) HTML_OUTPUT="$2"; shift 2 ;;
     -O|--outdir)   OUTDIR="$2"; shift 2 ;;
+    -t|--template) TEMPLATE="$2"; shift 2 ;;
+    --cover-letter) TEMPLATE="$ROOT/templates/cover-letter.latex"; DEFAULT_INPUT="cover-letter.md"; WANT_PDF=1; WANT_HTML=0; WANT_TXT=0; shift ;;
     --pdf)         WANT_PDF=1; WANT_HTML=0; WANT_TXT=0; shift ;;
     --html)        WANT_PDF=0; WANT_HTML=1; WANT_TXT=0; shift ;;
     --txt)         WANT_PDF=0; WANT_HTML=0; WANT_TXT=1; shift ;;
@@ -75,7 +80,7 @@ done
 # ---------------------------------------------------------------- paths
 # Named after the input, in the cwd, unless something above said otherwise;
 # the fragment and the text always default to sitting beside the PDF.
-[[ -n "$INPUT" ]] || { INPUT="$HERE/resume.md"; [[ -f "$INPUT" ]] || INPUT="$ROOT/resume.md"; }
+[[ -n "$INPUT" ]] || { INPUT="$HERE/$DEFAULT_INPUT"; [[ -f "$INPUT" ]] || INPUT="$ROOT/$DEFAULT_INPUT"; }
 [[ -f "$INPUT" ]] || die "no such input file: $INPUT"
 NAME="$(basename -- "${INPUT%.*}")"
 [[ -n "$OUTPUT" ]] || OUTPUT="$HERE/$NAME.pdf"

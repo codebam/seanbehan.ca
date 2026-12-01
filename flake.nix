@@ -67,35 +67,43 @@
           resume-toolchain = resumeToolchain;
         };
 
-        apps = {
-          # nix run .#resume                     -> resume.pdf + resume.html in cwd
-          # nix run .#resume -- --outdir out     -> ...into out/
-          # nix run .#resume -- --pdf --open     -> only the PDF, then look at it
-          #
-          # The script is found relative to the caller's directory rather than
-          # the flake's: referencing `${self}` here would copy the whole working
-          # tree, node_modules included, into the store on every run.
-          resume = {
-            type = "app";
-            program = toString (
-              pkgs.writeShellScript "resume-build" ''
-                set -eu
+        apps =
+          let
+            mkBuildApp =
+              name: defaultArgs:
+              {
+                type = "app";
+                program = toString (
+                  pkgs.writeShellScript name ''
+                    set -eu
 
-                PATH="${pkgs.lib.makeBinPath resumeTools}:$PATH"
-                XDG_DATA_DIRS="${resumeToolchain}/share:''${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
-                export PATH XDG_DATA_DIRS
+                    PATH="${pkgs.lib.makeBinPath resumeTools}:$PATH"
+                    XDG_DATA_DIRS="${resumeToolchain}/share:''${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+                    export PATH XDG_DATA_DIRS
 
-                for script in "$PWD/resume/build.sh" "$PWD/build.sh"; do
-                  if test -f "$script"; then
-                    exec "$script" "$@"
-                  fi
-                done
-                echo "nix run .#resume: no resume/build.sh in $PWD — run it from the repo root" >&2
-                exit 1
-              ''
-            );
+                    for script in "$PWD/resume/build.sh" "$PWD/build.sh"; do
+                      if test -f "$script"; then
+                        exec "$script" ${defaultArgs} "$@"
+                      fi
+                    done
+                    echo "nix run .#${name}: no resume/build.sh in $PWD — run it from the repo root" >&2
+                    exit 1
+                  ''
+                );
+              };
+          in
+          {
+            # nix run .#resume                     -> resume.pdf + resume.html in cwd
+            # nix run .#resume -- --outdir out     -> ...into out/
+            # nix run .#resume -- --pdf --open     -> only the PDF, then look at it
+            #
+            # The script is found relative to the caller's directory rather than
+            # the flake's: referencing `${self}` here would copy the whole working
+            # tree, node_modules included, into the store on every run.
+            resume = mkBuildApp "resume-build" "";
+            # nix run .#cover-letter               -> cover-letter.pdf in cwd
+            cover-letter = mkBuildApp "cover-letter-build" "--cover-letter";
           };
-        };
       }
     );
 }
