@@ -1,35 +1,41 @@
-// Worker entry: Astro's fetch handler plus EmDash's scheduled() handler, which
-// the Cron Trigger in wrangler.jsonc drives. PluginBridge is the sandbox
-// Durable Object, re-exported here so its binding resolves.
+// Worker entry: EmDash's WorkerEntrypoint, extended for the one route EmDash
+// does not own.
+//
+// Extending EmDashWorker rather than spreading the legacy object export is what
+// keeps scheduled Workers Cache purges working: EmDash's cron handler clears
+// the site's Cache tags through a call back into `emdashInvalidateCache` on the
+// default entrypoint, and that call only resolves when the default export is
+// EmDashWorker or a subclass of it. The object export still runs the schedule,
+// but its purges stop at the co-editing rooms and the plugin bridge — while
+// `docs/edge-caching.md` promises a targeted purge on the strength of the
+// `Astro.cache.set()` hints in every page.
 //
 // `/mcp` is answered here, before the Astro pipeline. MCP is a protocol
 // surface rather than a page: the endpoint keeps its own headers, its own
 // no-store policy and its own JSON-RPC errors instead of inheriting the page
 // middleware's cache and content negotiation.
-import emdashWorker from '@emdash-cms/cloudflare/worker';
+import { EmDashWorker } from '@emdash-cms/cloudflare/worker';
 import { handleMcp, type McpEnv } from './lib/mcp/handler';
 
+// The sandbox Durable Object, re-exported so its binding resolves. Rooms are
+// not exported because this site does not enable co-editing: wrangler.jsonc
+// binds no EMDASH_ROOMS, so EmDash's own fetch forwards nothing.
 export { PluginBridge } from '@emdash-cms/cloudflare/worker';
 
-/** The bindings the MCP route reads, beside whatever Astro receives. */
-type WorkerEnv = McpEnv & Record<string, unknown>;
-
-/** The subset of workerd's execution context the Astro handler uses. */
-type WorkerContext = {
-	waitUntil(promise: Promise<unknown>): void;
-	passThroughOnException(): void;
-};
-
-const astroFetch = emdashWorker.fetch as unknown as (
-	request: Request,
-	env: WorkerEnv,
-	ctx: WorkerContext
-) => Response | Promise<Response>;
-
-export default {
-	...emdashWorker,
-	fetch(request: Request, env: WorkerEnv, ctx: WorkerContext): Response | Promise<Response> {
-		if (new URL(request.url).pathname === '/mcp') return handleMcp(request, env);
-		return astroFetch(request, env, ctx);
+export default class extends EmDashWorker {
+	async fetch(request: Request): Promise<Response> {
+		if (new URL(request.url).pathname === '/mcp') {
+			// `this.env` holds the bindings at runtime — WorkerEntrypoint's
+			// constructor receives them — but not in the types: src/env.d.ts
+			// declares `cloudflare:workers` by hand to keep the full Workers
+			// types out of the client scripts, and that declaration replaces the
+			// runtime module's own, so the WorkerEntrypoint this class inherits
+			// from types as an empty base and every read of `this` fails. The
+			// cast restores what the ambient typing drops.
+			return handleMcp(request, (this as unknown as { env: McpEnv }).env);
+		}
+		// Everything else — page renders, the admin and API, and the room
+		// upgrades EmDash's fetch forwards before Astro runs.
+		return super.fetch(request);
 	}
-};
+}

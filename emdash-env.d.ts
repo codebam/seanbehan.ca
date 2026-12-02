@@ -25,6 +25,7 @@ export interface Page {
   slug: string | null;
   status: string;
   title: string;
+  excerpt?: string;
   content?: PortableTextBlock[];
   createdAt: Date;
   updatedAt: Date;
