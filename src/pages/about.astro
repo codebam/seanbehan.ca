@@ -17,6 +17,27 @@ const notes = [
 	}
 ];
 
+/**
+ * How the work is done, in three lines a hiring manager can read in five
+ * seconds. Shared copy rather than site data: true on both origins, the way
+ * the notes above are — a difference between the front doors belongs in
+ * site.data.js, and this is not one.
+ */
+const principles = [
+	{
+		title: 'Small systems, named failure modes',
+		copy: 'I prefer systems small enough to inspect end to end, with their failure modes named in the design rather than discovered in production.'
+	},
+	{
+		title: 'Proof ships with the work',
+		copy: 'Tests, live deployments, and federation reports come with the code. A claim on this site has a receipt — the numbers on the home page link to where they are counted.'
+	},
+	{
+		title: 'Reproducible by default',
+		copy: 'Nix flakes and declarative configuration mean the environment builds the same way every time, on my machine and yours.'
+	}
+];
+
 const destinations = [
 	{
 		label: 'GitHub projects and source code',
@@ -87,6 +108,29 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 			</p>
 		)}
 	</Masthead>
+
+	{/* The answer to "what is this person like to work with", first among the
+	    page's sections: three habits, not a values wall. It opens the page's
+	    panel/panel-alt alternation the way the notes used to open it. */}
+	<section class="section principles panel-alt">
+		<div class="shell">
+			<div class="section-heading" data-reveal>
+				<h2 class="display display-lg">How I work</h2>
+				<p>Three habits behind the projects</p>
+			</div>
+			<ol class="principles-grid" role="list">
+				{principles.map((principle, i) => (
+					<li data-reveal data-reveal-delay={i * 50}>
+						<span class="principles-index" aria-hidden="true">
+							{String(i + 1).padStart(2, '0')}
+						</span>
+						<h3>{principle.title}</h3>
+						<p>{principle.copy}</p>
+					</li>
+				))}
+			</ol>
+		</div>
+	</section>
 
 	<section class="section notes panel">
 		<div class="shell">
@@ -195,9 +239,50 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 	.destination-list a:focus-visible .destination-arrow {
 		transform: translateX(3px);
 	}
+	/* The habits, as the material grid's grammar turned inside out: an index,
+	   a title, one sentence. Square corners and offset numerals keep it in the
+	   same family as the home page's study grid. */
+	.principles-grid {
+		display: grid;
+		gap: 1.25rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.principles-grid li {
+		padding: 1.5rem;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow-sm);
+	}
+	.principles-index {
+		display: block;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		color: var(--accent);
+	}
+	.principles-grid h3 {
+		margin-top: 0.5rem;
+		font-size: 1.1rem;
+		font-weight: 600;
+		letter-spacing: -0.015em;
+		line-height: 1.3;
+	}
+	.principles-grid p {
+		margin-top: 0.5rem;
+		font-size: 0.95rem;
+		line-height: 1.65;
+		color: var(--body);
+	}
 	@media (width >= 48rem) {
 		.notes-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.principles-grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
 </style>
