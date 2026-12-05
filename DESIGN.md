@@ -71,6 +71,9 @@ umber band in dark, not an unrelated inversion.
   `--shadow-*`), so a future direction swaps them the way it swaps colours.
 - Shiki tokens, prose, buttons, inputs, scrollbars, selection, résumé and print
   styles are token-derived.
+- The hero's material-study grid and the hiring variant's site card read one
+  list, `src/lib/materials.ts`; the card is not allowed its own copy, because
+  a copy is how a surface ends up speaking last season's design.
 - Cards lift by three pixels on hover; text links draw a one-pixel underline.
   Both are disabled under `prefers-reduced-motion`.
 - Variant differences remain copy and ordering in `site.data.js`.
@@ -163,6 +166,11 @@ editor each carry a different illustrated visual language. This is intentionally
 not a terminal directory: the pictures are evidence of shipped work, and the
 warmer card surface keeps the page approachable.
 
+Between the title and the story, every card carries one `outcome` line — a
+verifiable receipt drawn from the same table: a third-party federation result,
+a dependency count, a live deployment. The skimmer gets the evidence; the
+reader gets the explanation in that order.
+
 **4. Writing is a set of notes.** `Latest writing` uses a lead card and a
 responsive grid with the same surface, hairline and restrained lift. The archive
 keeps its server-rendered rows and JS-off search behavior.
@@ -170,15 +178,24 @@ keeps its server-rendered rows and JS-off search behavior.
 **5. The facts strip is proof, not telemetry.** Four values use display type and
 the normal ink colour; labels stay quiet. The strip proves experience, output
 and stack before the work asks for a deeper read.
+The three counts link to their receipts — the résumé, the archive, the
+repository list — and the fourth cell, being a word, links nowhere. A number
+without a source is telemetry; proof is the point of the strip.
 
 **6. About is a working manifesto.** The portrait, biography, availability and
 working-notes cards share the page's warm paper surface. The page states how the
 work is done, not just where it has been.
+It opens with `How I work`: three habits — small systems with named failure
+modes, proof that ships with the work, reproducibility by default — in the
+material grid's grammar turned inside out, so the answer to "what is this
+person like to work with" is the first section, not a buried paragraph.
 
 **7. The footer is a paper/umber band.** It keeps the real link lists and
 newsletter form, using the light paper surface or the dark warm umber surface
 rather than an unrelated inversion. The legal, site and elsewhere lists remain
 explicit and accessible.
+Its base line states the site's discipline where a technical employer looks for
+it: works with JavaScript off, AA contrast.
 
 **8. Motion.** Cards lift on hover and text links draw a cobalt underline.
 Selected work cards run a compositor-only CSS scroll-driven view-timeline
@@ -189,6 +206,16 @@ rise and staggered material swatches, section headings draw a short accent rule,
 the sticky header elevates on scroll, and cross-document `@view-transition`
 bridges page navigations. All motion opts in under
 `prefers-reduced-motion: no-preference` and degrades cleanly with JS off.
+
+**9. The close, and the machine reader.** Every post ends with one quiet ask —
+`site.postCta` — between the prose and the related rows: the hiring origin
+offers the résumé, the handle's points at the code and the writing. One ask; a
+second between there and the footer would read as pressure. The frame carries
+`Person` JSON-LD on every page — name, role, and the identities the footer
+already prints — so a crawler or an assistant an employer might ask learns the
+person without inferring them from prose. The hiring variant's site card draws
+the hero's material study as a chip row, from the same list the grid reads; the
+handle's card stays plain.
 
 ---
 
