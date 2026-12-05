@@ -19,6 +19,13 @@ export interface SiteConfig {
 	name: string;
 	/** Home page <title>. */
 	title: string;
+	/**
+	 * The role as Person schema and any machine reader should name it. Kept
+	 * apart from `title`, which carries the page-title brand form, because
+	 * the two want different strings: a schema job title is a phrase, a
+	 * page title is a name plus a phrase.
+	 */
+	jobTitle: string;
 	/** Small caps line above the byline. */
 	eyebrow: string;
 	/** The line under it — who and where. */
@@ -77,7 +84,25 @@ export interface SiteConfig {
 	 * the contact page answers that question too late. `null` is the handle
 	 * variant, which pitches the code and has no status to declare.
 	 */
-	availability: { label: string; detail: string } | null;
+	availability: {
+		label: string;
+		detail: string;
+		/**
+		 * One concrete sentence beside the status — what the work is right
+		 * now, so the box answers "and what are you doing about it?" as
+		 * well as "are you available?". Optional: the handle variant has no
+		 * status box at all, and a status without a present to show still
+		 * renders the box alone.
+		 */
+		currently?: string;
+	} | null;
+	/**
+	 * The quiet ask that closes every post. A reader who finishes an article
+	 * is one decision away from closing the tab; the post should say what
+	 * that decision is before they make it. Resolved through `linkHref`, so
+	 * the action may point at the sibling origin.
+	 */
+	postCta: { heading: string; line: string; action: SiteLink };
 	/** The hero's primary button. Resolved through `linkHref`. */
 	primaryAction: SiteLink;
 	/**

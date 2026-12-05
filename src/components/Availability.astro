@@ -9,6 +9,10 @@
  *
  * The dot is a mark, not an indicator: it does not pulse. A live status light
  * is a dashboard's grammar, and the site is deliberately calm.
+ *
+ * `currently` is the optional third line — what is in flight right now, so
+ * the box answers "are you available?" and "and what are you doing about it?"
+ * in one read. It is data, and it moves when the projects it names move.
  */
 import type { SiteConfig } from '../lib/site';
 
@@ -25,6 +29,9 @@ const { availability } = Astro.props;
 		<span class="availability-text">
 			<strong>{availability.label}</strong>
 			<span class="availability-detail">{availability.detail}</span>
+			{availability.currently && (
+				<span class="availability-currently">{availability.currently}</span>
+			)}
 		</span>
 	</p>
 )}
@@ -63,6 +70,14 @@ const { availability } = Astro.props;
 	}
 	.availability-detail {
 		font-size: 0.85rem;
+		line-height: 1.5;
+		color: var(--muted);
+	}
+	/* The present tense, one shade quieter than the detail above it: the
+	   status is the headline, the momentum is the footnote. */
+	.availability-currently {
+		margin-top: 0.25rem;
+		font-size: 0.82rem;
 		line-height: 1.5;
 		color: var(--muted);
 	}

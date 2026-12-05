@@ -41,6 +41,9 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 			'A Rust Wayland compositor with a web shell across six browser engines and a custom Vulkan renderer with HDR and blur.',
 		language: 'Rust',
 		stars: 4,
+		// The receipt: what a reviewer can verify about the claim below.
+		outcome:
+			'A complete desktop shell — wallpaper, dock, frames — composited zero-copy as a web page across six browser engines, with HDR, real-time blur, and portals.',
 		mockup: viewportMockup,
 		mockupBackground: '#0b0e14',
 		mockupAlt: 'Viewport running nested at 1600×1000 with btop and its web shell',
@@ -72,6 +75,10 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		stars: 0,
 		homepage: 'https://matrix.to/#/@codebam:codebam.ca',
 		homepageLabel: 'Message @codebam',
+		// FederationOK is a third-party result, not a self-description: the
+		// strongest evidence line on the site, and it is checkable.
+		outcome:
+			'FederationOK against matrix.org across room versions 1–12, with a 45,000-test suite kept green on every change.',
 		mockup: matrixMockup,
 		mockupBackground: '#eeeaf7',
 		mockupAlt:
@@ -105,6 +112,10 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		stars: 330,
 		homepage: 'https://cf-workers-telegram-bot.codebam.ca',
 		homepageLabel: 'Read the docs',
+		// The description already carries the star count; this line adds the
+		// quality evidence instead of repeating the adoption numbers.
+		outcome:
+			'Zero runtime dependencies beyond the type definitions, with separate dev and production bindings and a consumer template to start from.',
 		mockup: telegramMockup,
 		mockupBackground: '#f3e7d8',
 		mockupAlt: 'The package page and a Worker that hands its fetch handler to the bot',
@@ -135,6 +146,8 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		stars: 0,
 		homepage: 'https://t.me/TuxRobot',
 		homepageLabel: 'Message the bot',
+		outcome:
+			'One Worker, one deployment: webhook, model answers, and retrieval, with no server that has to stay warm between messages.',
 		mockup: tuxMockup,
 		mockupBackground: '#c9e4f5',
 		mockupAlt: 'Tux Robot holding a conversation in Telegram',
@@ -165,6 +178,8 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		stars: 4,
 		homepage: 'https://paste.codebam.ca',
 		homepageLabel: 'Open pastebin',
+		outcome:
+			'Running at paste.codebam.ca, with pastes that expire on their own and lifetimes capped at 48 hours.',
 		mockup: pastebinMockup,
 		mockupBackground: '#e5ede2',
 		mockupAlt: 'Pastebin R2 editor and command-line usage',

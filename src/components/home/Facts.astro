@@ -5,8 +5,15 @@
  * Four plain figures on the page's own ground, separated by hairlines rather
  * than boxed into dashboard cards. The fourth cell is still a word, so it is
  * still spelled out rather than forced into the shape of the three counts.
+ *
+ * The three counts link to the source a hiring reader would check — the
+ * résumé, the archive, the repository list — because a number without a
+ * receipt is telemetry, and proof is the point of this strip. The fourth
+ * cell is a word and links nowhere.
  */
 import type { FeaturedProject } from '../../lib/types';
+import { writingHref } from '../../lib/site';
+import SiblingMark from '../SiblingMark.astro';
 
 interface Props {
 	postCount: number;
@@ -20,12 +27,30 @@ const starTotal = projects.reduce((sum, project) => sum + project.stars, 0);
 const starCount = starTotal >= 100 ? Math.floor(starTotal / 50) * 50 : starTotal;
 const starSuffix = starTotal >= 100 ? '+' : '';
 
-const facts = [
+interface Fact {
+	value: string;
+	label: string;
+	/** Where the figure's receipt lives; absent for the word cell. */
+	href?: string;
+	/** True when the receipt is off-origin (GitHub opens a tab). */
+	external?: boolean;
+}
+
+const facts: Fact[] = [
 	// The start year every dated entry sits after, rather than an elapsed
 	// count the document cannot trace back past May 2018.
-	{ value: '2018', label: 'professional experience since' },
-	{ value: String(postCount), label: 'technical posts' },
-	{ value: `${starCount}${starSuffix}`, label: 'GitHub stars' },
+	{
+		value: '2018',
+		label: 'professional experience since',
+		href: writingHref('/resume')
+	},
+	{ value: String(postCount), label: 'technical posts', href: writingHref('/posts') },
+	{
+		value: `${starCount}${starSuffix}`,
+		label: 'GitHub stars',
+		href: 'https://github.com/codebam?tab=repositories',
+		external: true
+	},
 	{ value: 'Rust', label: '+ TypeScript, Nix' }
 ];
 ---
@@ -34,7 +59,19 @@ const facts = [
 	<div class="shell stats-grid">
 		{facts.map((fact, i) => (
 			<div data-reveal data-reveal-delay={i * 50}>
-				<span class="stat-value">{fact.value}</span>
+				{fact.href ? (
+					<a
+						class="stat-value stat-link"
+						href={fact.href}
+						target={fact.external ? '_blank' : undefined}
+						rel={fact.external ? 'noopener noreferrer' : undefined}
+					>
+						{fact.value}
+						<SiblingMark href={fact.href} newTab={fact.external} />
+					</a>
+				) : (
+					<span class="stat-value">{fact.value}</span>
+				)}
 				<span class="stat-label">{fact.label}</span>
 			</div>
 		))}
@@ -82,5 +119,27 @@ const facts = [
 		font-size: 0.875rem;
 		line-height: 1.4;
 		color: var(--muted);
+	}
+	/* The value keeps its display type at every size; the link affordance is
+	   the underline on hover, the same grammar the body links use. */
+	a.stat-value {
+		text-decoration: none;
+	}
+	@media (hover: hover) {
+		.stats-grid > div:hover a.stat-value {
+			text-decoration: underline;
+			text-decoration-thickness: 1px;
+			text-underline-offset: 3px;
+		}
+	}
+	a.stat-link:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	/* The sibling marker rides inside the big figure without disturbing it. */
+	a.stat-value :global(svg),
+	a.stat-value :global(.sibling-mark) {
+		font-size: 0.55em;
+		vertical-align: super;
 	}
 </style>

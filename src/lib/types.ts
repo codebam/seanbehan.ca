@@ -25,6 +25,13 @@ export interface FeaturedProject {
 	description: string;
 	language: string;
 	stars: number;
+	/**
+	 * The one verifiable outcome the card leads with — a number, a live
+	 * deployment, or a test result, drawn from the same facts as the
+	 * highlights. It is the receipt the description explains; nothing here
+	 * may claim what the rest of the row does not show.
+	 */
+	outcome?: string;
 	/** Live deployment or install link, where one exists */
 	homepage?: string;
 	homepageLabel?: string;

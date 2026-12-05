@@ -32,6 +32,7 @@ const seanbehan = {
 	url: 'https://seanbehan.ca',
 	name: 'Sean Behan',
 	title: 'Sean Behan — Senior full-stack developer',
+	jobTitle: 'Senior full-stack & systems engineer',
 	eyebrow: 'Senior full-stack & systems engineer · Linux',
 	byline: 'Sean Behan · Ontario, Canada',
 	headline: {
@@ -66,7 +67,21 @@ const seanbehan = {
 	showResume: true,
 	availability: {
 		label: 'Open to work',
-		detail: 'Senior Full-Stack or Systems · remote or GTA hybrid'
+		detail: 'Senior Full-Stack or Systems · remote or GTA hybrid',
+		// The status box says what is open; this says what is in flight, so
+		// a reader sees momentum and not only availability. Both projects are
+		// the featured rows on this page — when one ships or is replaced,
+		// this line moves with it.
+		currently:
+			'In flight: Matrix Workers federation going live, and the Viewport compositor maturing.'
+	},
+	// The post closes with the decision a finished article prompts. The
+	// résumé is the ask on this origin; the writing is the ask on the
+	// handle's, where nobody is being hired through the door.
+	postCta: {
+		heading: 'Hiring?',
+		line: 'Open to senior full-stack or systems roles, remote or GTA hybrid — the résumé has the detail.',
+		action: { label: 'View the résumé', href: '/resume' }
 	},
 	// This origin is the one an employer reads, so its first ask is the résumé
 	// and its header leads with it. "Read the writing" moves to the quiet row
@@ -140,6 +155,7 @@ const codebam = {
 	url: 'https://codebam.ca',
 	name: 'codebam',
 	title: 'codebam — Rust, TypeScript, NixOS',
+	jobTitle: 'Open-source developer',
 	eyebrow: 'Open source · Linux',
 	byline: '@codebam · Ontario, Canada',
 	headline: {
@@ -167,6 +183,13 @@ const codebam = {
 	// Nobody is being hired through the handle's front door, so there is no
 	// status to declare and nothing to point at but the work and the writing.
 	availability: null,
+	// No hiring ask on this origin — the close points at the code and the
+	// writing that explains it, which is what the handle's readers came for.
+	postCta: {
+		heading: 'Building something similar?',
+		line: 'The code ships in the open — read the source, or the writing behind it.',
+		action: { label: 'Read the writing', href: '/posts', via: 'writing' }
+	},
 	primaryAction: { label: 'Work with me', href: '/services', via: 'commerce' },
 	nav: [
 		{ label: 'Work', href: '/#work' },

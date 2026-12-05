@@ -81,6 +81,10 @@ const metaLine = (project: FeaturedProject) =>
 						<SiblingMark href={projectHref(`/projects/${lead.slug}`)} />
 					</a>
 				</h3>
+				{/* The receipt before the story: one verifiable outcome, so a
+				    skimmer gets the evidence and a reader gets the explanation
+				    in that order. */}
+				{lead.outcome && <p class="project-outcome">{lead.outcome}</p>}
 				<p class="project-copy">{lead.description}</p>
 				<p class="project-tags">
 					<span class="tag tag-lang">{lead.language}</span>
@@ -144,6 +148,7 @@ const metaLine = (project: FeaturedProject) =>
 							<SiblingMark href={projectHref(`/projects/${project.slug}`)} />
 						</a>
 					</h3>
+					{project.outcome && <p class="project-outcome">{project.outcome}</p>}
 					<p class="project-copy">{project.description}</p>
 					<p class="project-tags">
 						<span class="tag tag-lang">{project.language}</span>
@@ -261,6 +266,17 @@ const metaLine = (project: FeaturedProject) =>
 		font-size: 0.95rem;
 		line-height: 1.6;
 		color: var(--body);
+	}
+	/* The evidence line: an accent rule and full ink, because it is the one
+	   sentence on the card that has to survive a skim. */
+	.project-outcome {
+		margin-top: 0.75rem;
+		padding-left: 0.8rem;
+		border-left: 3px solid var(--accent);
+		font-size: 0.92rem;
+		font-weight: 500;
+		line-height: 1.55;
+		color: var(--text);
 	}
 	.project-tags {
 		display: flex;
