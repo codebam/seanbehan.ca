@@ -20,6 +20,7 @@ import { getPosts } from '../lib/posts';
 import { withLiveStats } from '../lib/github';
 import { featuredProjects } from '../lib/projects';
 import { site, linkHref, writingHref, LINKEDIN_URL } from '../lib/site';
+import { MATERIALS } from '../lib/materials';
 import { PRODUCT } from '../lib/product';
 import SiblingMark from '../components/SiblingMark.astro';
 
@@ -108,26 +109,16 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 
 				<aside class="hero-aside">
 					<div class="material-grid" aria-label="Materials and systems I work with">
-						<article>
-							<span>01</span>
-							<strong>Rust</strong>
-							<small>Linux userspace</small>
-						</article>
-						<article>
-							<span>02</span>
-							<strong>TypeScript</strong>
-							<small>Edge applications</small>
-						</article>
-						<article>
-							<span>03</span>
-							<strong>NixOS</strong>
-							<small>Reproducible systems</small>
-						</article>
-						<article>
-							<span>04</span>
-							<strong>Workers</strong>
-							<small>Distributed services</small>
-						</article>
+						{/* One list with the hiring variant's social card
+						    (lib/materials.ts) — the grid and the card cannot
+						    drift apart because there is nothing left to drift. */}
+						{MATERIALS.map((material, i) => (
+							<article>
+								<span>{String(i + 1).padStart(2, '0')}</span>
+								<strong>{material.name}</strong>
+								<small>{material.use}</small>
+							</article>
+						))}
 					</div>
 					{site.availability && (
 						<div class="hero-fade" style="--hero-delay:240ms">

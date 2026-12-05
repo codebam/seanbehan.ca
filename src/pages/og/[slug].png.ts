@@ -46,6 +46,7 @@ import { env } from 'cloudflare:workers';
 import { getEmDashEntry } from 'emdash';
 import { PRODUCT } from '../../lib/product';
 import { featuredProjects } from '../../lib/projects';
+import { MATERIALS } from '../../lib/materials';
 import { site } from '../../lib/site';
 import { displayTag } from '../../lib/tags';
 
@@ -74,7 +75,59 @@ interface Card {
 	title: string;
 	tagLine: string;
 	host: string;
+	/**
+	 * The hero's material-study grid, drawn as a chip row between the title
+	 * and the footer. Only the hiring variant's site card carries it: the
+	 * card is the first thing an employer sees of the site, and the grid is
+	 * the site's most specific image of what this person builds. The handle
+	 * variant's card keeps the plain composition.
+	 */
+	materials?: ReadonlyArray<{ name: string; use: string }>;
 }
+
+/**
+ * The material chips: name over use, on the card's own paper surface. Satori
+ * shapes text from the two font files it is handed and there is no bold cut
+ * of Inter here, so the name leads by size and colour rather than weight.
+ */
+const materialChips = (materials: ReadonlyArray<{ name: string; use: string }>) => ({
+	type: 'div',
+	props: {
+		style: {
+			display: 'flex',
+			gap: 14,
+			fontFamily: 'Inter'
+		},
+		children: materials.map((material) => ({
+			type: 'div',
+			props: {
+				style: {
+					display: 'flex',
+					flexDirection: 'column',
+					background: SURFACE,
+					border: `1px solid ${LINE}`,
+					padding: '14px 20px'
+				},
+				children: [
+					{
+						type: 'div',
+						props: {
+							style: { display: 'flex', fontSize: 24, color: TEXT },
+							children: material.name
+						}
+					},
+					{
+						type: 'div',
+						props: {
+							style: { display: 'flex', fontSize: 17, color: MUTED },
+							children: material.use
+						}
+					}
+				]
+			}
+		}))
+	}
+});
 
 const card = (post: Card) => ({
 	type: 'div',
@@ -114,6 +167,7 @@ const card = (post: Card) => ({
 					children: post.title
 				}
 			},
+			...(post.materials ? [materialChips(post.materials)] : []),
 			{
 				type: 'div',
 				props: {
@@ -219,7 +273,12 @@ export const GET: APIRoute = async ({ params, url, cache }) => {
 	if (staticCard) {
 		payload = staticCard;
 	} else if (slug === 'site') {
-		payload = { title: site.ogTitle, tagLine: site.ogDescription, host };
+		payload = {
+			title: site.ogTitle,
+			tagLine: site.ogDescription,
+			host,
+			...(site.id === 'seanbehan' ? { materials: MATERIALS } : {})
+		};
 	} else {
 		// With a valid preview token, drafts get a card too: a shared preview
 		// link should look like the rest of the site. Without one EmDash
