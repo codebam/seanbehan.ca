@@ -86,17 +86,13 @@ const tags = tagCounts(posts);
 		justify-content: space-between;
 		gap: 1rem;
 		padding: 1rem 1.25rem;
-		background: var(--panel);
-		border: 1px solid var(--line);
+		background: var(--wash);
 		border-radius: var(--radius);
-		transition:
-			border-color 0.2s ease,
-			box-shadow 0.2s ease;
+		transition: background-color 0.2s ease;
 	}
 	.tag-grid a:hover,
 	.tag-grid a:focus-visible {
-		border-color: var(--accent);
-		box-shadow: var(--shadow-sm);
+		background: color-mix(in srgb, var(--line-strong) 12%, var(--panel));
 	}
 	.tag-grid strong {
 		font-size: 1rem;

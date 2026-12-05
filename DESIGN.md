@@ -69,6 +69,11 @@ umber band in dark, not an unrelated inversion.
 - The Zine skin is token-only too: the halftone screen, square corners and
   offset print shadows are variables (`--dot-color`, `--radius-*`,
   `--shadow-*`), so a future direction swaps them the way it swaps colours.
+- Containers carry tone, not outline: cards, tiles and chips take the paper
+  wash (`--wash`) or their study tint and lift by the offset print shadow, so
+  a stack of cards reads as cut paper. The ink borders are spent on the few
+  controls that must shout — buttons and form fields — and hairlines survive
+  only as the rules that separate one band from the next.
 - Shiki tokens, prose, buttons, inputs, scrollbars, selection, résumé and print
   styles are token-derived.
 - The hero's material-study grid and the hiring variant's site card read one

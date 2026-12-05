@@ -118,6 +118,10 @@
 		--panel: #fffdf7;
 		--line: #d9d2c4;
 		--line-strong: #141414;
+		/* Paper wash — the tone that replaces an outline for chips, inline
+		   code and quiet panels. It mixes two branch-dependent tokens, so the
+		   single declaration serves light, dark and print alike. */
+		--wash: color-mix(in srgb, var(--line-strong) 7%, var(--panel));
 		--dot-color: rgb(20 20 20 / 0.055);
 
 		/* Text — toner black, muted stays body-weight for 4.5:1 */
@@ -657,14 +661,15 @@
 	   Cards
 	   ═══════════════════════════════════════════════════════════ */
 
+	/* The edge is the offset shadow, not an outline: a stack of cards reads as
+	   cut paper, and the ink border budget goes to the controls that must
+	   shout — buttons and fields — and the rules that separate. */
 	.card {
 		position: relative;
 		background: var(--panel);
-		border: 2px solid var(--text);
 		border-radius: var(--radius);
 		box-shadow: var(--shadow-sm);
 		transition:
-			border-color 0.2s ease,
 			box-shadow 0.2s ease,
 			transform 0.2s ease;
 	}
@@ -681,7 +686,6 @@
 		pointer-events: none;
 	}
 	.card:hover {
-		border-color: var(--text);
 		box-shadow: var(--shadow-md);
 		transform: translateY(-2px);
 	}
@@ -692,8 +696,7 @@
 		display: inline-flex;
 		align-items: center;
 		border-radius: 0;
-		background: var(--panel);
-		border: 2px solid var(--text);
+		background: var(--wash);
 		padding: 0.1rem 0.45rem;
 		font-family: var(--font-mono);
 		font-size: 0.7rem;
@@ -795,8 +798,7 @@
 	font-family: var(--font-mono);
 	font-size: 0.82em;
 	font-weight: 400;
-	background: var(--surface-alt);
-	border: 1px solid var(--line);
+	background: var(--wash);
 	border-radius: 5px;
 	padding: 0.1em 0.35em;
 }
@@ -809,7 +811,7 @@
 	font-family: var(--font-mono);
 	font-size: 0.85em;
 	line-height: 1.65;
-	border: 1px solid var(--line);
+	background: var(--wash);
 	border-radius: var(--radius);
 }
 .prose :where(pre code) {
@@ -832,7 +834,7 @@
 	}
 }
 .prose :where(pre.shiki) {
-	background-color: var(--surface-alt) !important;
+	background-color: var(--wash) !important;
 }
 
 /* Filename above a fenced block (was Code.astro's scoped style; kept here
@@ -1334,13 +1336,11 @@ html body .hero-lead {
 	min-height: 7.75rem;
 	padding: 1rem 1.1rem;
 	overflow: hidden;
-	border: 1px solid var(--line-strong);
 	border-radius: var(--radius);
 	background: var(--panel);
 	box-shadow: var(--shadow-sm);
 	transition:
 		transform 0.24s var(--ease-out-soft),
-		border-color 0.22s ease,
 		box-shadow 0.24s ease;
 }
 .material-grid > *::after {
@@ -1359,7 +1359,6 @@ html body .hero-lead {
 @media (hover: hover) {
 	.material-grid > *:hover {
 		transform: translateY(-4px);
-		border-color: color-mix(in srgb, var(--accent) 55%, var(--line-strong));
 		box-shadow: var(--shadow-md);
 	}
 	.material-grid > *:hover::after {
@@ -1425,14 +1424,12 @@ html body .studio-project.studio-project {
 	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
 	min-height: 28rem;
 	overflow: visible;
-	border: 1px solid var(--line-strong);
 	border-radius: var(--radius-lg);
 	background: var(--panel);
 	box-shadow: var(--shadow-sm);
 	transition:
 		transform 0.22s var(--ease-out-soft),
-		box-shadow 0.22s ease,
-		border-color 0.22s ease;
+		box-shadow 0.22s ease;
 }
 html body .studio-project::after {
 	position: absolute;
@@ -1457,8 +1454,6 @@ html body .studio-project .project-media {
 	min-height: 0;
 	place-items: center;
 	overflow: hidden;
-	border-right: 1px solid var(--line);
-	border-radius: calc(var(--radius-lg) - 1px) 0 0 calc(var(--radius-lg) - 1px);
 	background: var(--project-plate, var(--bg));
 }
 html body .studio-project .project-media img {
@@ -1490,8 +1485,6 @@ html body .studio-project .project-meta {
 }
 html body .studio-project .project-index {
 	padding: 0.16rem 0.5rem;
-	border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line-strong));
-	border-radius: 999px;
 	background: var(--accent-wash);
 	font-variant-numeric: tabular-nums;
 	color: var(--accent);
@@ -1522,7 +1515,6 @@ html body .studio-project .project-tags {
 html body .studio-project .tag {
 	font-family: var(--font-ui);
 	font-size: 0.72rem;
-	background: transparent;
 }
 html body .studio-project .project-links {
 	display: flex;
@@ -1536,7 +1528,6 @@ html body .studio-project .project-links {
 @media (hover: hover) {
 	html body .studio-project:hover {
 		transform: translateY(-4px);
-		border-color: color-mix(in srgb, var(--accent) 55%, var(--line-strong));
 		box-shadow: var(--shadow-md);
 	}
 	html body .studio-project:hover::after {
@@ -1680,14 +1671,12 @@ html body .studio-writing.studio-writing {
 	flex-direction: column;
 	min-height: 18rem;
 	padding: clamp(1.35rem, 3vw, 1.8rem);
-	border: 1px solid var(--line-strong);
 	border-radius: var(--radius-lg);
 	background: var(--panel);
 	box-shadow: var(--shadow-sm);
 	transition:
 		transform 0.2s var(--ease-out-soft),
-		box-shadow 0.2s ease,
-		border-color 0.2s ease;
+		box-shadow 0.2s ease;
 }
 html body .studio-writing .entry-meta {
 	font-family: var(--font-ui);
@@ -1719,7 +1708,6 @@ html body .studio-writing .writing-lead-more {
 @media (hover: hover) {
 	html body .studio-writing:hover {
 		transform: translateY(-4px);
-		border-color: color-mix(in srgb, var(--accent) 52%, var(--line-strong));
 		box-shadow: var(--shadow-md);
 	}
 }
@@ -1753,9 +1741,6 @@ html body .studio-writing .writing-lead-more {
 	html body .studio-project .project-media {
 		height: auto;
 		aspect-ratio: 16 / 10;
-		border-right: 0;
-		border-bottom: 1px solid var(--line);
-		border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
 	}
 }
 @media (width < 48rem) {
@@ -1853,10 +1838,13 @@ html body .studio-writing .writing-lead-more {
 
 /* ═══════════════════════════════════════════════════════════
    Zine skin — photocopy-punk component grammar
-   Heavy ink borders, solid offset print shadows, mono uppercase
-   kickers, boxed nav tabs, highlighter bars and tape strips.
-   Unlayered on purpose so it outranks the component layers; every
-   value is a token, so prefers-color-scheme flips the whole skin.
+   Solid offset print shadows, mono uppercase kickers, highlighter
+   bars and tape strips. Containers carry tone, not outline: the
+   paper wash and the offset shadow are the edge, so the ink
+   borders are spent on the few controls that must shout — buttons
+   and fields — and on the rules that separate one band from the
+   next. Unlayered on purpose so it outranks the component layers;
+   every value is a token, so prefers-color-scheme flips the skin.
    ═══════════════════════════════════════════════════════════ */
 /* Tailwind emits --shadow-* and --radius-sm/-lg from its theme unlayered,
    which outranks the token block inside @layer base. Restating the skin's
@@ -1875,14 +1863,6 @@ html body .studio-writing .writing-lead-more {
 		--shadow-lg: 7px 7px 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
 	}
 }
-html body .card.card {
-	border: 2px solid var(--text);
-	box-shadow: var(--shadow-sm);
-}
-html body .studio-project .project-index {
-	border: 2px solid var(--line-strong);
-	border-radius: 0;
-}
 html body .btn {
 	border: 2px solid var(--line-strong);
 	font-size: 0.85rem;
@@ -1897,15 +1877,6 @@ html body .page-hero-title em {
 	padding: 0 0.12em;
 	-webkit-box-decoration-break: clone;
 	box-decoration-break: clone;
-}
-.material-grid > * {
-	border: 2px solid var(--text);
-	box-shadow: var(--shadow-sm);
-}
-.prose :where(pre) {
-	border: 2px solid var(--text);
-	border-radius: 0;
-	box-shadow: var(--shadow-sm);
 }
 .link-accent {
 	background-size: 0 2px;
@@ -1949,13 +1920,18 @@ html body .page-hero-title em {
 		--footer-accent: #083ba8;
 	}
 
-	/* The skin's print geometry steps back: no tape, no offset shadows. */
+	/* The skin's print geometry steps back: no tape, no offset shadows. On
+	   screen the offset shadow is the card's edge; on paper it is gone, so
+	   the print skin spends its one hairline here to keep cards delineated. */
 	.card::before {
 		display: none;
 	}
 	.card,
-	.material-grid > * {
+	.material-grid > *,
+	.studio-project,
+	.studio-writing {
 		box-shadow: none;
+		border: 1px solid var(--line);
 	}
 
 	* {

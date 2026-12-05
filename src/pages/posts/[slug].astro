@@ -390,8 +390,7 @@ const updated = post.meta.updated
 		gap: 1rem 2rem;
 		margin-top: 3rem;
 		padding: 1.5rem;
-		background: var(--panel);
-		border: 1px solid var(--line);
+		background: var(--accent-wash);
 		border-left: 3px solid var(--accent);
 		border-radius: var(--radius);
 	}
@@ -488,12 +487,9 @@ const updated = post.meta.updated
 		flex-direction: column;
 		gap: 0.6rem;
 		padding: 1.25rem;
-		background: var(--panel);
-		border: 1px solid var(--line);
+		background: var(--wash);
 		border-radius: var(--radius);
-		transition:
-			border-color 0.2s ease,
-			box-shadow 0.2s ease;
+		transition: background-color 0.2s ease;
 	}
 	.sibling.newer {
 		grid-column: 2;
@@ -501,8 +497,7 @@ const updated = post.meta.updated
 	}
 	.sibling:hover,
 	.sibling:focus-visible {
-		border-color: var(--accent);
-		box-shadow: var(--shadow-sm);
+		background: color-mix(in srgb, var(--line-strong) 12%, var(--panel));
 	}
 	.sibling .title {
 		font-size: 1.1rem;
