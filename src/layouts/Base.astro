@@ -445,25 +445,8 @@ const navItems = nav.map((item) => ({
 		position: sticky;
 		top: 0;
 		z-index: 50;
-		background: color-mix(in srgb, var(--bg) 86%, transparent);
-		backdrop-filter: blur(14px);
-		border-bottom: 1px solid var(--line);
-	}
-	@keyframes headerElevate {
-		to {
-			background: color-mix(in srgb, var(--panel) 92%, transparent);
-			border-bottom-color: var(--line-strong);
-			box-shadow: var(--shadow-sm);
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		@supports (animation-timeline: scroll()) {
-			.site-header {
-				animation: headerElevate auto linear both;
-				animation-timeline: scroll(root block);
-				animation-range: 0px 48px;
-			}
-		}
+		background: var(--bg);
+		border-bottom: 4px solid var(--text);
 	}
 	.header-inner {
 		display: flex;
@@ -477,9 +460,10 @@ const navItems = nav.map((item) => ({
 		min-height: 2.75rem;
 		margin-right: auto;
 		font-family: var(--font-display);
-		font-size: 1.15rem;
-		font-weight: 700;
-		letter-spacing: -0.04em;
+		font-size: 1.25rem;
+		font-weight: 900;
+		letter-spacing: -0.01em;
+		text-transform: uppercase;
 		color: var(--text);
 		transition: color 0.2s ease;
 	}
@@ -507,23 +491,28 @@ const navItems = nav.map((item) => ({
 		align-items: center;
 		gap: 0.2rem;
 		min-height: 2.75rem;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.9rem;
-		font-weight: 500;
-		color: var(--body);
+		padding: 0.5rem 0.6rem;
+		border: 2px solid transparent;
+		border-radius: 0;
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--text);
 		transition:
 			background 0.2s ease,
-			color 0.2s ease;
+			color 0.2s ease,
+			border-color 0.2s ease;
 	}
 	.nav-link:hover {
-		background: var(--surface-alt);
-		color: var(--text);
+		border-color: var(--text);
 	}
 	.nav-link[aria-current='page'],
 	.nav-link[aria-current='true'] {
-		color: var(--text);
-		background: var(--surface-alt);
+		color: var(--bg);
+		background: var(--text);
+		border-color: var(--text);
 	}
 	.header-cta {
 		display: none;
@@ -539,8 +528,8 @@ const navItems = nav.map((item) => ({
 		justify-content: center;
 		width: 2.75rem;
 		height: 2.75rem;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-sm);
+		border: 2px solid var(--text);
+		border-radius: 0;
 		color: var(--text);
 		cursor: pointer;
 		list-style: none;
@@ -566,8 +555,8 @@ const navItems = nav.map((item) => ({
 		gap: 0.25rem;
 		padding: 0.75rem;
 		background: var(--panel);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
+		border: 2px solid var(--text);
+		border-radius: 0;
 		box-shadow: var(--shadow-md);
 	}
 	@media (prefers-reduced-motion: no-preference) {
@@ -636,8 +625,9 @@ const navItems = nav.map((item) => ({
 	.footer-wordmark {
 		font-family: var(--font-display);
 		font-size: 1.2rem;
-		font-weight: 700;
-		letter-spacing: -0.04em;
+		font-weight: 900;
+		letter-spacing: -0.01em;
+		text-transform: uppercase;
 	}
 	.footer-wordmark span {
 		color: var(--accent-warm);
@@ -733,8 +723,8 @@ const navItems = nav.map((item) => ({
 		white-space: normal;
 		background: var(--panel);
 		color: var(--text);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-sm);
+		border: 2px solid var(--text);
+		border-radius: 0;
 		padding: 0.6rem 1rem;
 		font-size: 0.9rem;
 		box-shadow: var(--shadow-md);

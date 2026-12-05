@@ -134,6 +134,9 @@
 		--accent-warm: #0b50dc;
 		--accent-wash: color-mix(in srgb, var(--accent) 9%, transparent);
 		--positive: #2f7d4a;
+		/* Highlighter bar behind the statement's emphasis phrase. */
+		--hl: #3d8bff;
+		--hl-text: #141414;
 
 		/* The footer is a light paper band, not an inversion. */
 		--footer-bg: #fffdf7;
@@ -204,6 +207,8 @@
 			--accent-warm: #7ab8ff;
 			--accent-wash: color-mix(in srgb, var(--accent) 14%, transparent);
 			--positive: #6ee7a8;
+			--hl: #7ab8ff;
+			--hl-text: #10131a;
 
 			--footer-bg: #201b16;
 			--footer-text: #f2efe6;
@@ -342,12 +347,20 @@
 
 	/* Section label: small, uppercase, tracked system type. */
 	.eyebrow {
-		font-family: var(--font-ui);
-		font-size: 0.78rem;
-		font-weight: 600;
-		letter-spacing: 0.08em;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
 		text-transform: uppercase;
 		color: var(--muted);
+	}
+	.eyebrow::before {
+		content: '';
+		display: inline-block;
+		width: 0.5em;
+		height: 0.5em;
+		margin-right: 0.5em;
+		background: var(--accent-warm);
 	}
 	.eyebrow a {
 		color: inherit;
@@ -645,8 +658,9 @@
 	   ═══════════════════════════════════════════════════════════ */
 
 	.card {
+		position: relative;
 		background: var(--panel);
-		border: 1px solid var(--line);
+		border: 2px solid var(--text);
 		border-radius: var(--radius);
 		box-shadow: var(--shadow-sm);
 		transition:
@@ -654,8 +668,20 @@
 			box-shadow 0.2s ease,
 			transform 0.2s ease;
 	}
+	/* Tape strip pinned over the top edge, like a sticker-album page. */
+	.card::before {
+		content: '';
+		position: absolute;
+		top: -0.75rem;
+		left: 1.5rem;
+		width: 5.5rem;
+		height: 1.4rem;
+		background: color-mix(in srgb, var(--accent) 30%, transparent);
+		transform: rotate(-2deg);
+		pointer-events: none;
+	}
 	.card:hover {
-		border-color: var(--line-strong);
+		border-color: var(--text);
 		box-shadow: var(--shadow-md);
 		transform: translateY(-2px);
 	}
@@ -665,13 +691,16 @@
 	.tag {
 		display: inline-flex;
 		align-items: center;
-		border-radius: 999px;
-		background: var(--surface-alt);
-		border: 1px solid var(--line);
-		padding: 0.15rem 0.6rem;
-		font-size: 0.78rem;
-		font-weight: 500;
-		color: var(--muted);
+		border-radius: 0;
+		background: var(--panel);
+		border: 2px solid var(--text);
+		padding: 0.1rem 0.45rem;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--text);
 	}
 	.tag-lang {
 		color: var(--accent-warm);
@@ -1274,7 +1303,8 @@ html body .studio-projects .project-grid {
 html body .hero-title,
 html body .page-hero-title {
 	font-family: var(--font-display);
-	letter-spacing: -0.045em;
+	font-weight: 900;
+	letter-spacing: -0.03em;
 	line-height: 0.98;
 }
 html body .hero-title {
@@ -1712,7 +1742,7 @@ html body .studio-writing .writing-lead-more {
 }
 
 .site-footer {
-	border-top: 1px solid var(--footer-line);
+	border-top: 4px solid var(--text);
 	background: var(--footer-bg);
 }
 
@@ -1822,6 +1852,70 @@ html body .studio-writing .writing-lead-more {
 }
 
 /* ═══════════════════════════════════════════════════════════
+   Zine skin — photocopy-punk component grammar
+   Heavy ink borders, solid offset print shadows, mono uppercase
+   kickers, boxed nav tabs, highlighter bars and tape strips.
+   Unlayered on purpose so it outranks the component layers; every
+   value is a token, so prefers-color-scheme flips the whole skin.
+   ═══════════════════════════════════════════════════════════ */
+/* Tailwind emits --shadow-* and --radius-sm/-lg from its theme unlayered,
+   which outranks the token block inside @layer base. Restating the skin's
+   print geometry unlayered and later wins the cascade back. */
+:root {
+	--shadow-sm: 3px 3px 0 0 rgb(20 20 20 / 0.85);
+	--shadow-md: 5px 5px 0 0 rgb(20 20 20 / 0.85);
+	--shadow-lg: 7px 7px 0 0 rgb(20 20 20 / 0.85);
+	--radius-sm: 0px;
+	--radius-lg: 0px;
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--shadow-sm: 3px 3px 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
+		--shadow-md: 5px 5px 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
+		--shadow-lg: 7px 7px 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
+	}
+}
+html body .card.card {
+	border: 2px solid var(--text);
+	box-shadow: var(--shadow-sm);
+}
+html body .studio-project .project-index {
+	border: 2px solid var(--line-strong);
+	border-radius: 0;
+}
+html body .btn {
+	border: 2px solid var(--line-strong);
+	font-size: 0.85rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+html body .hero-title em,
+html body .page-hero-title em {
+	color: var(--hl-text);
+	background: var(--hl);
+	padding: 0 0.12em;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+.material-grid > * {
+	border: 2px solid var(--text);
+	box-shadow: var(--shadow-sm);
+}
+.prose :where(pre) {
+	border: 2px solid var(--text);
+	border-radius: 0;
+	box-shadow: var(--shadow-sm);
+}
+.link-accent {
+	background-size: 0 2px;
+}
+.link-accent:hover,
+.link-accent:focus-visible {
+	background-size: 100% 2px;
+}
+
+/* ═══════════════════════════════════════════════════════════
    Print
    ═══════════════════════════════════════════════════════════ */
 @media print {
@@ -1853,6 +1947,15 @@ html body .studio-writing .writing-lead-more {
 		--footer-muted: #4a463d;
 		--footer-line: #d9d2c4;
 		--footer-accent: #083ba8;
+	}
+
+	/* The skin's print geometry steps back: no tape, no offset shadows. */
+	.card::before {
+		display: none;
+	}
+	.card,
+	.material-grid > * {
+		box-shadow: none;
 	}
 
 	* {
