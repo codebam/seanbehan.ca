@@ -33,13 +33,17 @@ made, without the severity of a mono interface. Headlines keep one italic
 accent phrase. Body copy stays in system type so long technical writing remains
 comfortable and the page does not depend on a downloaded font.
 
-**The palette.** Open Studio Index follows the system preference. Light uses a
-putty ground (`#e7e1d8`), paper surface (`#fbf8f3`), warm black ink (`#24211d`),
-muted text (`#625b53`) and blue accent (`#315dc5`). Dark uses roasted umber
-(`#171512`), a warm charcoal surface (`#24201b`), ivory ink (`#f3ede4`), muted
-sand (`#b8ada0`) and a lighter blue accent (`#9cbcff`). Button labels switch to
-white in light and near-black in dark. There is no manual toggle: the no-JS
-`prefers-color-scheme` branch is the control.
+**The palette.** The skin is Zine photocopy-punk over this composition, and it
+follows the system preference. Light prints black toner on newsprint: ground
+(`#f4f1e8`), plain paper panels (`#fffdf7`), toner ink (`#141414`), muted text
+(`#4a463d`) and an electric cobalt accent (`#0b50dc`) with an azure
+highlighter step for ink-carrying fills. Dark reprints the same sheet under
+white light: umber-black ground (`#17130f`), charcoal panels (`#201b16`),
+toner ivory ink (`#f2efe6`), muted sand (`#b3ada1`) and a bright azure accent
+(`#7ab8ff`). Button labels switch to white in light and near-black in dark.
+Halftone dots screen the ground, corners stay square and panels lift by solid
+offset print shadows. There is no manual toggle: the no-JS `prefers-color-scheme`
+branch is the control.
 
 **The composition.** The shared `.shell` remains the inner column, widened to
 70rem for the studio layout while long-form keeps a 48rem reading measure. The
@@ -62,6 +66,9 @@ umber band in dark, not an unrelated inversion.
 **The machinery that makes it cheap to restyle.**
 
 - Every colour is a token; components do not name hex values.
+- The Zine skin is token-only too: the halftone screen, square corners and
+  offset print shadows are variables (`--dot-color`, `--radius-*`,
+  `--shadow-*`), so a future direction swaps them the way it swaps colours.
 - Shiki tokens, prose, buttons, inputs, scrollbars, selection, résumé and print
   styles are token-derived.
 - Cards lift by three pixels on hover; text links draw a one-pixel underline.
@@ -173,7 +180,7 @@ newsletter form, using the light paper surface or the dark warm umber surface
 rather than an unrelated inversion. The legal, site and elsewhere lists remain
 explicit and accessible.
 
-**8. Motion.** Cards lift on hover and text links draw a studio-blue underline.
+**8. Motion.** Cards lift on hover and text links draw a cobalt underline.
 Selected work cards run a compositor-only CSS scroll-driven view-timeline
 spotlight (`animation-timeline: view()`, with an `IntersectionObserver` fallback)
 so each card scales into full presence and illuminates its accent frame as it

@@ -55,12 +55,12 @@ const HEIGHT = 630;
 // Open Studio Index is a fixed paper surface — a social preview has no reader
 // theme to follow. The warm grey ground, ivory footer panel and blue rule are
 // the same brand tokens the page uses; the card has nothing to click.
-const BG = '#e7e1d8';
-const SURFACE = '#fbf8f3';
-const TEXT = '#24211d';
-const MUTED = '#625b53';
-const ACCENT = '#315dc5';
-const LINE = '#cfc7bb';
+const BG = '#f4f1e8';
+const SURFACE = '#fffdf7';
+const TEXT = '#141414';
+const MUTED = '#4a463d';
+const ACCENT = '#0b50dc';
+const LINE = '#d9d2c4';
 
 /**
  * Long titles step down a size rather than wrapping into a fourth line, which

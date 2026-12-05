@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Renders the favicon (white serif SB on the blue accent) at every size we ship.
 #
-# The two colours are the site's own: #315dc5 is --accent and #ffffff is
+# The two colours are the site's own: #0b50dc is --accent and #ffffff is
 # --accent-on, the same pair the primary controls draw from.
 # Re-ink them here and in public/favicon.svg together, or the tab and the
 # manifest start disagreeing with the page.
@@ -30,15 +30,16 @@ html,body{margin:0;padding:0;background:transparent}
 svg{display:block;width:100vw;height:100vw}
 </style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="$5" fill="#315dc5"/>
+  <rect width="64" height="64" rx="$5" fill="#0b50dc"/>
   <text x="32" y="$6" text-anchor="middle" font-family="Newsreader" font-weight="$3"
     font-size="$2" fill="#ffffff" letter-spacing="$4">SB</text>
 </svg></body></html>
 EOF
 }
 
-page "$DIR/_icon-large.html" 34 500 -1.5 12 45.5
-page "$DIR/_icon-small.html" 38 600 -2 9 47
+# Zine corners stay square: radius 0 at every size.
+page "$DIR/_icon-large.html" 34 500 -1.5 0 45.5
+page "$DIR/_icon-small.html" 38 600 -2 0 47
 
 shot() { # $1 = html, $2 = px, $3 = outfile
 	chromium --headless --disable-gpu --hide-scrollbars --default-background-color=00000000 \

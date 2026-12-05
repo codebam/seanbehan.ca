@@ -87,9 +87,11 @@
 /* ═══════════════════════════════════════════════════════════
    Design tokens
 
-   Open Studio Index is a warm studio directory: putty and paper in light,
-   roasted umber and warm black in dark, with one blue accent in both. The
-   system preference selects the screen palette; print owns its paper values.
+   Zine photocopy-punk over the Open Studio composition: black toner on
+   newsprint in light, white toner on umber-black in dark, one cobalt/azure
+   accent family in both. Halftone dots sit on the ground, panels are square
+   with solid offset print shadows. The system preference selects the screen
+   palette; print owns its paper values.
    ═══════════════════════════════════════════════════════════ */
 @theme {
 	--font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -109,33 +111,36 @@
 		--kumo-button-emphasis-bg: var(--accent);
 		--kumo-button-emphasis-ring: var(--accent-hover);
 
-		/* Surfaces */
-		--bg: #e7e1d8;
-		--surface-alt: #fbf8f3;
-		--panel: #fbf8f3;
-		--line: #d8d0c4;
-		--line-strong: #b8ad9e;
+		/* Surfaces — newsprint white ground, plain paper panels, halftone
+		   dots on the ground only (panels are opaque and sit above them). */
+		--bg: #f4f1e8;
+		--surface-alt: #fffdf7;
+		--panel: #fffdf7;
+		--line: #d9d2c4;
+		--line-strong: #141414;
+		--dot-color: rgb(20 20 20 / 0.055);
 
-		/* Text */
-		--text: #24211d;
-		--body: color-mix(in srgb, #24211d 88%, #625b53);
-		--muted: #625b53;
-		--dim: #625b53;
+		/* Text — toner black, muted stays body-weight for 4.5:1 */
+		--text: #141414;
+		--body: color-mix(in srgb, #141414 88%, #4a463d);
+		--muted: #4a463d;
+		--dim: #4a463d;
 
-		/* Accent */
-		--accent: #315dc5;
-		--accent-hover: #254aa8;
+		/* Accent — electric cobalt; the azure step carries ink-carrying
+		   fills where the cobalt would sink under them. */
+		--accent: #0b50dc;
+		--accent-hover: #083ba8;
 		--accent-on: #ffffff;
-		--accent-warm: #315dc5;
+		--accent-warm: #0b50dc;
 		--accent-wash: color-mix(in srgb, var(--accent) 9%, transparent);
 		--positive: #2f7d4a;
 
 		/* The footer is a light paper band, not an inversion. */
-		--footer-bg: #fbf8f3;
-		--footer-text: #24211d;
-		--footer-muted: #625b53;
-		--footer-line: #d8d0c4;
-		--footer-accent: #315dc5;
+		--footer-bg: #fffdf7;
+		--footer-text: #141414;
+		--footer-muted: #4a463d;
+		--footer-line: #d9d2c4;
+		--footer-accent: #0b50dc;
 
 		/* Geometry */
 		/* .section (below) is the shared page-level rhythm. These are the
@@ -167,47 +172,49 @@
 		   statement should be followed by evidence, not by a screen of padding.
 		   Only the hero's immediate successor pays this; the rest keep .section. */
 		--pad-after-hero: clamp(2.5rem, 5vw, 3.5rem);
-		--radius-sm: 7px;
-		--radius: 14px;
-		--radius-lg: 22px;
-		--shadow-sm: 0 1px 2px rgb(36 33 29 / 0.05), 0 2px 5px rgb(36 33 29 / 0.06);
-		--shadow-md: 0 12px 30px rgb(36 33 29 / 0.1), 0 3px 8px rgb(36 33 29 / 0.05);
-		--shadow-lg: 0 24px 52px rgb(36 33 29 / 0.14), 0 6px 18px rgb(36 33 29 / 0.07);
+		--radius-sm: 0px;
+		--radius: 0px;
+		--radius-lg: 0px;
+		--shadow-sm: 3px 3px 0 0 rgb(20 20 20 / 0.85);
+		--shadow-md: 5px 5px 0 0 rgb(20 20 20 / 0.85);
+		--shadow-lg: 7px 7px 0 0 rgb(20 20 20 / 0.85);
 	}
 
 	@media (prefers-color-scheme: dark) {
 		:root {
 			color-scheme: dark;
 
-			/* Warm dark surfaces keep the studio character without the terminal
-			   green-black contrast of the rejected Quiet Mode direction. */
-			--bg: #171512;
-			--surface-alt: #24201b;
-			--panel: #24201b;
-			--line: #3a342d;
-			--line-strong: #554c42;
+			/* Toner-on-black: the same photocopy sheet read under white
+			   light — umber-black ground, charcoal panels, light rules. */
+			--bg: #17130f;
+			--surface-alt: #201b16;
+			--panel: #201b16;
+			--line: #3a332c;
+			--line-strong: #d8d3c8;
+			--dot-color: rgb(242 239 230 / 0.07);
 
-			--text: #f3ede4;
-			--body: color-mix(in srgb, #f3ede4 88%, #b8ada0);
-			--muted: #b8ada0;
-			--dim: #b8ada0;
+			--text: #f2efe6;
+			--body: color-mix(in srgb, #f2efe6 88%, #b3ada1);
+			--muted: #b3ada1;
+			--dim: #b3ada1;
 
-			--accent: #9cbcff;
-			--accent-hover: #bed4ff;
-			--accent-on: #111111;
-			--accent-warm: #9cbcff;
+			--accent: #7ab8ff;
+			--accent-hover: #9ccbff;
+			--accent-on: #10131a;
+			--accent-warm: #7ab8ff;
 			--accent-wash: color-mix(in srgb, var(--accent) 14%, transparent);
 			--positive: #6ee7a8;
 
-			--footer-bg: #201c17;
-			--footer-text: #f3ede4;
-			--footer-muted: #b8ada0;
-			--footer-line: #3a342d;
-			--footer-accent: #9cbcff;
+			--footer-bg: #201b16;
+			--footer-text: #f2efe6;
+			--footer-muted: #b3ada1;
+			--footer-line: #3a332c;
+			--footer-accent: #7ab8ff;
 
-			--shadow-sm: 0 1px 2px rgb(0 0 0 / 0.28), 0 2px 5px rgb(0 0 0 / 0.24);
-			--shadow-md: 0 12px 30px rgb(0 0 0 / 0.38), 0 3px 8px rgb(0 0 0 / 0.28);
-			--shadow-lg: 0 26px 56px rgb(0 0 0 / 0.52), 0 8px 20px rgb(0 0 0 / 0.34);
+			/* Offset print shadows turn into the azure sticker edge. */
+			--shadow-sm: 3px 3px 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
+			--shadow-md: 5px 5px 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
+			--shadow-lg: 7px 7px 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
 		}
 	}
 
@@ -234,6 +241,9 @@
 
 	body {
 		background: var(--bg);
+		/* Halftone dot screen, like the backing sheet under the stickers. */
+		background-image: radial-gradient(var(--dot-color) 1px, transparent 1.4px);
+		background-size: 16px 16px;
 		color: var(--text);
 		font-family: var(--font-sans);
 		font-size: 1rem;
@@ -1236,17 +1246,17 @@
    component-scoped card geometry without changing any markup contract.
    ═══════════════════════════════════════════════════════════════ */
 :root {
-	--studio-sage: #dbe1d2;
-	--studio-sand: #eadcc6;
+	--studio-sage: #dde3d4;
+	--studio-sand: #ece5d6;
 	--studio-blue: #d9e1f2;
-	--studio-clay: #e5cfc3;
+	--studio-clay: #e8d5c8;
 }
 @media (prefers-color-scheme: dark) {
 	:root {
-		--studio-sage: #263126;
-		--studio-sand: #352d24;
-		--studio-blue: #26314a;
-		--studio-clay: #3a2c27;
+		--studio-sage: #242b22;
+		--studio-sand: #332c22;
+		--studio-blue: #20293f;
+		--studio-clay: #372a24;
 	}
 }
 
@@ -1824,25 +1834,25 @@ html body .studio-writing .writing-lead-more {
 		--bg: #ffffff;
 		--surface-alt: #ffffff;
 		--panel: #ffffff;
-		--line: #d8d0c4;
-		--line-strong: #b8ad9e;
+		--line: #d9d2c4;
+		--line-strong: #8a8478;
 
-		--text: #24211d;
-		--body: #3f3932;
-		--muted: #514a42;
-		--dim: #625b53;
+		--text: #141414;
+		--body: #2e2b26;
+		--muted: #4a463d;
+		--dim: #514a42;
 
-		--accent: #254aa8;
-		--accent-hover: #1e3d8a;
-		--accent-warm: #254aa8;
+		--accent: #083ba8;
+		--accent-hover: #062f7e;
+		--accent-warm: #083ba8;
 		--accent-on: #ffffff;
 		--accent-wash: transparent;
 
 		--footer-bg: #ffffff;
-		--footer-text: #24211d;
-		--footer-muted: #514a42;
-		--footer-line: #d8d0c4;
-		--footer-accent: #254aa8;
+		--footer-text: #141414;
+		--footer-muted: #4a463d;
+		--footer-line: #d9d2c4;
+		--footer-accent: #083ba8;
 	}
 
 	* {

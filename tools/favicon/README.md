@@ -1,6 +1,6 @@
 # Favicon
 
-The mark is Newsreader `SB` in white (`#ffffff`) on the blue accent (`#315dc5`)
+The mark is Newsreader `SB` in white (`#ffffff`) on the cobalt accent (`#0b50dc`)
 — `--accent-on` on `--accent` in `src/styles/app.css`.
 Re-ink both files below when the palette moves, or the tab stops matching the
 page.

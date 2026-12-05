@@ -21,13 +21,13 @@ titleTracking: 2                # % letter-spacing, section titles
 subtitleTracking: 0             # 0 prevents PDF text extractors from splitting small tracked letters
 
 # ---------- colour palette (HTML hex, no leading #) ----------
-# Open Studio Index keeps the PDF on white paper so it remains inexpensive to
-# print. The blue accent is already dark enough for small text at 6.00:1 on
-# white; ink and muted values are the screen palette's paper counterparts.
+# The Zine skin keeps the PDF on white paper so it remains inexpensive to
+# print. The cobalt accent is dark enough for small text on white; ink and
+# muted values are the screen palette's paper counterparts.
 # src/styles/app.css is the source of truth; change both together.
-accentcolor: 315DC5     # blue accent: rules, section titles, company names
-inkcolor: 24211D
-mutedcolor: 625B53      # dates, contact line
+accentcolor: 0B50DC     # cobalt accent: rules, section titles, company names
+inkcolor: 141414
+mutedcolor: 4A463D      # dates, contact line
 rulecolor: CFC7BB
 linkcolor: 315DC5
 
