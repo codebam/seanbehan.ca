@@ -15,7 +15,8 @@ import Block from '../../components/portable-text/Block.astro';
 import Code from '../../components/portable-text/Code.astro';
 import Image from '../../components/portable-text/Image.astro';
 import { getPosts, prepareBody, toSummary } from '../../lib/posts';
-import { LEGAL_NAME, site } from '../../lib/site';
+import { LEGAL_NAME, linkHref, site } from '../../lib/site';
+import SiblingMark from '../../components/SiblingMark.astro';
 import { displayTag, slugifyTag } from '../../lib/tags';
 import type { PostSummary } from '../../lib/types';
 
@@ -230,6 +231,25 @@ const updated = post.meta.updated
 				/>
 			</div>
 
+			{/* The decision a finished article prompts, stated before the reader
+			    makes it. The copy is data — the hiring origin asks for the
+			    résumé, the handle's points at the code and the writing — and
+			    the action resolves through linkHref, so it crosses origins
+			    with the same marker the chrome uses. */}
+			<aside class="post-cta" data-reveal>
+				<div class="post-cta-copy">
+					<h2 class="post-cta-heading">{site.postCta.heading}</h2>
+					<p>{site.postCta.line}</p>
+				</div>
+				<a class="link-accent post-cta-action" href={linkHref(site.postCta.action)}>
+					{site.postCta.action.label}
+					<span class="arrow" aria-hidden="true">
+						&rarr;
+					</span>
+					<SiblingMark href={linkHref(site.postCta.action)} />
+				</a>
+			</aside>
+
 			{related.length > 0 && (
 				/* Suggested by shared tags, not by recency: a reader who finished this
 					   one is looking for more of the same subject, which is exactly what
@@ -358,6 +378,48 @@ const updated = post.meta.updated
 	}
 	.post-body {
 		padding-block: clamp(2.5rem, 6vw, 4rem) clamp(4rem, 8vw, 6rem);
+	}
+	/* The close: one quiet panel on the reading measure, with the site's one
+	   accent rule. It asks once — a second ask between here and the footer
+	   would read as pressure. */
+	.post-cta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem 2rem;
+		margin-top: 3rem;
+		padding: 1.5rem;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-left: 3px solid var(--accent);
+		border-radius: var(--radius);
+	}
+	.post-cta-copy {
+		min-width: min(100%, 24rem);
+		flex: 1;
+	}
+	.post-cta-heading {
+		font-family: var(--font-display);
+		font-size: 1.3rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+		color: var(--text);
+	}
+	.post-cta-copy p {
+		margin-top: 0.4rem;
+		font-size: 0.95rem;
+		line-height: 1.6;
+		color: var(--body);
+	}
+	.post-cta-action {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		min-height: 2.75rem;
+		font-weight: 600;
+		white-space: nowrap;
 	}
 	/* The contents list is a quiet block, not a sidebar: the site has one column
 	   and a floating rail would fight the reading measure. */

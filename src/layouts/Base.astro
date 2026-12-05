@@ -126,6 +126,34 @@ const isCurrent = (href: string) =>
 	href.startsWith('/') && !href.startsWith('/#') && (path === href || path.startsWith(`${href}/`));
 
 /**
+ * Person schema, on every page: this site is one person's front door, and a
+ * machine reader — a search crawler, an assistant an employer might ask —
+ * should learn the name, the role and the places the handle exists without
+ * inferring them from prose. The sameAs list is the identity table the
+ * footer already prints; jobTitle comes from the variant's data, not the
+ * page title, which carries the brand form instead.
+ *
+ * `<` becomes `\u003c` so no content string can ever close the script tag.
+ */
+const personJsonLd = JSON.stringify(
+	{
+		'@context': 'https://schema.org',
+		'@type': 'Person',
+		name: site.name,
+		url: site.url,
+		email: `mailto:${site.email}`,
+		jobTitle: site.jobTitle,
+		sameAs: [
+			'https://github.com/codebam',
+			...(site.showResume ? [LINKEDIN_URL] : []),
+			'https://mstdn.ca/@codebam'
+		]
+	},
+	null,
+	1
+).replace(/</g, '\\u003c');
+
+/**
  * "Where am I" for the header. The nav's `/#work` entry used to be marked
  * current on the home page as well, which gave a screen reader two current
  * items — the brand's `page` and this one's `true` — and claimed the reader
@@ -180,7 +208,7 @@ const navItems = nav.map((item) => ({
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="manifest" href="/site.webmanifest" />
-
+		<script type="application/ld+json" set:html={personJsonLd} />
 		<slot name="head" />
 
 		<EmDashHead page={pageCtx} />
@@ -423,6 +451,10 @@ const navItems = nav.map((item) => ({
 				<span>
 					&copy; {currentYear} {site.name}
 				</span>
+				{/* The discipline stated, not implied: JS-off parity and the
+				    contrast floor are invariants of this site (DESIGN.md §2),
+				    and a technical employer is exactly the reader who checks. */}
+				<span>Works with JavaScript off · AA contrast</span>
 				<span>Built with EmDash, hosted on Cloudflare</span>
 			</div>
 		</footer>
