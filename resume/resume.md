@@ -73,7 +73,7 @@ abstract: "Senior Full-Stack and Systems Engineer shipping production software i
 ### Matrix Workers · Federated Matrix Homeserver
 *[github.com/codebam/matrix-workers](https://github.com/codebam/matrix-workers)*
 
-- Engineered a federated Matrix homeserver on Cloudflare Workers (TypeScript, Hono, D1, R2, Durable Objects, Cloudflare Workflows) from a failing proof-of-concept to verified two-way matrix.org federation (invites, joins, backfill, end-to-end encryption (E2EE), remote media) across room versions 1–12; live at codebam.ca
+- Engineered a federated Matrix homeserver on Cloudflare Workers (TypeScript, Hono, D1, R2, Durable Objects, Cloudflare Workflows) from a failing proof-of-concept to verified two-way matrix.org federation (invites, joins, backfill, end-to-end encryption (E2EE), remote media) across room versions 1–12; federated to 1,000 servers before being retired on cost
 - Implemented Matrix v1.19 and v1.20 specifications (delayed and sticky events, header-only Bearer authentication), Sliding Sync (MSC3575, MSC4186), room v12 IDs (MSC4291, MSC4289), per-version event redaction and signing, and an HTTP/1.1 TLS client over cloudflare:sockets for port-8448 federation peers
 - Hardened authentication and federation security (removed credential-free login, closed unauthenticated v2 join path, gated registration behind single-use hashed invite tokens) while maintaining a passing 45,000-test Vitest suite
 

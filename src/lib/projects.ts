@@ -68,7 +68,7 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		since: '2026',
 		title: 'Matrix Workers',
 		description:
-			'A Matrix homeserver running entirely on Cloudflare Workers — Hono, D1, R2, Durable Objects, and Cloudflare Workflows — taken from a failing proof of concept to verified two-way federation with matrix.org across room versions 1–12, with Matrix v1.19 + v1.20 protocol work, Sliding Sync, E2EE, security hardening, and a 45,000-test suite. Live at codebam.ca.',
+			'A Matrix homeserver running entirely on Cloudflare Workers — Hono, D1, R2, Durable Objects, and Cloudflare Workflows — taken from a failing proof of concept to verified two-way federation with matrix.org across room versions 1–12, with Matrix v1.19 + v1.20 protocol work, Sliding Sync, E2EE, security hardening, and a 45,000-test suite. Federated to 1,000 servers before cost took it offline.',
 		seoDescription:
 			'A Matrix homeserver on Cloudflare Workers with v1.20 work, Sliding Sync, matrix.org federation, E2EE, and 45,000 tests.',
 		language: 'TypeScript',
@@ -96,7 +96,7 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 			'Matrix v1.20 protocol work (MSC4140 delayed events, MSC4354 sticky events, header-only Bearer auth) and Sliding Sync (MSC3575/MSC4186) for Element X alongside Element Web and FluffyChat',
 			'Passes the Matrix Federation Tester (FederationOK: true), with a 45,000-test vitest suite kept green on every change',
 			'Security hardening: removed a credential-free login flow, closed an unauthenticated federation v2 join path, gated registration behind single-use hashed invite tokens, and enforced server ACLs',
-			'Live at codebam.ca, answering for @codebam:codebam.ca'
+			'Federated to 1,000 servers, answering for @codebam:codebam.ca, before cost took it offline'
 		]
 	},
 	{
