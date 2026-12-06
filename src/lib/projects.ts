@@ -73,8 +73,8 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 			'A Matrix homeserver on Cloudflare Workers with v1.20 work, Sliding Sync, matrix.org federation, E2EE, and 45,000 tests.',
 		language: 'TypeScript',
 		stars: 0,
-		homepage: 'https://matrix.to/#/@codebam:codebam.ca',
-		homepageLabel: 'Message @codebam',
+		// No homepage link: the homeserver is offline, and a dead
+		// "Message @codebam" would claim a service that is not running.
 		// FederationOK is a third-party result, not a self-description: the
 		// strongest evidence line on the site, and it is checkable.
 		outcome:
