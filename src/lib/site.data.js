@@ -69,11 +69,13 @@ const seanbehan = {
 		label: 'Open to work',
 		detail: 'Senior Full-Stack or Systems · remote or GTA hybrid',
 		// The status box says what is open; this says what is in flight, so
-		// a reader sees momentum and not only availability. Both projects are
-		// the featured rows on this page — when one ships or is replaced,
-		// this line moves with it.
+		// a reader sees momentum and not only availability. Matrix Workers
+		// is offline now — cost ended the run at 1,000 federated servers —
+		// so the line records what it reached and keeps Viewport as the one
+		// project still in flight. When one ships or is replaced, this line
+		// moves with it.
 		currently:
-			'In flight: Matrix Workers federation going live, and the Viewport compositor maturing.'
+			'In flight: the Viewport compositor maturing. Matrix Workers reached 1,000 federated servers before cost took it offline.'
 	},
 	// The post closes with the decision a finished article prompts. The
 	// résumé is the ask on this origin; the writing is the ask on the
