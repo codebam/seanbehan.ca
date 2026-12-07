@@ -363,11 +363,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
 		response.headers.set(name, value);
 	}
-	// EmDash reports per-request db/plugin timings in Server-Timing. Useful
-	// locally, fingerprinting fodder in production: drop it there.
-	if (import.meta.env.PROD) {
-		response.headers.delete('Server-Timing');
-	}
+	// The Server-Timing strip moved to src/worker.ts: EmDash's
+	// outermost middleware re-adds it after this chain returns,
+	// so deleting it here is undone on the way back out.
 	// Cloudflare's edge cache is consulted before this Worker runs, so the bare
 	// URL needs to tell it that Accept changes the answer. The Cache Rule in
 	// docs/edge-caching.md turns this into a cache-key dimension; without that

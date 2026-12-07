@@ -36,6 +36,20 @@ export default class extends EmDashWorker {
 		}
 		// Everything else — page renders, the admin and API, and the room
 		// upgrades EmDash's fetch forwards before Astro runs.
-		return super.fetch(request);
+		const response = await super.fetch(request);
+		// Server-Timing: EmDash's per-request db and plugin
+		// timings — useful locally, fingerprinting fodder
+		// elsewhere. The strip lives here, not in
+		// src/middleware.ts: EmDash's outermost middleware
+		// re-adds the header (finalizeResponse(await
+		// next(...))) only after the inner chain — which
+		// includes src/middleware.ts — has returned the
+		// finished response, so a delete inside it is
+		// undone. This entry is the last layer holding
+		// the response.
+		if (import.meta.env.PROD) {
+			response.headers.delete('Server-Timing');
+		}
+		return response;
 	}
 }
