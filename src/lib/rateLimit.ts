@@ -68,13 +68,17 @@ const CLEANUP = 'DELETE FROM site_rate_limits WHERE window_start < ?';
 
 /** One percent of calls also prune windows older than an hour. */
 const CLEANUP_CHANCE = 0.01;
-const CLEANUP_AGE_MS = 3600_000;
+const CLEANUP_AGE_SECONDS = 3600;
 
 export async function consumeRateLimit(
 	db: RateLimitDatabase,
 	{ key, limit, windowSeconds, now = Date.now() }: RateLimitOptions
 ): Promise<RateLimitResult> {
-	const windowStart = Math.floor(now / windowSeconds) * windowSeconds;
+	// `now` arrives in milliseconds (`Date.now()`), while `windowSeconds` and
+	// `window_start` are in epoch seconds. Converting once here keeps bucket
+	// boundaries, `Retry-After`, and cleanup cutoffs in the same unit.
+	const nowSeconds = Math.floor(now / 1000);
+	const windowStart = Math.floor(nowSeconds / windowSeconds) * windowSeconds;
 
 	try {
 		const row = await db
@@ -88,7 +92,7 @@ export async function consumeRateLimit(
 		if (Math.random() < CLEANUP_CHANCE) {
 			void db
 				.prepare(CLEANUP)
-				.bind(now - CLEANUP_AGE_MS)
+				.bind(nowSeconds - CLEANUP_AGE_SECONDS)
 				.run()
 				.catch((error) => console.error('rate limit cleanup failed', error));
 		}
@@ -97,7 +101,7 @@ export async function consumeRateLimit(
 			allowed: row.count <= limit,
 			count: row.count,
 			limit,
-			retryAfterSeconds: Math.max(1, windowSeconds - (now - windowStart))
+			retryAfterSeconds: Math.max(1, windowSeconds - (nowSeconds - windowStart))
 		};
 	} catch (error) {
 		console.error('rate limit check failed', error);

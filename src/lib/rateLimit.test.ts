@@ -92,7 +92,14 @@ afterEach(() => {
 describe('consumeRateLimit', () => {
 	it('allows the limit inside one window and denies the call after it', async () => {
 		const db = openDatabase();
-		const options = { key: 'checkout:203.0.113.7', limit: 3, windowSeconds: 60, now: 1_000_000 };
+		// Realistic Date.now() millisecond epoch: 1_700_000_020_000 ms is
+		// 1_700_000_020 s, which is 40 s into the 60 s window starting at 1_699_999_980.
+		const options = {
+			key: 'checkout:203.0.113.7',
+			limit: 3,
+			windowSeconds: 60,
+			now: 1_700_000_020_000
+		};
 
 		for (let attempt = 1; attempt <= 3; attempt += 1) {
 			const result = await consumeRateLimit(db, options);
@@ -101,10 +108,11 @@ describe('consumeRateLimit', () => {
 			expect(result.limit).toBe(3);
 		}
 
-		const denied = await consumeRateLimit(db, options);
+		// Advancing 500 ms stays inside the same 60 s window (regression for the
+		// ms-vs-seconds bug that rotated 60 s buckets every 60 ms).
+		const denied = await consumeRateLimit(db, { ...options, now: options.now + 500 });
 		expect(denied.allowed).toBe(false);
 		expect(denied.count).toBe(4);
-		// 1_000_000 is 40s into a window that started at 999_960.
 		expect(denied.retryAfterSeconds).toBe(20);
 		expect(denied.retryAfterSeconds).toBeGreaterThanOrEqual(1);
 		expect(denied.retryAfterSeconds).toBeLessThanOrEqual(60);
@@ -112,19 +120,26 @@ describe('consumeRateLimit', () => {
 
 	it('starts a fresh counter in the next window', async () => {
 		const db = openDatabase();
-		const options = { key: 'checkout:203.0.113.7', limit: 1, windowSeconds: 60, now: 1_000_030 };
+		const options = {
+			key: 'checkout:203.0.113.7',
+			limit: 1,
+			windowSeconds: 60,
+			now: 1_700_000_010_000
+		};
 
 		expect((await consumeRateLimit(db, options)).allowed).toBe(true);
-		expect((await consumeRateLimit(db, options)).allowed).toBe(false);
+		expect(
+			(await consumeRateLimit(db, { ...options, now: options.now + 59_000 - 30_000 })).allowed
+		).toBe(false);
 
-		const next = await consumeRateLimit(db, { ...options, now: options.now + 60 });
+		const next = await consumeRateLimit(db, { ...options, now: options.now + 60_000 });
 		expect(next.allowed).toBe(true);
 		expect(next.count).toBe(1);
 	});
 
 	it('keeps different keys in different buckets', async () => {
 		const db = openDatabase();
-		const base = { limit: 1, windowSeconds: 60, now: 5_000 };
+		const base = { limit: 1, windowSeconds: 60, now: 1_700_000_000_000 };
 
 		expect((await consumeRateLimit(db, { ...base, key: 'checkout:198.51.100.1' })).allowed).toBe(
 			true
@@ -141,12 +156,12 @@ describe('consumeRateLimit', () => {
 		const db = openDatabase();
 		const options = { key: 'checkout:203.0.113.7', limit: 10, windowSeconds: 60 };
 
-		await consumeRateLimit(db, { ...options, now: 1_000_000 });
-		// 1,000,000 + an hour + a window: the first row is past the sweep age.
+		await consumeRateLimit(db, { ...options, now: 1_700_000_000_000 });
+		// +1 hour + 1 window in ms: the first row is past the 3600 s sweep age.
 		vi.mocked(Math.random).mockReturnValue(0);
-		await consumeRateLimit(db, { ...options, now: 4_600_060 });
+		await consumeRateLimit(db, { ...options, now: 1_700_000_000_000 + 3_660_000 });
 
-		expect(db.windows()).toEqual([{ windowStart: 4_600_020, count: 1 }]);
+		expect(db.windows()).toEqual([{ windowStart: 1_700_003_640, count: 1 }]);
 	});
 
 	it('fails open when the database errors', async () => {
@@ -166,7 +181,7 @@ describe('consumeRateLimit', () => {
 			key: 'checkout:203.0.113.7',
 			limit: 10,
 			windowSeconds: 60,
-			now: 1_000_000
+			now: 1_700_000_000_000
 		});
 
 		expect(result).toEqual({ allowed: true, count: 0, limit: 10, retryAfterSeconds: 0 });
