@@ -1090,7 +1090,7 @@
 	line-height: 1;
 	color: var(--muted);
 	background: var(--panel);
-	border: 1px solid var(--line);
+	border: 1px solid var(--dim);
 	border-radius: var(--radius-sm);
 	padding: 0.3rem 0.6rem;
 	opacity: 0;
@@ -1136,7 +1136,7 @@
 	line-height: 1;
 	color: var(--muted);
 	background: var(--panel);
-	border: 1px solid var(--line);
+	border: 1px solid var(--dim);
 	border-radius: var(--radius-sm);
 	padding: 0.3rem 0.6rem;
 	transition:
@@ -1926,6 +1926,14 @@ html body .page-hero-title em {
 		--footer-muted: #4a463d;
 		--footer-line: #d9d2c4;
 		--footer-accent: #083ba8;
+
+		/* Pin material tiles and availability dot to light paper values so a
+		   dark OS preference does not leave dark tile fills behind dark ink. */
+		--studio-sage: #dde3d4;
+		--studio-sand: #ece5d6;
+		--studio-blue: #d9e1f2;
+		--studio-clay: #e8d5c8;
+		--positive: #2f7d4a;
 	}
 
 	/* The skin's print geometry steps back: no tape, no offset shadows. On
@@ -1970,8 +1978,10 @@ html body .page-hero-title em {
 	.read-progress,
 	nav[aria-label='Primary'],
 	.code-copy,
+	.copy-address,
 	.btn,
 	.site-cta,
+	.site-secondary,
 	form.search-frame,
 	.newsletter {
 		display: none !important;

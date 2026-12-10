@@ -78,8 +78,10 @@ const action = new URL(site.newsletter.submitPath, site.newsletter.url).toString
 	</div>
 
 	<!-- Same honeypot the list service's own form uses: off-screen rather
-     than display:none, so a script that reads layout still fills it. -->
-	<div class="newsletter-honeypot" aria-hidden="true">
+     than display:none, so a script that reads layout still fills it. `inert`
+     keeps it out of the accessibility tree and unfocusable without triggering
+     an aria-hidden-focus violation. -->
+	<div class="newsletter-honeypot" inert>
 		<label for={honeypotId}>Website</label>
 		<input id={honeypotId} type="text" name="website" tabindex="-1" autocomplete="off" />
 	</div>

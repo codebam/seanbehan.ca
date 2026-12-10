@@ -45,7 +45,13 @@ function swapToOriginal(event: Event) {
 	const original = fallbackSrcFor(target.currentSrc || target.src);
 	if (!original) return;
 	target.dataset.fallback = '1';
-	// srcset and sizes would win over src again, so they go first.
+	// Clear sibling <source> candidates inside <picture> as well as the img's
+	// own srcset/sizes, or the browser will re-select the failing candidate.
+	if (target.parentElement?.tagName === 'PICTURE') {
+		for (const source of target.parentElement.querySelectorAll('source')) {
+			source.srcset = '';
+		}
+	}
 	target.srcset = '';
 	target.sizes = '';
 	target.src = original;
