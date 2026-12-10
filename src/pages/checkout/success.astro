@@ -9,6 +9,7 @@ import { site } from '../../lib/site';
 import {
 	createStripeClient,
 	isCheckoutSessionId,
+	isMissingStripeSession,
 	productDownloadUrl,
 	retrieveProductAccess,
 	safeErrorDetails,
@@ -43,11 +44,19 @@ if (site.id !== 'seanbehan' || !isCheckoutSessionId(sessionId)) {
 			sessionId,
 			env.STRIPE_PRICE_ID
 		);
-		if (access.status === 'invalid' || access.status === 'revoked') Astro.response.status = 404;
+		if (access.status === 'revoked') Astro.response.status = 410;
+		else if (access.status === 'invalid') Astro.response.status = 404;
 	} catch (error) {
-		console.error('Stripe Checkout confirmation failed', safeErrorDetails(error));
-		unavailable = true;
-		Astro.response.status = 503;
+		// Mirror download.ts: a session Stripe does not recognise is a bad link
+		// (404), not an outage that should ask the reader to keep refreshing.
+		if (isMissingStripeSession(error)) {
+			access = { status: 'invalid' };
+			Astro.response.status = 404;
+		} else {
+			console.error('Stripe Checkout confirmation failed', safeErrorDetails(error));
+			unavailable = true;
+			Astro.response.status = 503;
+		}
 	}
 }
 
@@ -68,9 +77,14 @@ const outcome =
 		? { title: 'Payment complete', headline: 'Payment complete.' }
 		: access.status === 'pending'
 			? { title: 'Payment processing', headline: 'Payment processing.' }
-			: unavailable
-				? { title: 'Confirmation unavailable', headline: 'Confirmation unavailable.' }
-				: { title: 'Order not found', headline: 'Order not found.' };
+			: access.status === 'revoked'
+				? {
+						title: 'Download no longer available',
+						headline: 'This purchase was refunded or disputed.'
+					}
+				: unavailable
+					? { title: 'Confirmation unavailable', headline: 'Confirmation unavailable.' }
+					: { title: 'Order not found', headline: 'Order not found.' };
 ---
 
 <Base
@@ -104,6 +118,11 @@ const outcome =
 		) : access.status === 'pending' ? (
 			<p>
 				Stripe is still confirming the payment. The download link will be emailed when it clears.
+			</p>
+		) : access.status === 'revoked' ? (
+			<p>
+				The download is no longer available for this checkout session. If that does not match what
+				happened, email <a href={`mailto:${site.email}`}>{site.email}</a> with your receipt.
 			</p>
 		) : unavailable ? (
 			<p>
