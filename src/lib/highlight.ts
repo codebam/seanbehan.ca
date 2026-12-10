@@ -60,6 +60,9 @@ function getHighlighter() {
 		themes: [import('@shikijs/themes/github-light'), import('@shikijs/themes/github-dark')],
 		langs: Object.values(LANGS),
 		engine: createJavaScriptRegexEngine()
+	}).catch((error) => {
+		highlighterPromise = null;
+		throw error;
 	});
 	return highlighterPromise;
 }
@@ -70,7 +73,8 @@ function getHighlighter() {
  * back to plain text rather than throwing and failing the whole page.
  */
 export async function highlight(code: string, lang?: string): Promise<string> {
-	const label = lang?.toLowerCase() ?? '';
+	if (typeof code !== 'string') return '';
+	const label = typeof lang === 'string' ? lang.toLowerCase() : '';
 	// Fence labels are editable content; inherited names such as "constructor"
 	// are unknown languages, not entries in either lookup table.
 	const resolved = Object.hasOwn(LANGS, label)

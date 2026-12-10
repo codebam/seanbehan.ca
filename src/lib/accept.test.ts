@@ -57,6 +57,7 @@ describe('isNegotiablePath', () => {
 	it('leaves HTML-only paths and existing variants alone', () => {
 		expect(isNegotiablePath('/')).toBe(false);
 		expect(isNegotiablePath('/posts')).toBe(false);
+		expect(isNegotiablePath('/posts/tags')).toBe(false);
 		expect(isNegotiablePath('/posts/tag/nixos')).toBe(false);
 		expect(isNegotiablePath('/resume.md')).toBe(false);
 		expect(isNegotiablePath('/posts/nixos.json')).toBe(false);

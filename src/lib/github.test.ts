@@ -83,7 +83,7 @@ describe('withLiveStats', () => {
 		);
 	});
 
-	it('returns the committed numbers when a request rejects', async () => {
+	it('returns the committed numbers when a request rejects and retries on the next call', async () => {
 		const withLiveStats = await loadWithLiveStats();
 		vi.stubGlobal('fetch', failingFetch(new Error('network down')));
 
@@ -92,6 +92,15 @@ describe('withLiveStats', () => {
 
 		expect(result).toEqual(input);
 		expect(result[0].stars).toBe(4);
+
+		// A total failure must not pin the 6-hour memo: once GitHub recovers,
+		// the next request fetches live numbers immediately.
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => ok({ stargazers_count: 88, created_at: '2025-01-01T00:00:00Z' }))
+		);
+		const recovered = await withLiveStats(input);
+		expect(recovered[0].stars).toBe(88);
 	});
 
 	it('returns the committed numbers when a request times out', async () => {

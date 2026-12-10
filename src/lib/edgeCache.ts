@@ -21,7 +21,7 @@ const QUERY_FILTERED = /(^|\/)(?:posts|search\.json)$/;
  * dropped. `q` here is image quality and is copied verbatim; the search `q` is
  * normalised in filteredQuery instead.
  */
-const IMAGE_QUERY_KEYS = ['href', 'w', 'h', 'f', 'fit', 'q'] as const;
+const IMAGE_QUERY_KEYS = ['href', 'w', 'h', 'f', 'fit', 'position', 'background', 'q'] as const;
 
 /**
  * Build the image key from known parameters only.

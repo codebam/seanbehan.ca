@@ -24,6 +24,8 @@ describe('responseEncoding', () => {
 
 	it('rejects an Accept that names neither supported type', () => {
 		expect(responseEncoding('text/html')).toBe('unsupported');
+		expect(responseEncoding('application/json;q=0, text/event-stream')).toBe('sse');
+		expect(responseEncoding('application/json;q=0, text/event-stream;q=0')).toBe('unsupported');
 	});
 });
 

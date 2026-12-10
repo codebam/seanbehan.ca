@@ -19,9 +19,17 @@ describe('edgeCacheKey', () => {
 		const second = edgeCacheKey(
 			new URL('https://seanbehan.ca/_image?href=%2Fmedia%2Fother.jpg&w=1280&f=webp')
 		);
+		const cropped = edgeCacheKey(
+			new URL(
+				'https://seanbehan.ca/_image?href=%2Fmedia%2Fphoto.jpg&w=640&f=webp&position=top&background=fff'
+			)
+		);
 
 		expect(first.url).not.toBe(second.url);
 		expect(first.url).toContain('w=640');
+		expect(cropped.url).not.toBe(first.url);
+		expect(cropped.url).toContain('position=top');
+		expect(cropped.url).toContain('background=fff');
 	});
 
 	it('keeps search queries that change the response', () => {

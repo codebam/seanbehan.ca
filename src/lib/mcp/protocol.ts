@@ -69,13 +69,26 @@ export function failure(
  * a body it did not advertise support for.
  */
 export function responseEncoding(accept: string | null): 'json' | 'sse' | 'unsupported' {
-	const types = (accept ?? '')
-		.split(',')
-		.map((part) => part.split(';')[0]?.trim().toLowerCase())
-		.filter(Boolean);
-	if (types.length === 0) return 'json';
-	if (types.includes('application/json') || types.includes('*/*')) return 'json';
-	if (types.includes('text/event-stream')) return 'sse';
+	const raw = (accept ?? '').trim();
+	if (!raw) return 'json';
+
+	const offered = new Set<string>();
+	for (const part of raw.split(',')) {
+		const [rawType, ...params] = part.trim().split(';');
+		const type = rawType?.trim().toLowerCase();
+		if (!type) continue;
+		let q = 1;
+		for (const param of params) {
+			const [name, value] = param.split('=');
+			if (name?.trim().toLowerCase() !== 'q') continue;
+			const parsed = Number(value?.trim());
+			q = Number.isFinite(parsed) && parsed >= 0 && parsed <= 1 ? parsed : 0;
+		}
+		if (q > 0) offered.add(type);
+	}
+
+	if (offered.has('application/json') || offered.has('*/*')) return 'json';
+	if (offered.has('text/event-stream')) return 'sse';
 	return 'unsupported';
 }
 

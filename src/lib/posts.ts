@@ -42,8 +42,8 @@ export function plainText(value: unknown): string {
 	if (!Array.isArray(value)) return '';
 	const out: string[] = [];
 	for (const block of value as PTBlock[]) {
-		if (block?._type !== 'block') continue;
-		for (const child of block.children ?? []) {
+		if (block?._type !== 'block' || !Array.isArray(block.children)) continue;
+		for (const child of block.children) {
 			if (typeof child?.text === 'string') out.push(child.text);
 		}
 	}
@@ -65,10 +65,10 @@ export function bodyWordCounts(value: unknown): { prose: number; code: number } 
 			code.push(block.code);
 			continue;
 		}
-		if (block?._type !== 'block') continue;
-		for (const child of block.children ?? []) {
+		if (block?._type !== 'block' || !Array.isArray(block.children)) continue;
+		for (const child of block.children) {
 			if (typeof child?.text !== 'string') continue;
-			if (child.marks?.includes('code')) code.push(child.text);
+			if (Array.isArray(child.marks) && child.marks.includes('code')) code.push(child.text);
 			else prose.push(child.text);
 		}
 	}
@@ -103,13 +103,16 @@ export function prepareBody(value: unknown) {
 		const level = headingLevel(block?.style);
 		if (block?._type !== 'block' || level === null) return block;
 
-		const text = (block.children ?? [])
-			.map((child) => child?.text ?? '')
+		const children = Array.isArray(block.children) ? block.children : [];
+		const text = children
+			.map((child) => (typeof child?.text === 'string' ? child.text : ''))
 			.join('')
 			.trim();
 		if (!text) return block;
 
-		const base = slugifyHeading(text);
+		// A heading of only punctuation or emoji produces an empty slug; fall
+		// back so the heading and TOC never emit `id=""` / `href="#"`.
+		const base = slugifyHeading(text) || 'heading';
 		// Track every emitted id, not just each base: a later "Conclusion-1"
 		// would otherwise reuse the suffix generated for a second "Conclusion".
 		let count = seen.get(base) ?? 0;

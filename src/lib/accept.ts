@@ -32,7 +32,8 @@ export type ContentFormat = 'md' | 'json';
  * templates (home, about, contact) have no stored body to convert; projects and
  * products are hand-written templates on their own origins, not entries.
  */
-const NEGOTIABLE = /^\/(?:posts|pages)\/[^/]+$/;
+// `/posts/tags` is the static tag index (HTML-only), not a post slug.
+const NEGOTIABLE = /^\/(?:posts\/(?!tags$)[^/]+|pages\/[^/]+)$/;
 
 /**
  * The résumé answers in markdown only: its words were written as the file

@@ -3,6 +3,7 @@ import type { APIRoute } from 'astro';
 import { getContentSeo, getEmDashCollection } from 'emdash';
 import { getPosts, tagCounts } from '../lib/posts';
 import { featuredProjects } from '../lib/projects';
+import { escapeXml } from '../lib/rssFeed';
 import { site, absolute } from '../lib/site';
 import { slugifyTag } from '../lib/tags';
 import type { PostSummary } from '../lib/types';
@@ -28,14 +29,6 @@ const staticPaths = () => [
 	...(site.id === 'seanbehan' ? ['/posts', '/posts/tags'] : []),
 	...(site.showResume ? ['/resume'] : [])
 ];
-
-const escapeXml = (value: string) =>
-	value
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;')
-		.replace(/'/g, '&apos;');
 
 const entry = (path: string, lastmod?: string) => `<url>
 <loc>${escapeXml(absolute(path))}</loc>${lastmod ? `\n<lastmod>${escapeXml(lastmod)}</lastmod>` : ''}

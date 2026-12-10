@@ -86,4 +86,10 @@ describe('highlight', () => {
 		expect(html).toContain('aria-label="Code block"');
 		expect(html).not.toContain('aria-label="Code block:');
 	});
+
+	it('handles non-string code and language inputs without throwing', async () => {
+		expect(await highlight(null as unknown as string, 'ts')).toBe('');
+		const html = await highlight('const x = 1;', 123 as unknown as string);
+		expect(html).toContain('aria-label="Code block"');
+	});
 });

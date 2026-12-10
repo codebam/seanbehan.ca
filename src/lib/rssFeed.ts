@@ -1,6 +1,10 @@
 import { site } from './site';
 import type { PostSummary } from './types';
 
+/** Control characters illegal in XML 1.0 text and CDATA sections. */
+// eslint-disable-next-line no-control-regex
+const INVALID_XML_CHARS = /[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g;
+
 /**
  * Escape a string for safe interpolation into XML text or an attribute value.
  * Everything that is not wrapped in CDATA has to go through this, or a stray
@@ -8,6 +12,7 @@ import type { PostSummary } from './types';
  */
 export function escapeXml(value: string): string {
 	return value
+		.replace(INVALID_XML_CHARS, '')
 		.replace(/&/g, '\u0026amp;')
 		.replace(/</g, '\u0026lt;')
 		.replace(/>/g, '\u0026gt;')
@@ -26,7 +31,7 @@ export function escapeXml(value: string): string {
  * renderBody escapes `>`, but the same call keeps it safe if that changes.
  */
 export function escapeCdata(value: string): string {
-	return value.replace(/\]\]>/g, ']]]]><![CDATA[>');
+	return value.replace(INVALID_XML_CHARS, '').replace(/\]\]>/g, ']]]]><![CDATA[>');
 }
 
 const RSS_PATH = '/rss.xml';

@@ -17,8 +17,9 @@ describe('responseEncoding', () => {
 		expect(responseEncoding('text/event-stream, */*')).toBe('json');
 	});
 
-	it('ignores q-values when choosing the encoding', () => {
-		expect(responseEncoding('text/event-stream;q=0')).toBe('sse');
+	it('treats q=0 as a refusal', () => {
+		expect(responseEncoding('text/event-stream;q=0')).toBe('unsupported');
+		expect(responseEncoding('application/json;q=0, text/event-stream')).toBe('sse');
 	});
 
 	it('rejects a list that contains neither supported type', () => {

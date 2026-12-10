@@ -201,4 +201,9 @@ describe('renderBodyHtml in the feed', () => {
 		expect(feed).not.toContain('style="');
 		expect(feed).not.toContain('<span');
 	});
+
+	it('strips XML 1.0 illegal control characters in text and CDATA', () => {
+		expect(escapeXml('a\x00b\x0Bc\uFFFE&d')).toBe('abc&amp;d');
+		expect(escapeCdata('a\x1Fb]]>c')).toBe('ab]]]]><![CDATA[>c');
+	});
 });

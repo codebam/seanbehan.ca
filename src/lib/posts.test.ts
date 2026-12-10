@@ -278,3 +278,26 @@ describe('tagCounts', () => {
 		]);
 	});
 });
+
+describe('prepareBody malformed & punctuation edges', () => {
+	it('falls back to a non-empty heading id for punctuation-only headings', () => {
+		const { blocks, headings } = prepareBody([block('h3', '!!!'), block('h3', '???')]);
+		expect(headings.map((h) => h.id)).toEqual(['heading', 'heading-1']);
+		expect(blocks.map((b) => b.headingId)).toEqual(['heading', 'heading-1']);
+	});
+
+	it('survives non-array children or marks without throwing', () => {
+		const malformed = [
+			{ _type: 'block', _key: 'a', style: 'h2', children: 42 },
+			{
+				_type: 'block',
+				_key: 'b',
+				style: 'normal',
+				children: [{ _type: 'span', text: 'hello world', marks: 99 }]
+			}
+		];
+		expect(plainText(malformed)).toBe('hello world');
+		expect(bodyWordCounts(malformed)).toEqual({ prose: 2, code: 0 });
+		expect(prepareBody(malformed).headings).toEqual([]);
+	});
+});

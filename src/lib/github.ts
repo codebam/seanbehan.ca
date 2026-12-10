@@ -53,7 +53,7 @@ export async function withLiveStats(projects: FeaturedProject[]): Promise<Featur
 
 	const fetched = Promise.all(
 		projects.map(async (project) => {
-			if (!project.repo) return project;
+			if (!project.repo) return { project, live: false };
 
 			try {
 				const res = await fetch(`https://api.github.com/repos/codebam/${project.repo}`, {
@@ -66,23 +66,32 @@ export async function withLiveStats(projects: FeaturedProject[]): Promise<Featur
 					cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true },
 					signal: AbortSignal.timeout(TIMEOUT_MS)
 				} as RequestInit);
-				if (!res.ok) return project;
+				if (!res.ok) return { project, live: false };
 
 				const repo = (await res.json()) as { stargazers_count?: number; created_at?: string };
 				return {
-					...project,
-					stars: repo.stargazers_count ?? project.stars,
-					since: repo.created_at?.slice(0, 4) ?? project.since
+					project: {
+						...project,
+						stars: repo.stargazers_count ?? project.stars,
+						since: repo.created_at?.slice(0, 4) ?? project.since
+					},
+					live: true
 				};
 			} catch {
 				// A rate limit, an outage, a timeout, or a runtime with no trusted
 				// CA store (which is every local `astro dev`). The committed values
 				// are what the rows were drawn with before this function existed.
-				return project;
+				return { project, live: false };
 			}
 		})
-	).then((withStats) => {
-		memo = { at: Date.now(), projects: withStats };
+	).then((rows) => {
+		const withStats = rows.map((row) => row.project);
+		const hadRepos = projects.some((project) => Boolean(project.repo));
+		const anyLive = rows.some((row) => row.live);
+		// Only pin the 6-hour memo when at least one live fetch succeeded (or
+		// there were no repos to query); a total transient failure clears the
+		// claim so a subsequent request can retry instead of pinning stale stats.
+		memo = !hadRepos || anyLive ? { at: Date.now(), projects: withStats } : null;
 		return withStats;
 	});
 
