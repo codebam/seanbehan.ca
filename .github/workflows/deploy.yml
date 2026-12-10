@@ -17,6 +17,9 @@ concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   # Checks may run for any ref; nothing below receives a production credential
   # until it has survived review on master.
@@ -48,6 +51,8 @@ jobs:
             zone: codebam.ca
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -59,7 +64,7 @@ jobs:
       # Build before exposing a production credential. Astro and its plugins do
       # not need Cloudflare access to produce the Worker bundle.
       - name: Build ${{ matrix.variant }}
-        run: npm run ${{ matrix.build }}
+        run: npm run ${{ matrix.build }} && node scripts/strip-build-secrets.mjs
 
       - name: Deploy ${{ matrix.variant }}
         env:
@@ -101,6 +106,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:

@@ -17,9 +17,10 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.misc.transform import Transform
 
 D = pathlib.Path(__file__).parent
-WOFF2 = pathlib.Path(
-    '/home/codebam/Documents/git/seanbehan.ca/node_modules/@fontsource-variable/'
-    'newsreader/files/newsreader-latin-standard-normal.woff2'
+ROOT = D.resolve().parents[1]
+WOFF2 = (
+    ROOT
+    / 'node_modules/@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2'
 )
 
 # Matches the tuned small-size variant the PNGs are rendered from:
@@ -28,9 +29,9 @@ WEIGHT = 600
 FONT_SIZE = 38
 TRACKING = -2.0
 BASELINE = 47.0
-RADIUS = 9
+RADIUS = 0
 TEXT = 'SB'
-ACCENT = '#b45309'
+ACCENT = '#0b50dc'
 PAPER = '#ffffff'
 
 ttf = D / '_newsreader.ttf'

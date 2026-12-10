@@ -29,8 +29,8 @@ TMP = pathlib.Path('/tmp/seanbehan-fallback-metrics')
 
 # The faces the site serves, and the local family each falls back to.
 PAIRS = [
-    ('Inter Variable', ROOT / 'static/fonts/inter-latin.woff2', 'Liberation Sans', 'Arial'),
-    ('Newsreader Variable', ROOT / 'static/fonts/newsreader-latin.woff2', 'Liberation Serif', 'Times New Roman'),
+    ('Inter Variable', ROOT / 'public/fonts/inter-latin.woff2', 'Liberation Sans', 'Arial'),
+    ('Newsreader Variable', ROOT / 'public/fonts/newsreader-latin.woff2', 'Liberation Serif', 'Times New Roman'),
 ]
 
 
