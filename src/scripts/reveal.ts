@@ -34,7 +34,7 @@ export function initReveal() {
 				observer.unobserve(node);
 			}
 		},
-		{ rootMargin: '0px 0px -10% 0px', threshold: 0.05 }
+		{ rootMargin: '0px 0px -2% 0px', threshold: 0.01 }
 	);
 
 	for (const node of document.querySelectorAll<HTMLElement>('[data-reveal]')) {

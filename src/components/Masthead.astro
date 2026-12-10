@@ -45,15 +45,29 @@ const hasFigure = Astro.slots.has('figure');
 
 <style>
 	.page-hero {
-		padding-block: clamp(2.75rem, 5vw, 4rem) clamp(2.5rem, 5vw, 4rem);
+		padding-block: clamp(2rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
 		border-bottom: 1px solid var(--line);
 	}
-	/* .eyebrow carries the type; this is only the row it sits in. */
+	/* .eyebrow carries the type; this is only the row it sits in. The accent
+	   square belongs to the left label span, not the flex container itself —
+	   otherwise justify-content: space-between strands the square on the left
+	   and floats the label into the middle of the row. */
 	.page-hero-kicker {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
 		gap: 1rem;
+	}
+	.page-hero-kicker::before {
+		content: none;
+	}
+	.page-hero-kicker > :first-child::before {
+		content: '';
+		display: inline-block;
+		width: 0.5em;
+		height: 0.5em;
+		margin-right: 0.5em;
+		background: var(--accent-warm);
 	}
 	/* The meta half is a count or a place — breaking it across two lines makes
 	   the folio line read as two facts instead of one line of them. */
@@ -62,9 +76,9 @@ const hasFigure = Astro.slots.has('figure');
 	}
 	.page-hero-title {
 		max-width: 16ch;
-		margin-top: clamp(1.5rem, 3.5vw, 2.25rem);
-		font-size: clamp(2.8rem, 5.8vw, 5.8rem);
-		line-height: 0.98;
+		margin-top: clamp(1rem, 2.5vw, 1.5rem);
+		font-size: clamp(2.4rem, 5vw, 4.5rem);
+		line-height: 1.06;
 	}
 	.page-hero-copy {
 		max-width: 60ch;
