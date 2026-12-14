@@ -42,7 +42,7 @@
 		"@cf-wasm/og": "^0.5.0",
 		"@cloudflare/kumo": "2.19.0",
 		"@emdash-cms/cloudflare": "^1.7.0",
-		"@emdash-cms/plugin-forms": "^0.2.15",
+		"@emdash-cms/plugin-forms": "^0.2.16",
 		"@emdash-cms/plugin-webhook-notifier": "^0.2.4",
 		"@phosphor-icons/react": "^2.1.10",
 		"@portabletext/to-html": "^6.0.0",
