@@ -58,7 +58,7 @@ const seanbehan = {
 	// read — and the stack keywords live in the description rather than the
 	// card, where there is room for them.
 	description:
-		'Sean Behan — senior full-stack and systems engineer in Ontario, Canada. TypeScript, Rust, Cloudflare Workers, Linux/Wayland/Vulkan, and NixOS; open to full-time roles, remote or GTA hybrid.',
+		'Senior full-stack and systems engineer in Ontario. TypeScript, Rust, Cloudflare Workers, Wayland/Vulkan, NixOS. Open to full-time roles, remote or GTA hybrid.',
 	ogTitle: 'Sean Behan',
 	// Kept near the length of the line it replaces: this string is the
 	// social card's tagline, set at 26px beside the host on a 1200px card.
@@ -102,13 +102,13 @@ const seanbehan = {
 	// that is wrong. Newest first.
 	experience: [
 		{
-			role: 'Independent Developer',
+			role: 'Independent Software Engineer',
 			org: 'Open Source',
 			period: '2021 – Present',
-			note: 'Architected @codebam/cf-workers-telegram-bot (330 stars, 214 forks, 120 npm releases, ~1,500 monthly downloads); ships Rust Linux systems (Viewport compositor, viewport-vulkan) and Cloudflare Workers services (Matrix Workers, 45,000-test suite) on NixOS.'
+			note: 'Architected @codebam/cf-workers-telegram-bot (214 forks, 120 npm releases, ~1,500 monthly downloads); ships Rust Linux systems (Viewport compositor, viewport-vulkan) and Cloudflare Workers services (Matrix Workers, 45,000-test suite) on NixOS.'
 		},
 		{
-			role: 'Sysadmin and Moderator',
+			role: 'Systems Administrator and Moderator',
 			org: 'mstdn.ca',
 			period: 'Jan. 2024 – Present',
 			note: 'Operates a production Mastodon instance serving 36,000+ users: upgrades, federation troubleshooting, and moderation across the Fediverse.'
@@ -120,7 +120,7 @@ const seanbehan = {
 			note: 'Rebuilt the company site on Next.js, TypeScript, and React with a Firebase backend; bounce rate down 15%, user engagement up 20%.'
 		},
 		{
-			role: 'Development Intern',
+			role: 'Software Development Intern',
 			org: 'AVROD',
 			period: 'Sep. 2019 – Apr. 2020',
 			note: 'Built a web store with Django and MySQL.'

@@ -105,15 +105,15 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		since: '2022',
 		title: 'Telegram Bot for Cloudflare Workers',
 		description:
-			'A lightweight, type-safe Telegram bot framework for Cloudflare Workers: handlers chain off the incoming Request, middleware runs before them, and one URL registers the webhook. 330 GitHub stars, 214 forks, 120 releases on npm, and ~1,500 monthly npm downloads.',
+			'A lightweight, type-safe Telegram bot framework for Cloudflare Workers: handlers chain off the incoming Request, middleware runs before them, and one URL registers the webhook. 214 forks, 120 releases on npm, and ~1,500 monthly npm downloads.',
 		seoDescription:
 			'A type-safe Telegram bot framework for Cloudflare Workers with chained handlers and one-URL webhook setup.',
 		language: 'TypeScript',
-		stars: 330,
+		stars: 329,
 		homepage: 'https://cf-workers-telegram-bot.codebam.ca',
 		homepageLabel: 'Read the docs',
-		// The description already carries the star count; this line adds the
-		// quality evidence instead of repeating the adoption numbers.
+		// The description already carries the adoption numbers; this line adds
+		// the quality evidence instead of repeating them.
 		outcome:
 			'Zero runtime dependencies beyond the type definitions, with separate dev and production bindings and a consumer template to start from.',
 		mockup: telegramMockup,
@@ -128,7 +128,7 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 			'A visit to /<token>/setWebhook registers the Worker with Telegram, so there is no deploy-time CLI step to go live.'
 		],
 		highlights: [
-			'330 GitHub stars, 214 forks, 120 releases on npm, and ~1,500 monthly downloads under Apache-2.0',
+			'214 forks, 120 releases on npm, and ~1,500 monthly downloads under Apache-2.0',
 			'No runtime dependencies beyond the type definitions',
 			'Separate development and production Worker bindings, with a consumer template to start from'
 		]

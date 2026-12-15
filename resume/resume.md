@@ -24,7 +24,7 @@ keywords:
   - Node.js
   - SQL
   - CI/CD
-abstract: "Senior Full-Stack and Systems Engineer shipping production software in TypeScript and Rust, from distributed Cloudflare Workers edge services (a federated Matrix homeserver and a 330-star Telegram bot framework with ~1,500 monthly npm downloads) to a Rust Wayland compositor with a custom Vulkan renderer. Open to full-time Senior Full-Stack or Systems roles (remote or Toronto, ON)."
+abstract: "Senior Full-Stack and Systems Engineer shipping production software in TypeScript and Rust, from distributed Cloudflare Workers edge services (a federated Matrix homeserver and a Telegram bot framework with ~1,500 monthly npm downloads) to a Rust Wayland compositor with a custom Vulkan renderer. Open to full-time Senior Full-Stack or Systems roles (remote or Toronto, ON)."
 ---
 
 # EXPERIENCE
@@ -32,7 +32,7 @@ abstract: "Senior Full-Stack and Systems Engineer shipping production software i
 ### Independent Software Engineer · Open Source
 *2021 – Present*
 
-- Architected and maintain @codebam/cf-workers-telegram-bot, a zero-dependency TypeScript framework for Cloudflare Workers (330 GitHub stars, 214 forks, 120 npm releases, ~1,500 monthly downloads)
+- Architected and maintain @codebam/cf-workers-telegram-bot, a zero-dependency TypeScript framework for Cloudflare Workers (214 forks, 120 npm releases, ~1,500 monthly downloads)
 - Build and ship distributed TypeScript services on Cloudflare Workers, Durable Objects, Cloudflare Workflows, D1 (SQLite), and R2, including Matrix Workers with verified two-way matrix.org federation and a 45,000-test Vitest suite
 - Develop Linux userspace systems in Rust on NixOS across 8+ open-source repositories, including Viewport (Wayland compositor supporting 6 browser engines) and viewport-vulkan (standalone Vulkan renderer)
 
