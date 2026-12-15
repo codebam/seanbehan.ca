@@ -157,9 +157,9 @@ const schema = JSON.stringify({
 			<a href="/legal/product-license">Product License</a>. See the{' '}
 			<a href="/legal/privacy">Privacy Policy</a>.
 		</p>
-		<!-- The kit is intangible, so the hero carries exactly one figure: the
-		     mark, drawn in the line colour because the headline already spends the
-		     page's warm accent. Both schemes get a plate of their own ground. -->
+		{/* The kit is intangible, so the hero carries exactly one figure: the
+		    mark, drawn in the line colour because the headline already spends
+		    the page's warm accent. Both schemes get a plate of their own ground. */}
 		<figure slot="figure" class="kit-figure">
 			<picture>
 				<source
@@ -180,9 +180,9 @@ const schema = JSON.stringify({
 		</figure>
 	</Masthead>
 
-	<!-- Not `contents`: that is a Tailwind utility (display:contents), emitted
-	     because Kumo markup uses the class too, and it would dissolve the
-	     section's box — padding, background and border all lost. -->
+	{/* Not `contents`: that is a Tailwind utility (display:contents), emitted
+	    because Kumo markup uses the class too, and it would dissolve the
+	    section's box — padding, background and border all lost. */}
 	<section class="section panel-alt modules">
 		<div class="shell">
 			<div class="section-heading" data-reveal>
@@ -201,10 +201,10 @@ const schema = JSON.stringify({
 		</div>
 	</section>
 
-	<!-- OPERATOR CONTENT: the product has no stills today — public/img holds
-	     marketing ads, not screenshots — so this section shows the real archive
-	     structure and text instead of a stand-in image. Add 2–3 real stills
-	     (handbook page, code, dashboard) here with alt text and dimensions. -->
+	{/* OPERATOR CONTENT: the product has no stills today — public/img holds
+	    marketing ads, not screenshots — so this section shows the real archive
+	    structure and text instead of a stand-in image. Add 2–3 real stills
+	    (handbook page, code, dashboard) here with alt text and dimensions. */}
 	<section class="section inside panel">
 		<div class="shell">
 			<div class="section-heading" data-reveal>
@@ -221,7 +221,7 @@ const schema = JSON.stringify({
 						Scrolls sideways <span aria-hidden="true">&rarr;</span>
 					</p>
 					<div class="file-tree-frame">
-						<!-- prettier-ignore -->
+						{/* prettier-ignore */}
 						<pre class="file-tree" tabindex="0" role="region" aria-label="Product file tree"><code>{fileTree}</code></pre>
 					</div>
 					<p class="inside-note">
@@ -287,7 +287,7 @@ const schema = JSON.stringify({
 					</p>
 				</div>
 
-				<aside class="price-card" data-reveal data-reveal-delay="70" aria-label="Purchase terms">
+				<section class="price-card" data-reveal data-reveal-delay="70" aria-label="Purchase terms">
 					<p class="price">
 						<span>$</span>
 						{PRICE}
@@ -321,7 +321,7 @@ const schema = JSON.stringify({
 						<a href="/legal/product-license">Product License</a>. See the{' '}
 						<a href="/legal/privacy">Privacy Policy</a>.
 					</p>
-				</aside>
+				</section>
 			</div>
 		</div>
 	</section>

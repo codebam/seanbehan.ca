@@ -84,7 +84,7 @@ const monthYear = (date: string) =>
 		   is not a thing, and the chips are their own destinations. */
 		const tagList = (cls: string) =>
 			showTags && post.meta.tags.length > 0 ? (
-				<ul class={cls} role="list">
+				<ul class={cls}>
 					{post.meta.tags.map((tag) => (
 						<li>
 							<a class="tag" href={writingHref(`/posts/tag/${slugifyTag(tag)}`)}>

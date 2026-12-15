@@ -62,7 +62,7 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 ---
 
 <Base>
-	<article class="front-page">
+	<div class="front-page">
 		<section class="hero studio-hero">
 			<div class="shell hero-inner">
 				<div>
@@ -107,17 +107,17 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 					</div>
 				</div>
 
-				<aside class="hero-aside">
-					<div class="material-grid" aria-label="Materials and systems I work with">
+				<div class="hero-aside">
+					<div class="material-grid" role="group" aria-label="Materials and systems I work with">
 						{/* One list with the hiring variant's social card
 						    (lib/materials.ts) — the grid and the card cannot
 						    drift apart because there is nothing left to drift. */}
 						{MATERIALS.map((material, i) => (
-							<article>
+							<div>
 								<span>{String(i + 1).padStart(2, '0')}</span>
 								<strong>{material.name}</strong>
 								<small>{material.use}</small>
-							</article>
+							</div>
 						))}
 					</div>
 					{site.availability && (
@@ -125,7 +125,7 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 							<Availability availability={site.availability} />
 						</div>
 					)}
-				</aside>
+				</div>
 			</div>
 		</section>
 
@@ -199,7 +199,7 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 		{/* The home page's one ask, after the writing has shown what arriving in
 		    the inbox would look like. The footer form is for every other page. */}
 		<Newsletter />
-	</article>
+	</div>
 </Base>
 
 <style>

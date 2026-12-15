@@ -137,15 +137,15 @@ const updated = post.meta.updated
 	post={headPost}
 	content={{ collection: 'posts', id: entry.data.id, slug }}
 >
-	<!-- The same post for a machine reader, advertised into the head the way the
-	     feed link is: a bot that parses the head learns the formats exist
-	     without being sniffed at, and `Accept: text/markdown` on this URL is
-	     answered by the suffixed route (see lib/accept.ts). -->
+	{/* The same post for a machine reader, advertised into the head the way the
+	    feed link is: a bot that parses the head learns the formats exist
+	    without being sniffed at, and `Accept: text/markdown` on this URL is
+	    answered by the suffixed route (see lib/accept.ts). */}
 	<link slot="head" rel="alternate" type="text/markdown" href={`${Astro.url.pathname}.md`} />
 	<link slot="head" rel="alternate" type="application/json" href={`${Astro.url.pathname}.json`} />
-	<!-- Reading progress: a 2px accent strip across the top of the viewport,
-	     driven entirely by a scroll timeline in app.css. No scroll listener, and
-	     it is hidden outright for reduced-motion readers. -->
+	{/* Reading progress: a 2px accent strip across the top of the viewport,
+	    driven entirely by a scroll timeline in app.css. No scroll listener, and
+	    it is hidden outright for reduced-motion readers. */}
 	<div class="read-progress" aria-hidden="true"></div>
 
 	<article class="panel">
@@ -174,13 +174,13 @@ const updated = post.meta.updated
 							</a>
 						</span>
 						{updated && (
-							<>
+							<span class="post-updated">
 								<span aria-hidden="true">&middot;</span>
 								<time datetime={post.meta.updated}>Updated {updated}</time>
-							</>
+							</span>
 						)}
 						{post.meta.tags.length > 0 && (
-							<>
+							<span class="post-tags">
 								<span aria-hidden="true">&middot;</span>
 								<span class="tag-list">
 									{post.meta.tags.map((tag) =>
@@ -193,7 +193,7 @@ const updated = post.meta.updated
 										)
 									)}
 								</span>
-							</>
+							</span>
 						)}
 					</p>
 				</div>
@@ -209,7 +209,7 @@ const updated = post.meta.updated
 				<nav class="enter toc mt-12" style="--enter-delay:40ms" aria-label="On this page">
 					<details open data-toc>
 						<summary class="eyebrow">On this page</summary>
-						<ol class="mt-4" role="list">
+						<ol class="mt-4">
 							{toc.map((heading) => (
 								<li class={heading.level > topLevel ? 'sub' : undefined}>
 									<a href={`#${heading.id}`}>{heading.text}</a>
@@ -236,9 +236,11 @@ const updated = post.meta.updated
 			    résumé, the handle's points at the code and the writing — and
 			    the action resolves through linkHref, so it crosses origins
 			    with the same marker the chrome uses. */}
-			<aside class="post-cta" data-reveal>
+			<section class="post-cta" data-reveal aria-labelledby="post-cta-heading">
 				<div class="post-cta-copy">
-					<h2 class="post-cta-heading">{site.postCta.heading}</h2>
+					<h2 class="post-cta-heading" id="post-cta-heading">
+						{site.postCta.heading}
+					</h2>
 					<p>{site.postCta.line}</p>
 				</div>
 				<a class="link-accent post-cta-action" href={linkHref(site.postCta.action)}>
@@ -248,24 +250,29 @@ const updated = post.meta.updated
 					</span>
 					<SiblingMark href={linkHref(site.postCta.action)} />
 				</a>
-			</aside>
+			</section>
 
 			{related.length > 0 && (
 				/* Suggested by shared tags, not by recency: a reader who finished this
-					   one is looking for more of the same subject, which is exactly what
-					   the sibling links below cannot offer. */
-				<aside class="mt-20 border-t border-[var(--line)] pt-10">
-					<h2 class="display display-lg">Related reading</h2>
+				   one is looking for more of the same subject, which is exactly what
+				   the sibling links below cannot offer. */
+				<section
+					class="mt-20 border-t border-[var(--line)] pt-10"
+					aria-labelledby="related-heading"
+				>
+					<h2 class="display display-lg" id="related-heading">
+						Related reading
+					</h2>
 					<div class="mt-8">
 						<PostList posts={related} columns={2} headingLevel={3} />
 					</div>
-				</aside>
+				</section>
 			)}
 
 			<footer class="mt-20 border-t border-[var(--line)] pt-10 text-sm">
-				<!-- The archive is newest first, so the older post is the one further
+				{/* The archive is newest first, so the older post is the one further
 				     down it — labelled by direction in time rather than by list order,
-				     which is what a reader is actually choosing between. -->
+				     which is what a reader is actually choosing between. */}
 				<nav class="sibling-grid" aria-label="More posts">
 					{older && (
 						<a href={older.path} class="sibling older">
@@ -370,6 +377,16 @@ const updated = post.meta.updated
 	.post-meta a:hover,
 	.post-meta a:focus-visible {
 		color: var(--accent);
+	}
+	/* The dot belongs to the item after it: as separate flex items the tick
+	   stays at the end of the line when the tags wrap on a phone, leaving a
+	   dangling separator. One inline-flex item keeps the pair together. */
+	.post-updated,
+	.post-tags {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.65rem;
+		min-width: 0;
 	}
 	.tag-list {
 		display: flex;

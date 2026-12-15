@@ -35,9 +35,9 @@ const hasFigure = Astro.slots.has('figure');
 				</div>
 			</div>
 			{hasFigure && (
-				<aside class="page-hero-figure">
+				<div class="page-hero-figure">
 					<slot name="figure" />
-				</aside>
+				</div>
 			)}
 		</div>
 	</div>

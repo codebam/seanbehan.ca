@@ -119,9 +119,9 @@ const askingFor = site.showResume
 			<a class="link-accent" href={`mailto:${site.email}`}>
 				{site.email}
 			</a>
-			<!-- Left empty on purpose: scripts/copy-address.ts fills it with a
-			     button, so a reader without JS gets no control that cannot work
-			     and the mailto link beside it is still the whole story. -->
+			{/* Left empty on purpose: scripts/copy-address.ts fills it with a
+			    button, so a reader without JS gets no control that cannot work
+			    and the mailto link beside it is still the whole story. */}
 			<span data-copy-text={site.email}></span>
 			{site.showResume && (
 				<>
@@ -166,7 +166,7 @@ const askingFor = site.showResume
 				<p>{channels.length} ways to reach me</p>
 			</div>
 
-			<ul class="channel-list" role="list">
+			<ul class="channel-list">
 				{channels.map((channel, i) => (
 					<li data-reveal data-reveal-delay={i * 55}>
 						<a
@@ -191,6 +191,10 @@ const askingFor = site.showResume
 			</ul>
 		</div>
 	</section>
+
+	<script>
+		import '../scripts/copy-address';
+	</script>
 </Base>
 
 <style>
@@ -287,7 +291,3 @@ const askingFor = site.showResume
 		}
 	}
 </style>
-
-<script>
-	import '../scripts/copy-address';
-</script>

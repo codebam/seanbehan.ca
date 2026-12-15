@@ -37,7 +37,7 @@ const tags = tagCounts(posts);
 
 			{tags.length > 0 ? (
 				<nav aria-label="Post tags" data-reveal data-reveal-delay="60">
-					<ol class="tag-grid" role="list">
+					<ol class="tag-grid">
 						{tags.map((tag) => (
 							<li>
 								<a href={`/posts/tag/${tag.slug}`}>
