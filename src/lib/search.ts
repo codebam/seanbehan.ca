@@ -42,7 +42,13 @@ const options = {
 		{ name: 'body', weight: 0.5 }
 	],
 	threshold: 0.4,
-	minMatchCharLength: 2,
+	/*
+	 * One character is the floor the form and /search.json advertise, and
+	 * Fuse's default of 2 made one-letter queries answer erratically — q=a
+	 * returned nothing while q=e matched 23 posts. The ranker has to honour
+	 * the same floor the UI does.
+	 */
+	minMatchCharLength: 1,
 	/*
 	 * Fuse scores a match partly by where it is: by default the first 100
 	 * characters hold all the weight, and title/description/tags do not cover a

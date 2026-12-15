@@ -66,6 +66,15 @@ describe('rank', () => {
 		expect(rank('sbctl', long)).toEqual(['deep']);
 	});
 
+	it('answers a single-character query consistently with the one-character floor', () => {
+		// Fuse's default minMatchCharLength of 2 used to reject one-letter
+		// queries even though MIN_QUERY_LENGTH is 1: q=a returned nothing while
+		// q=e returned almost the whole archive. A single letter now matches
+		// the records that contain it, and an absent letter answers empty.
+		expect(rank('x', records)).toEqual(['booting-linux', 'rust-servers']);
+		expect(rank('q', records)).toEqual([]);
+	});
+
 	it('applies one minimum-length rule to the form and the JSON endpoint', () => {
 		// The no-JS form accepted a one-character query; /search.json answered
 		// `{"slugs":[]}` for it, so with JS every card disappeared. Both paths
