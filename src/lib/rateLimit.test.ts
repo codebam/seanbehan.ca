@@ -4,7 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	consumeRateLimit,
 	getClientIp,
+	hashRateLimitKey,
+	pruneRateLimits,
 	rateLimitResponse,
+	rateLimitSalt,
+	RATE_LIMIT_RETENTION_SECONDS,
 	type RateLimitDatabase,
 	type RateLimitStatement
 } from './rateLimit';
@@ -68,6 +72,17 @@ class SqliteRateLimitDatabase implements RateLimitDatabase {
 			)
 			.all() as unknown as { windowStart: number; count: number }[];
 	}
+
+	/** Stored bucket keys, for asserting no raw address reaches D1. */
+	bucketKeys(): string[] {
+		return (
+			this.db
+				.prepare('SELECT bucket_key FROM site_rate_limits ORDER BY bucket_key')
+				.all() as unknown as {
+				bucket_key: string;
+			}[]
+		).map((row) => row.bucket_key);
+	}
 }
 
 const openDatabases: SqliteRateLimitDatabase[] = [];
@@ -79,9 +94,8 @@ const openDatabase = (): SqliteRateLimitDatabase => {
 };
 
 beforeEach(() => {
-	// The limiter sweeps expired windows on 1% of calls; pin the roll so a
-	// counter assertion can never trip over it.
-	vi.spyOn(Math, 'random').mockReturnValue(0.5);
+	// No probabilistic sweep exists any more; cleanup is exercised directly via
+	// pruneRateLimits below.
 });
 
 afterEach(() => {
@@ -152,16 +166,65 @@ describe('consumeRateLimit', () => {
 		);
 	});
 
-	it('prunes windows older than an hour when the sweep rolls', async () => {
+	it('prunes windows older than the retention floor deterministically', async () => {
 		const db = openDatabase();
 		const options = { key: 'checkout:203.0.113.7', limit: 10, windowSeconds: 60 };
 
 		await consumeRateLimit(db, { ...options, now: 1_700_000_000_000 });
-		// +1 hour + 1 window in ms: the first row is past the 3600 s sweep age.
-		vi.mocked(Math.random).mockReturnValue(0);
-		await consumeRateLimit(db, { ...options, now: 1_700_000_000_000 + 3_660_000 });
+		expect(db.windows()).toEqual([{ windowStart: 1_699_999_980, count: 1 }]);
 
+		// Quiet period: a cron sweep with no request still removes the stale row.
+		await pruneRateLimits(db, { now: 1_700_000_000_000 + 3_660_000 });
+		expect(db.windows()).toEqual([]);
+
+		// A fresh request after the sweep starts a new window, and a sweep
+		// while that window is live leaves it alone.
+		await consumeRateLimit(db, { ...options, now: 1_700_000_000_000 + 3_660_000 });
 		expect(db.windows()).toEqual([{ windowStart: 1_700_003_640, count: 1 }]);
+		await pruneRateLimits(db, { now: 1_700_000_000_000 + 3_660_000 + 30_000 });
+		expect(db.windows()).toEqual([{ windowStart: 1_700_003_640, count: 1 }]);
+	});
+
+	it('does not write a raw visitor address into the D1 bucket key', async () => {
+		const db = openDatabase();
+		const options = {
+			key: 'checkout:203.0.113.7',
+			limit: 10,
+			windowSeconds: 60,
+			salt: 'test-salt',
+			now: 1_700_000_000_000
+		};
+
+		await consumeRateLimit(db, options);
+		await consumeRateLimit(db, options);
+
+		expect(db.windows()).toEqual([{ windowStart: 1_699_999_980, count: 2 }]);
+		const [bucket] = db.bucketKeys();
+		expect(bucket).toMatch(/^[0-9a-f]{64}$/);
+		expect(bucket).not.toContain('203.0.113.7');
+		expect(bucket).toBe(await hashRateLimitKey('checkout:203.0.113.7', 'test-salt'));
+	});
+
+	it('hashes the same key identically for one salt and differently for another', async () => {
+		const first = await hashRateLimitKey('checkout:203.0.113.7', 'salt-a');
+		expect(await hashRateLimitKey('checkout:203.0.113.7', 'salt-a')).toBe(first);
+		expect(await hashRateLimitKey('checkout:203.0.113.7', 'salt-b')).not.toBe(first);
+		expect(await hashRateLimitKey('checkout:198.51.100.9', 'salt-a')).not.toBe(first);
+		// Without a configured salt it still hashes rather than storing the key.
+		const unsalted = await hashRateLimitKey('checkout:203.0.113.7');
+		expect(unsalted).toMatch(/^[0-9a-f]{64}$/);
+		expect(unsalted).not.toContain('203.0.113.7');
+	});
+
+	it('reads an optional RATE_LIMIT_SALT without requiring it', () => {
+		expect(rateLimitSalt({ RATE_LIMIT_SALT: 'secret' })).toBe('secret');
+		expect(rateLimitSalt({ RATE_LIMIT_SALT: '' })).toBeUndefined();
+		expect(rateLimitSalt({})).toBeUndefined();
+		expect(rateLimitSalt(null)).toBeUndefined();
+	});
+
+	it('retains at least the longest window when pruning', () => {
+		expect(RATE_LIMIT_RETENTION_SECONDS).toBeGreaterThanOrEqual(3600);
 	});
 
 	it('fails open when the database errors', async () => {

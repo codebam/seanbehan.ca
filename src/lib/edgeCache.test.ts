@@ -9,7 +9,7 @@ vi.mock('astro:middleware', () => ({
 	defineMiddleware: (handler: unknown) => handler
 }));
 
-import { ADMIN_PERMISSIONS_POLICY, onRequest, owningSite } from '../middleware';
+import { ADMIN_PERMISSIONS_POLICY, isPublicMediaPath, onRequest, owningSite } from '../middleware';
 
 describe('edgeCacheKey', () => {
 	it('keeps image transformation parameters distinct', () => {
@@ -153,6 +153,8 @@ describe('owningSite', () => {
 		expect(owningSite('/posts/silverblue', 'codebam')).toBe('seanbehan');
 		expect(owningSite('/rss.xml', 'codebam')).toBe('seanbehan');
 		expect(owningSite('/posts', 'seanbehan')).toBeNull();
+		expect(owningSite('/links', 'codebam')).toBe('seanbehan');
+		expect(owningSite('/links', 'seanbehan')).toBeNull();
 		expect(owningSite('/services', 'codebam')).toBe('seanbehan');
 		expect(owningSite('/services', 'seanbehan')).toBeNull();
 		expect(owningSite('/products/cloudflare-workers-production-kit', 'codebam')).toBe('seanbehan');
@@ -181,12 +183,13 @@ describe('owningSite', () => {
 const makeContext = (
 	pathname: string,
 	locals: Record<string, unknown> = {},
-	origin = 'https://seanbehan.ca'
+	origin = 'https://seanbehan.ca',
+	headers: Record<string, string> = {}
 ) =>
 	({
 		url: new URL(`${origin}${pathname}`),
 		request: new Request(`${origin}${pathname}`, {
-			headers: { Accept: 'text/html' }
+			headers: { Accept: 'text/html', ...headers }
 		}),
 		locals
 	}) as unknown as Parameters<typeof onRequest>[0];
@@ -247,6 +250,8 @@ describe('security headers', () => {
 		expect(response.headers.get('Cache-Control')).toBe('private, no-store');
 		expect(response.headers.get('X-Frame-Options')).toBe('DENY');
 		expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+		expect(response.headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin');
+		expect(response.headers.get('Cross-Origin-Resource-Policy')).toBe('same-origin');
 	});
 
 	it('leaves the WebAuthn block in place on public pages', async () => {
@@ -255,6 +260,81 @@ describe('security headers', () => {
 
 		expect(response.headers.get('Permissions-Policy')).toContain('publickey-credentials-get=()');
 		expect(response.headers.get('Cache-Control')).toBe('private, max-age=0, must-revalidate');
+		expect(response.headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin');
+		expect(response.headers.get('Cross-Origin-Resource-Policy')).toBe('same-origin');
+	});
+
+	it('serves public post media outside the admin branch with its own cache policy and sandbox CSP', async () => {
+		installFakeCache();
+		const sandboxCsp = "sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'";
+		const response = await runMiddleware(
+			makeContext('/_emdash/api/media/file/01M2CC3Z965YHFVQZ4Y7X3SFFN.png'),
+			respondWith({
+				'Content-Type': 'image/png',
+				'Cache-Control': 'public, max-age=0, must-revalidate',
+				'Content-Security-Policy': sandboxCsp,
+				ETag: 'W/"10040-1700000000000"'
+			})
+		);
+
+		expect(isPublicMediaPath('/_emdash/api/media/file/key.webp')).toBe(true);
+		expect(isPublicMediaPath('/_emdash/api/media/file/')).toBe(false);
+		expect(isPublicMediaPath('/_emdash/admin')).toBe(false);
+		expect(response.headers.get('Cache-Control')).toBe('public, max-age=0, must-revalidate');
+		expect(response.headers.get('Content-Security-Policy')).toBe(sandboxCsp);
+		expect(response.headers.get('ETag')).toBe('W/"10040-1700000000000"');
+		expect(response.headers.get('X-Frame-Options')).toBe('DENY');
+		expect(response.headers.get('Cross-Origin-Resource-Policy')).toBe('same-origin');
+		expect(response.headers.get('Permissions-Policy')).toContain('publickey-credentials-get=()');
+		expect(response.headers.has('X-Edge-Cache')).toBe(false);
+	});
+
+	it('fills a public fallback policy for media responses that arrived without one', async () => {
+		installFakeCache();
+		const response = await runMiddleware(
+			makeContext('/_emdash/api/media/file/key.webp'),
+			respondWith({ 'Content-Type': 'image/webp' })
+		);
+
+		expect(response.headers.get('Cache-Control')).toBe('public, max-age=0, must-revalidate');
+		expect(response.headers.get('Content-Security-Policy')).toBe(
+			"default-src 'none'; frame-ancestors 'none'"
+		);
+	});
+
+	it('gives non-HTML data responses a default-deny CSP so the configured DENY cannot be downgraded', async () => {
+		installFakeCache();
+		const cases = [
+			['/robots.txt', 'text/plain; charset=utf-8'],
+			['/rss.xml', 'application/rss+xml'],
+			['/resume.pdf', 'application/pdf']
+		] as const;
+		for (const [path, type] of cases) {
+			const response = await runMiddleware(
+				makeContext(path),
+				respondWith({ 'Content-Type': type })
+			);
+			expect(response.headers.get('Content-Type')).toBe(type);
+			expect(response.headers.get('X-Frame-Options')).toBe('DENY');
+			expect(response.headers.get('Content-Security-Policy')).toBe(
+				"default-src 'none'; frame-ancestors 'none'"
+			);
+		}
+	});
+
+	it('leaves Astro’s document CSP untouched on HTML responses', async () => {
+		installFakeCache();
+		const astroCsp = "default-src 'self'; script-src 'self' 'sha256-abc'";
+		const response = await runMiddleware(
+			makeContext('/about'),
+			respondWith({
+				'Content-Type': 'text/html; charset=utf-8',
+				'Content-Security-Policy': astroCsp
+			})
+		);
+
+		expect(response.headers.get('Content-Security-Policy')).toBe(astroCsp);
+		expect(response.headers.get('X-Frame-Options')).toBe('DENY');
 	});
 });
 
@@ -392,10 +472,12 @@ describe('edge cache policy', () => {
 		vi.stubEnv('DEV', false);
 		try {
 			const first = await runMiddleware(makeContext('/about'), respondWith());
-			// Stored for the 60s Worker window the CDN header advertises; the
-			// MISS still serves the reader the private revalidate policy.
+			// Stored for the 60s Worker window; the MISS still serves the reader
+			// the private revalidate policy, with no contradictory CDN header.
 			expect(first.headers.get('X-Edge-Cache')).toBe('MISS');
 			expect(first.headers.get('Cache-Control')).toBe('private, max-age=0, must-revalidate');
+			expect(first.headers.has('CDN-Cache-Control')).toBe(false);
+			expect(first.headers.get('ETag')).toMatch(/^"[0-9a-f]{32}"$/);
 
 			const second = await runMiddleware(makeContext('/about'), respondWith());
 			// The stored copy's public window is never handed to the browser:
@@ -405,9 +487,71 @@ describe('edge cache policy', () => {
 			expect(second.headers.get('X-Edge-Cache')).toBe('HIT');
 			expect(second.headers.get('Cache-Control')).toBe('private, max-age=0, must-revalidate');
 			expect(second.headers.has('X-Edge-Browser-Cache-Control')).toBe(false);
-			expect(second.headers.get('CDN-Cache-Control')).toBe('public, max-age=60, must-revalidate');
+			expect(second.headers.has('CDN-Cache-Control')).toBe(false);
+			expect(second.headers.get('ETag')).toBe(first.headers.get('ETag'));
 		} finally {
 			vi.unstubAllEnvs();
+			delete (globalThis as { caches?: unknown }).caches;
+		}
+	});
+
+	it('answers a matching If-None-Match with an empty 304 and a stable ETag', async () => {
+		installFakeCache();
+		vi.stubEnv('DEV', false);
+		try {
+			const first = await runMiddleware(makeContext('/about'), respondWith());
+			const etag = first.headers.get('ETag');
+			expect(etag).toMatch(/^"[0-9a-f]{32}"$/);
+
+			// Warm the Worker cache, then revalidate against it.
+			await runMiddleware(makeContext('/about'), respondWith());
+			const warm = await runMiddleware(
+				makeContext('/about', {}, 'https://seanbehan.ca', { 'If-None-Match': etag! }),
+				respondWith()
+			);
+			expect(warm.status).toBe(304);
+			expect(await warm.text()).toBe('');
+			expect(warm.headers.get('ETag')).toBe(etag);
+			expect(warm.headers.get('Cache-Control')).toBe('private, max-age=0, must-revalidate');
+			expect(warm.headers.get('X-Edge-Cache')).toBe('HIT');
+
+			// Weak comparison and a tag list both match.
+			const weak = await runMiddleware(
+				makeContext('/about', {}, 'https://seanbehan.ca', {
+					'If-None-Match': `"other", W/${etag}`
+				}),
+				respondWith()
+			);
+			expect(weak.status).toBe(304);
+
+			// A cold render with a conditional request is stored and answered 304 too.
+			const cold = await runMiddleware(
+				makeContext('/contact', {}, 'https://seanbehan.ca', { 'If-None-Match': '*' }),
+				respondWith()
+			);
+			expect(cold.status).toBe(304);
+			expect(cold.headers.get('X-Edge-Cache')).toBe('MISS');
+		} finally {
+			vi.unstubAllEnvs();
+			delete (globalThis as { caches?: unknown }).caches;
+		}
+	});
+
+	it('gives different HTML bodies different ETags', async () => {
+		installFakeCache();
+		try {
+			const first = await runMiddleware(
+				makeContext('/about'),
+				async () => new Response('first render', { headers: { 'Content-Type': 'text/html' } })
+			);
+			const second = await runMiddleware(
+				makeContext('/about'),
+				async () => new Response('second render', { headers: { 'Content-Type': 'text/html' } })
+			);
+			expect(first.headers.get('ETag')).toBeTruthy();
+			expect(second.headers.get('ETag')).toBeTruthy();
+			expect(first.headers.get('ETag')).not.toBe(second.headers.get('ETag'));
+		} finally {
 			delete (globalThis as { caches?: unknown }).caches;
 		}
 	});

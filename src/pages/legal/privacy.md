@@ -6,7 +6,7 @@ description: How Sean Behan collects, uses, shares, and protects information fro
 
 # Privacy Policy
 
-**Effective September 16, 2026**
+**Effective December 15, 2026**
 
 This policy explains how Sean Behan ("I", "me", or "the seller") handles personal information when you visit seanbehan.ca, purchase the Cloudflare Workers Production Kit, download a purchased release, or contact me.
 
@@ -15,6 +15,8 @@ This policy explains how Sean Behan ("I", "me", or "the seller") handles persona
 ### Site visits
 
 Cloudflare processes technical request information needed to deliver and protect the site. This can include your IP address, browser and device information, requested URL, timestamps, and security signals. Sean Behan uses Cloudflare Web Analytics to understand aggregate site performance and usage; Cloudflare states that this service is cookieless, does not access browser storage, and discards the visitor IP address at the nearest data centre. Sean Behan does not use advertising pixels and does not intentionally set analytics or advertising cookies. Cloudflare may also use strictly necessary security technologies as part of its service.
+
+The site also keeps a short-lived rate-limit table in its own Cloudflare D1 database to protect checkout, download, and the public model-backed question tool from abuse. That table stores a hashed bucket key derived from your IP address — not the raw address — together with a time window and request count, and rows older than one hour are removed by a scheduled cleanup.
 
 ### Email list
 
@@ -56,7 +58,7 @@ Sean Behan does not sell or rent personal information. Information may be disclo
 
 ## Retention
 
-Order identifiers and fulfillment records are retained as reasonably needed to provide licensed access, document the transaction, handle refunds and disputes, and meet accounting or legal obligations. Support correspondence is retained while needed to resolve the request and maintain appropriate records. Email-list addresses are retained until you unsubscribe. Infrastructure and security logs follow the retention settings of the relevant Cloudflare service.
+Order identifiers and fulfillment records are retained as reasonably needed to provide licensed access, document the transaction, handle refunds and disputes, and meet accounting or legal obligations. Support correspondence is retained while needed to resolve the request and maintain appropriate records. Email-list addresses are retained until you unsubscribe. Rate-limit rows are deleted by a scheduled cleanup within about an hour. Infrastructure and security logs follow the retention settings of the relevant Cloudflare service.
 
 Information is deleted or de-identified when it is no longer reasonably needed, unless law requires or permits longer retention.
 

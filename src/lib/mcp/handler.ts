@@ -4,10 +4,13 @@
  * This is deliberately a Worker-level route rather than an Astro page: MCP is
  * a protocol surface, not a rendered page, so it must not inherit the page
  * cache policy, the content negotiation middleware, or the HTML security
- * headers. The handler is stateless — no session id, no server-initiated
- * stream — which the spec allows and which keeps a public read-only server
- * cheap: every request is a self-contained JSON-RPC exchange.
+ * headers. It does, however, carry the same baseline hardening as the site and
+ * its own CORS policy + no-store cache policy; the handler is stateless (no
+ * session id, no server-initiated stream), which the spec allows and which
+ * keeps a public read-only server cheap: every request is a self-contained
+ * JSON-RPC exchange.
  */
+import { SITES } from '../site';
 import {
 	RPC_ERRORS,
 	failure,
@@ -45,47 +48,76 @@ async function readBody(request: Request): Promise<string | null> {
 }
 
 /**
- * Any origin may call this server: MCP clients run on other origins, so
- * same-origin CORS would break every remote agent. This is safe because the
- * tools serve only published content (drafts are gated by EmDash, as on
- * the site) and the one expensive tool is rate-limited per address.
+ * Baseline headers for every /mcp answer. Kept in step with SECURITY_HEADERS
+ * in src/middleware.ts; duplicated because this route is answered in
+ * src/worker.ts before the Astro middleware runs. CSP `default-src 'none'` is
+ * enough for a JSON API and keeps EmDash's response finalizer from rewriting
+ * X-Frame-Options to SAMEORIGIN on responses that carry no other policy.
  */
-const CORS_HEADERS: Record<string, string> = {
-	'Access-Control-Allow-Origin': '*',
-	'Access-Control-Allow-Methods': 'POST, GET, DELETE, OPTIONS',
-	'Access-Control-Allow-Headers':
-		'Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID, Authorization',
-	'Access-Control-Expose-Headers': 'Mcp-Session-Id',
-	'Access-Control-Max-Age': '86400'
+const BASELINE_HEADERS: Record<string, string> = {
+	'X-Content-Type-Options': 'nosniff',
+	'Referrer-Policy': 'strict-origin-when-cross-origin',
+	'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+	'X-Frame-Options': 'DENY',
+	'Permissions-Policy':
+		'accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), magnetometer=(), microphone=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()',
+	'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+	'Cross-Origin-Opener-Policy': 'same-origin'
 };
 
-const noStore = (headers: Record<string, string> = {}) => ({
-	...CORS_HEADERS,
-	'Cache-Control': 'no-store',
-	...headers
-});
+/**
+ * Browser origins allowed to call /mcp. MCP clients are normally non-browser
+ * and send no Origin at all; a page on another site must not be able to make
+ * a visitor's browser POST JSON-RPC here (and spend Workers AI calls), so any
+ * allowlisted origin is reflected and everything else is refused.
+ */
+const ALLOWED_ORIGINS = new Set([
+	...Object.values(SITES).map((variant) => new URL(variant.url).origin),
+	'https://www.seanbehan.ca',
+	'https://www.codebam.ca'
+]);
 
-function rpcResponse(
-	payload: JsonRpcResponse | null,
-	encoding: 'json' | 'sse',
-	status = 200,
-	headers: Record<string, string> = {}
-): Response {
-	if (!payload) return new Response(null, { status, headers: noStore(headers) });
-	if (encoding === 'sse') {
-		return new Response(sseFrame(payload), {
-			status,
-			headers: noStore({ ...headers, 'Content-Type': 'text/event-stream; charset=utf-8' })
+function isAllowedOrigin(origin: string, url: URL): boolean {
+	return origin === url.origin || ALLOWED_ORIGINS.has(origin);
+}
+
+/** Add a name to an existing `Vary` list without discarding the others. */
+function addVary(headers: Record<string, string>, name: string) {
+	const values =
+		headers.Vary?.split(',')
+			.map((value) => value.trim())
+			.filter(Boolean) ?? [];
+	if (!values.some((value) => value.toLowerCase() === name.toLowerCase())) values.push(name);
+	headers.Vary = values.join(', ');
+}
+
+function baseHeadersFor(request: Request): Record<string, string> | Response {
+	const url = new URL(request.url);
+	const origin = request.headers.get('Origin');
+	if (origin !== null && !isAllowedOrigin(origin, url)) {
+		return new Response('Forbidden', {
+			status: 403,
+			headers: {
+				...BASELINE_HEADERS,
+				'Content-Type': 'text/plain; charset=utf-8',
+				'Cache-Control': 'no-store'
+			}
 		});
 	}
-	return new Response(JSON.stringify(payload), {
-		status,
-		headers: noStore({
-			...headers,
-			'Content-Type': 'application/json; charset=utf-8',
-			Vary: 'Accept'
-		})
-	});
+
+	const headers: Record<string, string> = { ...BASELINE_HEADERS };
+	if (origin !== null) {
+		headers['Access-Control-Allow-Origin'] = origin;
+		headers['Access-Control-Allow-Methods'] = 'POST, DELETE, OPTIONS';
+		// Authorization is deliberately absent: the token-gated `ask` tool is
+		// for non-browser clients, which are not subject to CORS preflights.
+		headers['Access-Control-Allow-Headers'] =
+			'Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID';
+		headers['Access-Control-Expose-Headers'] = 'Mcp-Session-Id';
+		headers['Access-Control-Max-Age'] = '86400';
+		addVary(headers, 'Origin');
+	}
+	return headers;
 }
 
 /** The id to answer on, even when the request itself was malformed. */
@@ -132,6 +164,36 @@ async function dispatch(
 }
 
 export async function handleMcp(request: Request, env: McpEnv): Promise<Response> {
+	const base = baseHeadersFor(request);
+	if (base instanceof Response) return base;
+
+	const noStore = (headers: Record<string, string> = {}) => ({
+		...base,
+		'Cache-Control': 'no-store',
+		...headers
+	});
+
+	const rpcResponse = (
+		payload: JsonRpcResponse | null,
+		encoding: 'json' | 'sse',
+		status = 200,
+		headers: Record<string, string> = {}
+	): Response => {
+		if (!payload) return new Response(null, { status, headers: noStore(headers) });
+		if (encoding === 'sse') {
+			return new Response(sseFrame(payload), {
+				status,
+				headers: noStore({ ...headers, 'Content-Type': 'text/event-stream; charset=utf-8' })
+			});
+		}
+		const responseHeaders = noStore({
+			...headers,
+			'Content-Type': 'application/json; charset=utf-8'
+		});
+		addVary(responseHeaders, 'Accept');
+		return new Response(JSON.stringify(payload), { status, headers: responseHeaders });
+	};
+
 	if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: noStore() });
 
 	// The spec lets a server decline the server-to-client stream; a stateless
@@ -151,6 +213,8 @@ export async function handleMcp(request: Request, env: McpEnv): Promise<Response
 
 	const encoding = responseEncoding(request.headers.get('Accept'));
 	if (encoding === 'unsupported') {
+		const headers = noStore({ 'Content-Type': 'application/json; charset=utf-8' });
+		addVary(headers, 'Accept');
 		return new Response(
 			JSON.stringify(
 				failure(
@@ -159,10 +223,7 @@ export async function handleMcp(request: Request, env: McpEnv): Promise<Response
 					'Accept must allow application/json or text/event-stream.'
 				)
 			),
-			{
-				status: 406,
-				headers: noStore({ 'Content-Type': 'application/json; charset=utf-8', Vary: 'Accept' })
-			}
+			{ status: 406, headers }
 		);
 	}
 

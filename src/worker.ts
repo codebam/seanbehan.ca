@@ -16,15 +16,41 @@
 // middleware's cache and content negotiation.
 import { EmDashWorker } from '@emdash-cms/cloudflare/worker';
 import { handleMcp, type McpEnv } from './lib/mcp/handler';
+import { pruneRateLimits, type RateLimitDatabase } from './lib/rateLimit';
 
 // The sandbox Durable Object, re-exported so its binding resolves. Rooms are
 // not exported because this site does not enable co-editing: wrangler.jsonc
 // binds no EMDASH_ROOMS, so EmDash's own fetch forwards nothing.
 export { PluginBridge } from '@emdash-cms/cloudflare/worker';
 
+/**
+ * Files Cloudflare reserves for asset/Pages configuration. `public/.assetsignore`
+ * keeps them out of Workers Assets, which without this guard sends them on to
+ * Astro, where `/_headers` came back as a bare HTTP 500 from the page renderer.
+ */
+const RESERVED_ASSET_PATHS = new Set(['/_headers', '/_redirects', '/_routes.json', '/_worker.js']);
+
+const NOT_FOUND_HEADERS: Record<string, string> = {
+	'Content-Type': 'text/plain; charset=utf-8',
+	'Cache-Control': 'private, no-store',
+	'X-Content-Type-Options': 'nosniff',
+	'Referrer-Policy': 'strict-origin-when-cross-origin',
+	'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+	'X-Frame-Options': 'DENY',
+	'Cross-Origin-Opener-Policy': 'same-origin',
+	'Cross-Origin-Resource-Policy': 'same-origin',
+	'Permissions-Policy':
+		'accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), magnetometer=(), microphone=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()',
+	'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'"
+};
+
 export default class extends EmDashWorker {
 	async fetch(request: Request): Promise<Response> {
-		if (new URL(request.url).pathname === '/mcp') {
+		const { pathname } = new URL(request.url);
+		if (RESERVED_ASSET_PATHS.has(pathname)) {
+			return new Response('Not Found', { status: 404, headers: NOT_FOUND_HEADERS });
+		}
+		if (pathname === '/mcp') {
 			// `this.env` holds the bindings at runtime — WorkerEntrypoint's
 			// constructor receives them — but not in the types: src/env.d.ts
 			// declares `cloudflare:workers` by hand to keep the full Workers
@@ -37,6 +63,12 @@ export default class extends EmDashWorker {
 		// Everything else — page renders, the admin and API, and the room
 		// upgrades EmDash's fetch forwards before Astro runs.
 		const response = await super.fetch(request);
+		// EmDash's finalizeResponse sets X-Frame-Options: SAMEORIGIN on any
+		// response without a CSP, overwriting the DENY the middleware set on
+		// data routes and images. The middleware now attaches a CSP to those
+		// responses so the branch does not fire, and this outermost layer keeps
+		// the configured DENY even if another upstream path slips past it.
+		response.headers.set('X-Frame-Options', 'DENY');
 		// Server-Timing: EmDash's per-request db and plugin
 		// timings — useful locally, fingerprinting fodder
 		// elsewhere. The strip lives here, not in
@@ -51,5 +83,19 @@ export default class extends EmDashWorker {
 			response.headers.delete('Server-Timing');
 		}
 		return response;
+	}
+
+	async scheduled(controller: Parameters<EmDashWorker['scheduled']>[0]): Promise<void> {
+		const { env, ctx } = this as unknown as {
+			env: { DB: RateLimitDatabase };
+			ctx: { waitUntil(promise: Promise<unknown>): void };
+		};
+		// Deterministic cleanup on the once-a-minute Cron Trigger: old rate-limit
+		// windows are deleted every run instead of on a 1% roll inside a
+		// request, so a quiet period cannot leave old hashed buckets in D1.
+		ctx.waitUntil(
+			pruneRateLimits(env.DB).catch((error) => console.error('rate limit cleanup failed', error))
+		);
+		return super.scheduled(controller);
 	}
 }

@@ -202,6 +202,14 @@ npx wrangler secret put STRIPE_SECRET_KEY
 npx wrangler secret put STRIPE_PRICE_ID
 ```
 
+Also set `RATE_LIMIT_SALT` on both Workers (checkout rate limits hash visitor
+keys before writing D1; see [docs/mcp.md](mcp.md#rate-limit-storage)):
+
+```bash
+npx wrangler secret put RATE_LIMIT_SALT
+npx wrangler secret put RATE_LIMIT_SALT --env codebam
+```
+
 Use live values: `rk_live_...` (or `sk_live_...`) and the live `price_...`. Never commit either.
 
 In Stripe Workbench, create a **snapshot webhook endpoint**:

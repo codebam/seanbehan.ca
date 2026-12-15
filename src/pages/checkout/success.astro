@@ -4,7 +4,12 @@ import Masthead from '../../components/Masthead.astro';
 import { LinkButton } from '@cloudflare/kumo/components/button';
 import { env } from 'cloudflare:workers';
 import { PRODUCT } from '../../lib/product';
-import { consumeRateLimit, getClientIp, rateLimitResponse } from '../../lib/rateLimit';
+import {
+	consumeRateLimit,
+	getClientIp,
+	rateLimitResponse,
+	rateLimitSalt
+} from '../../lib/rateLimit';
 import { site } from '../../lib/site';
 import {
 	createStripeClient,
@@ -26,7 +31,8 @@ if (site.id === 'seanbehan' && clientIp) {
 	const rate = await consumeRateLimit(env.DB, {
 		key: `checkout-read:${clientIp}`,
 		limit: 30,
-		windowSeconds: 60
+		windowSeconds: 60,
+		salt: rateLimitSalt(env)
 	});
 	if (!rate.allowed) return rateLimitResponse(rate.retryAfterSeconds);
 }

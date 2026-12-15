@@ -86,7 +86,18 @@ The current posture is:
   under a longer TTL. The www 301 still comes from the Worker because the
   Worker cache key is host-scoped and the zone holds no Worker HTML to
   answer www first. Personalised renders are excluded by never getting a
-  cache key, or by carrying `no-store`.
+  cache key, or by carrying `no-store`. The middleware no longer emits
+  `CDN-Cache-Control: public` on this branch (it contradicted `private`), and
+  text-like renders carry a content-hash `ETag` so a repeat navigation with
+  `If-None-Match` gets an empty `304` instead of the full page.
+- **Public post media is not admin response.** `/_emdash/api/media/file/*`
+  is exempt from the admin `no-store` branch: it keeps EmDash's own public
+  cache policy (`public, max-age=0, must-revalidate` with `ETag`/`Last-Modified`
+  for replaceable images; immutable for non-image files), its sandbox CSP and
+  the site's security headers. `robots.txt` re-opens the path with a longer
+  `Allow` than the `Disallow: /_emdash/` because post images are embedded in
+  published pages. The Worker does not store these in its own cache; the
+  browser and any CDN cache revalidate against the route's validators.
 - **Zone rules stay as the scripts write them, but they are not the
   mechanism.** `tools/cloudflare/cache-rule.sh` keeps the host-scoped
   cache-eligible rules and the `Vary: Accept` normalisation, so a future
@@ -299,9 +310,15 @@ this repo.
 
 ```sh
 # HTML: the Worker holds it for a minute, the browser still revalidates.
-curl -sS -D - -o /dev/null https://seanbehan.ca/about | grep -iE '^(cache-control|x-edge-cache):'
+curl -sS -D - -o /dev/null https://seanbehan.ca/about | grep -iE '^(cache-control|cdn-cache-control|etag|x-edge-cache):'
 # expect: cache-control: private, max-age=0, must-revalidate
+# expect: etag: "<32 hex chars>"
+# expect: no cdn-cache-control line
 # expect: x-edge-cache: HIT
+
+# Revalidating with that ETag returns an empty 304.
+curl -sS -o /dev/null -w '%{http_code}\n' -H 'If-None-Match: "<etag>"' https://seanbehan.ca/about
+# expect: 304
 
 # A route policy is left alone.
 curl -sS -D - -o /dev/null https://seanbehan.ca/rss.xml | grep -i cache-control
