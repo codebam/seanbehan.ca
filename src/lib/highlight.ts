@@ -67,6 +67,31 @@ function getHighlighter() {
 	return highlighterPromise;
 }
 
+/** Longest first-line hint quoted in a code block's accessible name. */
+const LABEL_HINT_LENGTH = 40;
+
+/**
+ * The landmark menu lists every code block as its own entry, so a post with
+ * several blocks cannot call all of them "Code block". The fence label plus a
+ * short first-line hint keeps each name distinct and tells a screen-reader
+ * user which snippet they are jumping to. `plain` fills the label slot for a
+ * fence with no language, and whitespace is collapsed so the hint stays one
+ * readable line in the accessible name.
+ */
+function codeBlockLabel(code: string, label: string): string {
+	const language = label || 'plain';
+	const firstLine = code
+		.split(/\r?\n/)
+		.map((line) => line.replace(/\s+/g, ' ').trim())
+		.find(Boolean);
+	if (!firstLine) return `Code block: ${language}`;
+	const hint =
+		firstLine.length > LABEL_HINT_LENGTH
+			? `${firstLine.slice(0, LABEL_HINT_LENGTH - 1).trimEnd()}…`
+			: firstLine;
+	return `Code block: ${language} — ${hint}`;
+}
+
 /**
  * A code block as highlighted HTML — a `<pre>` shiki produced, or the plain
  * one this returns for an unknown label. An unknown or missing label falls
@@ -88,6 +113,10 @@ export async function highlight(code: string, lang?: string): Promise<string> {
 		lang: resolved ?? 'plaintext',
 		themes: { light: 'github-light', dark: 'github-dark' },
 		defaultColor: false,
+		// github-light's red (#D73A49) is only 3.90:1 on the light code
+		// surface (#eeede7), below WCAG AA's 4.5:1. The darkened replacement
+		// is 5.73:1; github-dark's own red already passes and is untouched.
+		colorReplacements: { 'github-light': { '#d73a49': '#b31d28' } },
 		// Shiki makes the <pre> focusable (tabindex="0") because a long line
 		// can make it a scroll container. Dropping the tabindex would hurt the
 		// keyboard reader who needs to reach that scroll, so the block keeps
@@ -96,7 +125,7 @@ export async function highlight(code: string, lang?: string): Promise<string> {
 		// entries become attributes on the <pre> shiki renders.
 		meta: {
 			role: 'region',
-			'aria-label': label ? `Code block: ${label}` : 'Code block'
+			'aria-label': codeBlockLabel(code, label)
 		}
 	});
 }

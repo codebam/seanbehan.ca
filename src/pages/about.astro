@@ -118,7 +118,7 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 				<h2 class="display display-lg">How I work</h2>
 				<p>Three habits behind the projects</p>
 			</div>
-			<ol class="principles-grid" role="list">
+			<ol class="principles-grid">
 				{principles.map((principle, i) => (
 					<li data-reveal data-reveal-delay={i * 50}>
 						<span class="principles-index" aria-hidden="true">
@@ -157,7 +157,7 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 				<p>{destinations.length} destinations</p>
 			</div>
 
-			<ul class="destination-list" role="list">
+			<ul class="destination-list">
 				{destinations.map((destination, i) => (
 					<li data-reveal data-reveal-delay={i * 45}>
 						<a
