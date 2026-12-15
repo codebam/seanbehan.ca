@@ -505,6 +505,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.5rem;
+		min-height: 2.75rem;
 		border-radius: var(--radius-sm);
 		background: var(--accent);
 		color: var(--accent-on);
@@ -546,6 +547,7 @@
 		background-color: var(--accent) !important;
 		background-image: none !important;
 		border: 2px solid var(--line-strong) !important;
+		min-height: 2.75rem;
 		--tw-ring-color: transparent;
 		transition:
 			background-color 0.2s ease,
@@ -565,6 +567,7 @@
 	.site-secondary {
 		background-color: var(--panel) !important;
 		border: 2px solid var(--line-strong) !important;
+		min-height: 2.75rem;
 		--tw-ring-color: transparent;
 		transition:
 			background-color 0.2s ease,
@@ -650,12 +653,19 @@
 	   on a white panel the field had no perceptible boundary at all (1.25:1)
 	   and its placeholder resolved to #a1a1a1 (2.58:1). Both are set here:
 	   --dim is the quietest token that still clears 3:1, and the placeholder
-	   takes --muted, which is body-copy weight rather than decoration. */
+	   takes --muted, which is body-copy weight rather than decoration.
+
+	   Kumo's theme pins --text-base to 14px, so its large Input shipped 14px
+	   text and iOS Safari zooms the layout when a <16px field focuses. Set
+	   the size explicitly at 16px, and raise the 40px control to 44px so the
+	   primary search field is a comfortable touch target. */
 	.site-field {
 		--text-color-kumo-placeholder: var(--muted);
 		background-color: var(--panel);
 		color: var(--text);
 		border: 1px solid var(--dim) !important;
+		font-size: 1rem;
+		min-height: 2.75rem;
 	}
 
 	/* ═══════════════════════════════════════════════════════════
@@ -701,7 +711,10 @@
 		align-items: center;
 		border-radius: 0;
 		background: var(--wash);
-		padding: 0.1rem 0.45rem;
+		/* 0.3rem block padding takes the 11px chip from ~21px to ~27px, over
+		   the 24px touch-target floor, without changing its type size. */
+		padding: 0.3rem 0.45rem;
+		min-height: 1.5rem;
 		font-family: var(--font-mono);
 		font-size: 0.7rem;
 		font-weight: 700;
@@ -1084,6 +1097,9 @@
 	top: 0.5rem;
 	right: 0.5rem;
 	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	font-family: var(--font-sans);
 	font-size: 0.75rem;
 	font-weight: 600;
@@ -1093,6 +1109,8 @@
 	border: 1px solid var(--dim);
 	border-radius: var(--radius-sm);
 	padding: 0.3rem 0.6rem;
+	/* The hover/touch copy control was 23.6px tall; 28px is a real target. */
+	min-height: 1.75rem;
 	opacity: 0;
 	pointer-events: none;
 	transition:
@@ -1130,6 +1148,9 @@
    scripts/copy-address.ts beside the mailto link it supports.
    ═══════════════════════════════════════════════════════════ */
 .copy-address {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	font-family: var(--font-sans);
 	font-size: 0.75rem;
 	font-weight: 600;
@@ -1139,6 +1160,7 @@
 	border: 1px solid var(--dim);
 	border-radius: var(--radius-sm);
 	padding: 0.3rem 0.6rem;
+	min-height: 1.75rem;
 	transition:
 		color 0.15s ease,
 		border-color 0.15s ease;
@@ -1702,6 +1724,12 @@ html body .studio-writing :where(.writing-lead-title, .writing-card-title) {
 	letter-spacing: -0.03em;
 	line-height: 1.08;
 }
+/* An inline anchor's box only covers its glyphs (~21px at the title size);
+   inline-block gives the link the full line-height box as a thumb target. */
+html body .studio-writing :where(.writing-lead-title, .writing-card-title) a {
+	display: inline-block;
+	min-height: 1.5rem;
+}
 html body .studio-writing :where(.writing-lead-desc, .writing-card-desc) {
 	margin-top: 0.8rem;
 	font-family: var(--font-serif);
@@ -1735,6 +1763,22 @@ html body .studio-writing .writing-lead-more {
 .link-accent:hover,
 .link-accent:focus-visible {
 	background-size: 100% 1px;
+}
+
+/* Standalone links that sit outside a full-row card link (the post
+   breadcrumb, the archive back link) get a 24px-tall box so they clear the
+   WCAG 2.5.8 target size floor on touch. */
+html body .post-kicker a,
+html body .link-accent.back {
+	display: inline-flex;
+	align-items: center;
+	min-height: 1.5rem;
+}
+
+/* The product page's handbook <summary> is ~23px on mobile; give it the same
+   minimum target without touching its marker layout. */
+html body .handbook-sample summary {
+	min-height: 1.5rem;
 }
 
 .site-footer {
