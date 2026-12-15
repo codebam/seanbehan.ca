@@ -90,3 +90,33 @@ describe('runTool get_facts', () => {
 		expect(JSON.parse(result.text)).toEqual(result.structured);
 	});
 });
+
+describe('runTool ask gating', () => {
+	it('refuses ask when no deployment token is configured', async () => {
+		await expect(runTool('ask', { question: 'Who is Sean?' }, context)).resolves.toEqual({
+			text: 'The ask tool is not enabled on this deployment.',
+			isError: true
+		});
+	});
+
+	it('requires a matching bearer token when one is configured', async () => {
+		const gated = {
+			...context,
+			env: { ...(context.env as McpEnv), MCP_ASK_TOKEN: 'secret-token' }
+		};
+		await expect(runTool('ask', { question: 'Who is Sean?' }, gated)).resolves.toEqual({
+			text: 'Unauthorized: the ask tool requires a bearer token.',
+			isError: true
+		});
+		const wrong = {
+			env: gated.env,
+			request: new Request('https://seanbehan.ca/mcp', {
+				headers: { Authorization: 'Bearer nope' }
+			})
+		};
+		await expect(runTool('ask', { question: 'Who is Sean?' }, wrong)).resolves.toEqual({
+			text: 'Unauthorized: the ask tool requires a bearer token.',
+			isError: true
+		});
+	});
+});

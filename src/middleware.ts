@@ -8,9 +8,11 @@
  *
  * Two things are deliberately not blanket-applied. A route that sets its own
  * `Cache-Control` (the feeds, security.txt) keeps it — the equivalent of the
- * `! Cache-Control` lines in the old file. And nothing under /_emdash is
+ * `! Cache-Control` lines in the old file. And nothing else under /_emdash is
  * cached at all: the admin, its API and preview responses are per-user by
- * definition.
+ * definition. Public post media under /_emdash/api/media/file/ is the one
+ * exception — it is public content and keeps the route's own public cache
+ * policy and sandbox CSP instead of the admin branch below.
  */
 
 import { defineMiddleware } from 'astro:middleware';
@@ -38,9 +40,25 @@ const SECURITY_HEADERS: Record<string, string> = {
 	'Referrer-Policy': 'strict-origin-when-cross-origin',
 	'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
 	'X-Frame-Options': 'DENY',
+	// Isolation headers are safe on every response: there is no cross-origin
+	// opener sharing and no cross-origin subresource embedding on the site.
+	// COEP is deliberately absent — require-corp would block Cloudflare's
+	// injected Web Analytics beacon, whose CORP support is not something this
+	// repo controls.
+	'Cross-Origin-Opener-Policy': 'same-origin',
+	'Cross-Origin-Resource-Policy': 'same-origin',
 	'Permissions-Policy':
 		'accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), magnetometer=(), microphone=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()'
 };
+
+/**
+ * Data responses (robots.txt, feeds, JSON, markdown, cards, PDFs) carry a
+ * default-deny policy so they cannot execute even if navigated to directly.
+ * It also keeps EmDash's finalizeResponse from replacing the configured
+ * `X-Frame-Options: DENY` with `SAMEORIGIN` when it sees no CSP on the
+ * response.
+ */
+const DATA_CSP = "default-src 'none'; frame-ancestors 'none'";
 
 /**
  * Admin routes need one directive back. EmDash's login is built around
@@ -65,6 +83,63 @@ function addVary(headers: Headers, name: string) {
 	if (!values.some((value) => value.toLowerCase() === name.toLowerCase())) values.push(name);
 	headers.set('Vary', values.join(', '));
 }
+
+/**
+ * Public post media: EmDash's media file route, which is a public API route
+ * (it refuses private storage keys itself). The admin branch below used to
+ * catch it because of the `/_emdash` prefix, turning public images into
+ * uncacheable `private, no-store` responses and deleting the sandbox CSP the
+ * route sets on every uploaded file.
+ */
+const PUBLIC_MEDIA_PREFIX = '/_emdash/api/media/file/';
+
+export const isPublicMediaPath = (pathname: string) =>
+	pathname.startsWith(PUBLIC_MEDIA_PREFIX) && pathname.length > PUBLIC_MEDIA_PREFIX.length;
+
+/**
+ * Text-like responses worth hashing for a validator. Images, archives and
+ * uploads are large streams with their own ETags or cache policy and are left
+ * alone.
+ */
+const ETAG_CONTENT_TYPE =
+	/^(?:text\/html|text\/markdown|text\/plain|text\/xml|application\/json|application\/xml|application\/rss\+xml|application\/manifest\+json)(?:;|$)/i;
+
+/**
+ * A stable content-hash validator for rendered responses. Astro/d1 renders are
+ * deterministic for the same content, so identical bytes produce the same
+ * tag across isolates and deploys. 128 bits keeps the header short while
+ * distinguishing every page revision we could plausibly serve.
+ */
+async function contentEtag(response: Response): Promise<string | null> {
+	const type = response.headers.get('Content-Type') ?? '';
+	if (!ETAG_CONTENT_TYPE.test(type)) return null;
+	const bytes = await response.clone().arrayBuffer();
+	const digest = await crypto.subtle.digest('SHA-256', bytes);
+	const tag = Array.from(new Uint8Array(digest).slice(0, 16), (byte) =>
+		byte.toString(16).padStart(2, '0')
+	).join('');
+	return `"${tag}"`;
+}
+
+/** Weak comparison per RFC 9110 §13.1.2; `*` matches any current tag. */
+function etagMatches(ifNoneMatch: string | null, etag: string): boolean {
+	if (!ifNoneMatch) return false;
+	const strip = (value: string) => value.trim().replace(/^W\//, '');
+	const target = strip(etag);
+	return ifNoneMatch
+		.split(',')
+		.some((candidate) => candidate.trim() === '*' || strip(candidate) === target);
+}
+
+/** Build the 304 from the headers the 200 would have carried. */
+function notModifiedResponse(headers: Headers): Response {
+	const out = new Headers(headers);
+	out.delete('Content-Length');
+	return new Response(null, { status: 304, headers: out });
+}
+
+const isHtmlResponse = (response: Response) =>
+	(response.headers.get('Content-Type') ?? '').toLowerCase().startsWith('text/html');
 
 /** Assets whose bytes never change under a given URL. */
 const IMMUTABLE = /^\/_astro\//;
@@ -111,8 +186,10 @@ const IMMUTABLE_SECONDS = 31536000;
 
 const HTML_CACHE = 'private, max-age=0, must-revalidate';
 /**
- * The Worker's hold on anonymous HTML, matching the window the CDN header
- * advertises: 60s keeps edits visible within a minute without a purge.
+ * The TTL written on the anonymous copy stored in the Worker's own Cache API.
+ * It is never sent to the browser or advertised as `CDN-Cache-Control`: the
+ * browser policy above stays private and the 60s hold is internal to the
+ * Worker (a HIT restores HTML_CACHE via EDGE_BROWSER_POLICY).
  */
 const HTML_CDN_CACHE = 'public, max-age=60, must-revalidate';
 
@@ -233,6 +310,7 @@ export function owningSite(pathname: string, id: string): 'seanbehan' | 'codebam
 			pathname.startsWith('/posts/') ||
 			pathname.startsWith('/pages/') ||
 			pathname === '/rss.xml' ||
+			pathname === '/links' ||
 			pathname === '/resume' ||
 			pathname === '/resume.md' ||
 			pathname === '/resume.pdf' ||
@@ -295,6 +373,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 		if (redirect) {
 			const headers = new Headers(SECURITY_HEADERS);
+			headers.set('Content-Security-Policy', DATA_CSP);
 			headers.set('Location', target.toString());
 			headers.set('Cache-Control', 'private, no-store');
 			headers.set('Referrer-Policy', 'no-referrer');
@@ -333,6 +412,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				response.headers.delete(EDGE_BROWSER_POLICY);
 			}
 			response.headers.set('X-Edge-Cache', 'HIT');
+			const etag = response.headers.get('ETag');
+			if (etag && etagMatches(context.request.headers.get('If-None-Match'), etag)) {
+				return notModifiedResponse(response.headers);
+			}
 			return response;
 		}
 	}
@@ -363,6 +446,27 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
 		response.headers.set(name, value);
 	}
+
+	// Public post media is not admin surface. EmDash's media route is a public
+	// endpoint that refuses private keys and sets its own sandbox CSP and public
+	// cache policy (revalidate for replaceable images, immutable for other
+	// types); it used to fall into the /_emdash admin branch below and lose all
+	// three. Keep the site's security headers, leave the route's own policy
+	// alone, and only fill in a public fallback if a response arrived without
+	// one.
+	if (isPublicMediaPath(pathname)) {
+		if (!response.headers.has('Content-Security-Policy')) {
+			response.headers.set('Content-Security-Policy', DATA_CSP);
+		}
+		if (!response.headers.has('Cache-Control')) {
+			response.headers.set(
+				'Cache-Control',
+				response.status === 200 ? 'public, max-age=0, must-revalidate' : NO_STORE
+			);
+		}
+		return response;
+	}
+
 	// The Server-Timing strip moved to src/worker.ts: EmDash's
 	// outermost middleware re-adds it after this chain returns,
 	// so deleting it here is undone on the way back out.
@@ -387,6 +491,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	}
 
 	if (pathname.startsWith('/_emdash')) {
+		// Public media already returned above; everything left is admin/API.
+		//
 		// The CSP above describes the site's own pages, and the admin is not one:
 		// it is a React application EmDash ships and updates, and under a policy
 		// written for a static-rendered blog it loaded as far as "Loading
@@ -400,6 +506,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		//
 		// The rest of the headers stay: nothing about an admin panel wants MIME
 		// sniffing, a leaked referrer, or the option of being framed.
+		//
+		// EmDash 1.7.0's own admin policy still allows 'unsafe-inline' in
+		// script-src/style-src. Tightening that needs an upstream release with
+		// nonces/hashes for the React bundle, or a Cloudflare Access gate in
+		// front of /_emdash/admin — neither is a middleware-level change.
 		response.headers.delete('Content-Security-Policy');
 		response.headers.set('Permissions-Policy', ADMIN_PERMISSIONS_POLICY);
 		response.headers.set('Cache-Control', 'private, no-store');
@@ -422,6 +533,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		response.headers.set('Cache-Control', NO_STORE);
 	}
 
+	// Data responses carry a default-deny CSP of their own. Besides refusing
+	// script execution if a JSON/XML/markdown answer is opened directly, it
+	// keeps EmDash's finalizeResponse from rewriting our X-Frame-Options: DENY
+	// to SAMEORIGIN on routes that have no document policy of their own.
+	if (!response.headers.has('Content-Security-Policy') && !isHtmlResponse(response)) {
+		response.headers.set('Content-Security-Policy', DATA_CSP);
+	}
+
 	// What the route asked for, read before the defaults above can replace it:
 	// a feed wants an hour, a social card a month, and the stored copy has to
 	// honour that or the Cache API expires it on the HTML schedule instead.
@@ -433,9 +552,23 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		} else if (LONG_LIVED.test(pathname)) {
 			response.headers.set('Cache-Control', 'public, max-age=2592000');
 		} else {
+			// No CDN-Cache-Control: public while Cache-Control said private was a
+			// contradiction, and Cloudflare bypasses Worker HTML anyway. The 60s
+			// hold is the Worker cache below, not a zone policy.
 			response.headers.set('Cache-Control', HTML_CACHE);
-			response.headers.set('CDN-Cache-Control', HTML_CDN_CACHE);
 		}
+	}
+
+	// A stable validator for rendered responses. Routes with their own ETag
+	// (the résumé artifacts, uploaded media, product downloads) keep it.
+	if (
+		context.request.method === 'GET' &&
+		response.status === 200 &&
+		!response.headers.has('ETag') &&
+		response.body !== null
+	) {
+		const etag = await contentEtag(response);
+		if (etag) response.headers.set('ETag', etag);
 	}
 
 	const cacheControl = response.headers.get('Cache-Control')?.toLowerCase() ?? '';
@@ -480,6 +613,18 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		// about a millisecond.
 		await cache.put(key, stored);
 		response.headers.set('X-Edge-Cache', 'MISS');
+	}
+
+	// Answer a matching validator with an empty 304 before the body leaves the
+	// Worker; the stored copy above still exists for the next caller.
+	const etag = response.headers.get('ETag');
+	if (
+		context.request.method === 'GET' &&
+		response.status === 200 &&
+		etag &&
+		etagMatches(context.request.headers.get('If-None-Match'), etag)
+	) {
+		return notModifiedResponse(response.headers);
 	}
 
 	return response;

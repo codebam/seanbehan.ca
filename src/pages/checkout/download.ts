@@ -1,7 +1,12 @@
 import type { APIContext, APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { artifactMatches } from '../../lib/product';
-import { consumeRateLimit, getClientIp, rateLimitResponse } from '../../lib/rateLimit';
+import {
+	consumeRateLimit,
+	getClientIp,
+	rateLimitResponse,
+	rateLimitSalt
+} from '../../lib/rateLimit';
 import { site } from '../../lib/site';
 import {
 	createStripeClient,
@@ -44,7 +49,8 @@ export const GET: APIRoute = async ({ request, url, rewrite }) => {
 		const rate = await consumeRateLimit(env.DB, {
 			key: `checkout-read:${clientIp}`,
 			limit: 30,
-			windowSeconds: 60
+			windowSeconds: 60,
+			salt: rateLimitSalt(env)
 		});
 		if (!rate.allowed) return rateLimitResponse(rate.retryAfterSeconds);
 	}

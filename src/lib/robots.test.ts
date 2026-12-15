@@ -16,7 +16,15 @@ describe('robotsTxt', () => {
 			body.indexOf('User-agent: SemrushBot')
 		);
 		expect(wildcard).toContain('Allow: /');
+		expect(wildcard).toContain('Allow: /_emdash/api/media/file/');
 		expect(wildcard).toContain('Disallow: /_emdash/');
+	});
+
+	it('re-opens the public media file route with a longer Allow than the CMS Disallow', () => {
+		// RFC 9309 uses the longest matching rule; the Allow must be at least as
+		// specific as the Disallow so post images stay crawlable.
+		expect('/_emdash/api/media/file/'.length).toBeGreaterThan('/_emdash/'.length);
+		expect(body).toContain('Allow: /_emdash/api/media/file/');
 	});
 
 	it('blocks the scrapers that take without giving back', () => {

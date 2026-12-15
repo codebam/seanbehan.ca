@@ -6,7 +6,7 @@
  * publishes. The registry exists as data so `tools/list` and `tools/call`
  * cannot drift apart, and so a new tool has exactly one definition to add.
  */
-import { consumeRateLimit, getClientIp, type RateLimitDatabase } from '../rateLimit';
+import { consumeRateLimit, getClientIp, rateLimitSalt, type RateLimitDatabase } from '../rateLimit';
 import { answerQuestion, runQwen, type AskResult, type ChatMessage } from './ask';
 import {
 	getEntry,
@@ -21,6 +21,14 @@ import {
 export interface McpEnv {
 	AI: { run(model: string, inputs: Record<string, unknown>): Promise<unknown> };
 	DB: RateLimitDatabase;
+	/**
+	 * Optional secret that gates the model-backed `ask` tool. When unset the
+	 * tool is refused rather than left open to anonymous callers; retrieval
+	 * tools remain public.
+	 */
+	MCP_ASK_TOKEN?: string;
+	/** Secret salt for the rate-limit key hash; see src/lib/rateLimit.ts. */
+	RATE_LIMIT_SALT?: string;
 }
 
 export interface ToolDefinition {
@@ -144,7 +152,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
 		name: 'ask',
 		title: 'Ask a grounded question',
 		description:
-			'A grounded answer about Sean, written only from retrieved published sources and returned with the source URLs. Costs a model call; prefer the retrieval tools when an exact quote or URL matters.',
+			'A grounded answer about Sean, written only from retrieved published sources and returned with the source URLs. Costs a model call and requires the deployment’s ask bearer token (Authorization: Bearer …); prefer the retrieval tools when an exact quote or URL matters.',
 		inputSchema: {
 			type: 'object',
 			properties: {
@@ -223,11 +231,48 @@ function formatAnswer(result: AskResult): string {
 	return lines.join('\n');
 }
 
+/** Compare two strings without leaking which byte first differed. */
+function constantTimeEqual(left: string, right: string): boolean {
+	const a = new TextEncoder().encode(left);
+	const b = new TextEncoder().encode(right);
+	if (a.length !== b.length) return false;
+	let diff = 0;
+	for (let index = 0; index < a.length; index += 1) diff |= (a[index] ?? 0) ^ (b[index] ?? 0);
+	return diff === 0;
+}
+
+/**
+ * The `ask` tool spends Workers AI tokens, so it is gated on a deployment
+ * secret (`MCP_ASK_TOKEN`, set with `wrangler secret put`). A client presents
+ * it as `Authorization: Bearer <token>`; callers without it—and every caller
+ * on a deployment where the secret is unset—are refused before the model or
+ * the answer cache is touched.
+ */
+function askAuthorized(request: Request, env: McpEnv): boolean {
+	const expected = env.MCP_ASK_TOKEN?.trim();
+	if (!expected) return false;
+	const header = request.headers.get('Authorization') ?? '';
+	const match = /^Bearer\s+(.+)$/i.exec(header);
+	return match !== null && constantTimeEqual(match[1]!.trim(), expected);
+}
+
 async function askTool(
 	args: Record<string, unknown>,
 	{ env, request }: { env: McpEnv; request: Request }
 ): Promise<ToolRunResult> {
 	const question = text(args.question, 'question', 1000);
+	if (!env.MCP_ASK_TOKEN?.trim()) {
+		return {
+			text: 'The ask tool is not enabled on this deployment.',
+			isError: true
+		};
+	}
+	if (!askAuthorized(request, env)) {
+		return {
+			text: 'Unauthorized: the ask tool requires a bearer token.',
+			isError: true
+		};
+	}
 	const cached = cachedAnswer(question);
 	if (cached) return { text: formatAnswer(cached), structured: { ...cached, cached: true } };
 
@@ -238,7 +283,8 @@ async function askTool(
 		const rate = await consumeRateLimit(env.DB, {
 			key: `mcp-ask:${ip}`,
 			limit: 20,
-			windowSeconds: 3600
+			windowSeconds: 3600,
+			salt: rateLimitSalt(env)
 		});
 		if (!rate.allowed) {
 			return {

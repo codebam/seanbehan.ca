@@ -31,9 +31,12 @@ export function robotsTxt(): string {
 	return `# ${site.name} — everything is crawlable by default; the blocks below are
 # scrapers that cost bandwidth and send nothing back.
 # The CMS is not content: its admin, API and preview routes have nothing a
-# crawler should index and everything a crawler should stay out of.
+# crawler should index and everything a crawler should stay out of. Public
+# post media is the exception — it lives under the media file route and is
+# embedded in published pages, so a longer Allow re-opens it (RFC 9309).
 User-agent: *
 Allow: /
+Allow: /_emdash/api/media/file/
 Disallow: /_emdash/
 
 ${BLOCKED.map((bot) => `User-agent: ${bot}\nDisallow: /`).join('\n')}

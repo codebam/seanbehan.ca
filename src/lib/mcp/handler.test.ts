@@ -53,13 +53,61 @@ beforeEach(() => {
 });
 
 describe('handleMcp — transport', () => {
-	it('answers preflight with CORS and no-store headers', async () => {
+	it('answers an origin-less preflight with baseline headers, no wildcard CORS and no-store', async () => {
 		const res = await handleMcp(new Request(ENDPOINT, { method: 'OPTIONS' }), env);
 		expect(res.status).toBe(204);
-		expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
-		expect(res.headers.get('Access-Control-Allow-Methods')).toContain('POST');
+		expect(res.headers.has('Access-Control-Allow-Origin')).toBe(false);
 		expect(res.headers.get('Cache-Control')).toBe('no-store');
+		expect(res.headers.get('X-Frame-Options')).toBe('DENY');
+		expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
+		expect(res.headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
+		expect(res.headers.get('Content-Security-Policy')).toBe(
+			"default-src 'none'; frame-ancestors 'none'"
+		);
+		expect(res.headers.get('Permissions-Policy')).toContain('camera=()');
 		expect(await res.text()).toBe('');
+	});
+
+	it('reflects an allowlisted browser origin and drops Authorization from CORS headers', async () => {
+		const origin = 'https://codebam.ca';
+		const res = await handleMcp(
+			new Request(ENDPOINT, { method: 'OPTIONS', headers: { Origin: origin } }),
+			env
+		);
+		expect(res.status).toBe(204);
+		expect(res.headers.get('Access-Control-Allow-Origin')).toBe(origin);
+		expect(res.headers.get('Access-Control-Allow-Methods')).toContain('POST');
+		expect(res.headers.get('Access-Control-Allow-Headers')).not.toContain('Authorization');
+		expect(res.headers.get('Access-Control-Allow-Headers')).toContain('Mcp-Session-Id');
+		expect(res.headers.get('Vary')).toBe('Origin');
+	});
+
+	it('refuses a browser Origin outside the allowlist before reading any body', async () => {
+		const res = await handleMcp(
+			new Request(ENDPOINT, { method: 'OPTIONS', headers: { Origin: 'https://evil.example' } }),
+			env
+		);
+		expect(res.status).toBe(403);
+		expect(res.headers.has('Access-Control-Allow-Origin')).toBe(false);
+		expect(res.headers.get('X-Frame-Options')).toBe('DENY');
+
+		const postRes = await handleMcp(
+			post(message(1, 'ping'), { Origin: 'https://evil.example' }),
+			env
+		);
+		expect(postRes.status).toBe(403);
+		expect(runToolMock).not.toHaveBeenCalled();
+	});
+
+	it('still serves origin-less non-browser MCP clients with full baseline headers', async () => {
+		const res = await handleMcp(post(message(1, 'ping')), env);
+		expect(res.status).toBe(200);
+		expect(res.headers.has('Access-Control-Allow-Origin')).toBe(false);
+		expect(res.headers.get('X-Frame-Options')).toBe('DENY');
+		expect(res.headers.get('Content-Security-Policy')).toBe(
+			"default-src 'none'; frame-ancestors 'none'"
+		);
+		expect(res.headers.get('Vary')).toBe('Accept');
 	});
 
 	it('declines the server-to-client stream on GET and accepts a stateless DELETE', async () => {
@@ -90,6 +138,17 @@ describe('handleMcp — error formatting', () => {
 			code: -32600,
 			message: 'Accept must allow application/json or text/event-stream.'
 		});
+	});
+
+	it('keeps Origin and Accept together in Vary for allowlisted browser requests', async () => {
+		const res = await handleMcp(
+			post(message(1, 'ping'), { Accept: 'text/html', Origin: 'https://seanbehan.ca' }),
+			env
+		);
+		expect(res.status).toBe(406);
+		const vary = res.headers.get('Vary') ?? '';
+		expect(vary).toContain('Origin');
+		expect(vary).toContain('Accept');
 	});
 
 	it('413s a body whose declared Content-Length exceeds the cap', async () => {
