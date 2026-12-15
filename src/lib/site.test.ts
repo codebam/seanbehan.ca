@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SITES } from './site.data.js';
 import { featuredProjects } from './projects';
@@ -176,6 +177,27 @@ describe('the hiring variant', () => {
 		}
 		expect(SITES.seanbehan.about.intro).not.toContain('2014');
 		expect(SITES.codebam.headline.before).toContain('Most of what I build');
+	});
+
+	it('keeps the home work history role titles in step with the résumé', () => {
+		const resume = readFileSync(new URL('../../resume/resume.md', import.meta.url), 'utf8');
+		const section = resume.split(/^# EXPERIENCE\r?$/m)[1]?.split(/^# /m)[0] ?? '';
+		const entries = [...section.matchAll(/^### (.+?) · (.+?)\r?$/gm)].map(([, role, org]) => ({
+			role: role.trim(),
+			org: org.trim()
+		}));
+		expect(SITES.seanbehan.experience?.map(({ role, org }) => ({ role, org }))).toEqual(entries);
+	});
+});
+
+describe('star counts', () => {
+	it('keeps the live badge the only literal star count in site copy', () => {
+		const literal = /\b\d[\d,]*\s+(?:GitHub\s+)?stars?\b/i;
+		for (const project of featuredProjects) {
+			expect(project.description).not.toMatch(literal);
+			for (const highlight of project.highlights) expect(highlight).not.toMatch(literal);
+		}
+		for (const row of SITES.seanbehan.experience ?? []) expect(row.note).not.toMatch(literal);
 	});
 });
 

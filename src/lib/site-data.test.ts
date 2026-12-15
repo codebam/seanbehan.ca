@@ -57,4 +57,11 @@ describe('site data tables', () => {
 		expect(Object.keys(COMMERCE)).toEqual(['seanbehan']);
 		expect(Object.keys(SITES).sort()).toEqual(['codebam', 'seanbehan']);
 	});
+
+	it('keeps every meta description inside the search-snippet budget', () => {
+		for (const site of Object.values(SITES)) {
+			expect(site.description.length).toBeGreaterThan(0);
+			expect(site.description.length).toBeLessThanOrEqual(160);
+		}
+	});
 });

@@ -81,15 +81,25 @@ const socialDescription = post
 	: (ogDescription ?? description ?? site.ogDescription);
 
 /**
- * A post gets the card generated for it by tools/og, unless it names an image
- * of its own. Everything else uses the site card, not the author photo: a
- * 460px headshot is the wrong aspect for a large-image preview.
+ * A post gets the card generated for it by /og/<slug>.png, unless it names an
+ * image of its own. Everything else uses the site card, not the author photo:
+ * a 460px headshot is the wrong aspect for a large-image preview.
+ *
+ * A CMS media upload is not a share card — viewport's SEO image is a 1600x1000
+ * screenshot behind the admin media route — while every post already has a
+ * 1200x630 card at its slug. Posts therefore skip media uploads in favour of
+ * the generated card; hand-written pages keep the image they explicitly pass.
  */
-const ogImage = image
-	? absolute(image)
-	: absolute(post ? (post.meta.image ?? `/og/${post.slug}.png`) : '/og/site.png');
+const isMediaUpload = (url: string) => /\/_emdash\/api\/media\/file\//.test(url);
+const preferredImages = [image, post?.meta.image].filter((candidate): candidate is string =>
+	Boolean(candidate)
+);
+const chosenImage = post
+	? (preferredImages.find((candidate) => !isMediaUpload(candidate)) ?? `/og/${post.slug}.png`)
+	: (image ?? '/og/site.png');
+const ogImage = absolute(chosenImage);
 /** Generated cards are always 1200x630; a post or page's own image is not. */
-const isGeneratedOgCard = !image && !(post && post.meta.image);
+const isGeneratedOgCard = /\/og\/[^/]+\.png$/.test(ogImage);
 
 const pageCtx = createPublicPageContext({
 	Astro,
@@ -124,34 +134,6 @@ const nav = site.nav.map((item) => ({ ...item, href: linkHref(item) }));
 /** A cross-origin nav item cannot be current on this page. */
 const isCurrent = (href: string) =>
 	href.startsWith('/') && !href.startsWith('/#') && (path === href || path.startsWith(`${href}/`));
-
-/**
- * Person schema, on every page: this site is one person's front door, and a
- * machine reader — a search crawler, an assistant an employer might ask —
- * should learn the name, the role and the places the handle exists without
- * inferring them from prose. The sameAs list is the identity table the
- * footer already prints; jobTitle comes from the variant's data, not the
- * page title, which carries the brand form instead.
- *
- * `<` becomes `\u003c` so no content string can ever close the script tag.
- */
-const personJsonLd = JSON.stringify(
-	{
-		'@context': 'https://schema.org',
-		'@type': 'Person',
-		name: site.name,
-		url: site.url,
-		email: `mailto:${site.email}`,
-		jobTitle: site.jobTitle,
-		sameAs: [
-			'https://github.com/codebam',
-			...(site.showResume ? [LINKEDIN_URL] : []),
-			'https://mstdn.ca/@codebam'
-		]
-	},
-	null,
-	1
-).replace(/</g, '\\u003c');
 
 /**
  * "Where am I" for the header. The nav's `/#work` entry used to be marked
@@ -208,7 +190,6 @@ const navItems = nav.map((item) => ({
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="manifest" href="/site.webmanifest" />
-		<script type="application/ld+json" set:html={personJsonLd} />
 		<slot name="head" />
 
 		<EmDashHead page={pageCtx} />
@@ -316,7 +297,7 @@ const navItems = nav.map((item) => ({
 
 				<nav aria-label="Site">
 					<p class="eyebrow footer-label">Site</p>
-					<ul class="footer-links" role="list">
+					<ul class="footer-links">
 						<li>
 							<a class="footer-link" href="/about">
 								About
@@ -351,22 +332,31 @@ const navItems = nav.map((item) => ({
 							// this footer carries it locally; the handle's footer
 							// links Services across instead.
 							<li>
-								<a class="footer-link" href={commerceHref('/products')}>
+								<a
+									class="footer-link"
+									href={commerceHref('/products/cloudflare-workers-production-kit')}
+								>
 									Products
 								</a>
 							</li>
 						)}
 						<li>
-							<a class="footer-link" href="/links">
+							<a class="footer-link" href={writingHref('/links')}>
 								Links
+								<SiblingMark href={writingHref('/links')} />
 							</a>
 						</li>
 					</ul>
 				</nav>
 
 				<nav aria-label="Legal">
-					<p class="eyebrow footer-label">Legal</p>
-					<ul class="footer-links" role="list">
+					<p class="eyebrow footer-label">
+						<a href={commerceHref('/legal')}>
+							Legal
+							<SiblingMark href={commerceHref('/legal')} />
+						</a>
+					</p>
+					<ul class="footer-links">
 						<li>
 							<a class="footer-link" href={commerceHref('/legal/privacy')}>
 								Privacy
@@ -396,7 +386,7 @@ const navItems = nav.map((item) => ({
 
 				<nav aria-label="Elsewhere">
 					<p class="eyebrow footer-label">Elsewhere</p>
-					<ul class="footer-links" role="list">
+					<ul class="footer-links">
 						<li>
 							<a
 								class="footer-link"
