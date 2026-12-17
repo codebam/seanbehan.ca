@@ -231,15 +231,19 @@ const EDGE_BROWSER_POLICY = 'X-Edge-Browser-Cache-Control';
  * DDoS as a feature (verified live: that one header flipped the page from
  * HIT to MISS).
  *
- * The signal is whether the session resolves, not the cookie's name:
+ * The signal is whether the session resolves, not the cookie's name. EmDash
+ * renamed the session cookie to `__Host-astro-session` in production builds
+ * in 1.8; under `astro dev` and during the one-release carry-over it is still
+ * `astro-session`. Either name has to reach the same check, or an editor on a
+ * production build could be served a shared copy:
  *
- *  - no `astro-session` → nobody is claiming one → no session read at all
+ *  - no session cookie → nobody is claiming one → no session read at all
  *    (EmDash #733: reading on every anonymous request turns normal traffic
  *    into a flood of store misses).
- *  - a bogus `astro-session` → no such session in the store → EmDash renders
+ *  - a bogus session cookie → no such session in the store → EmDash renders
  *    a plain anonymous page → safe to share, and a repeat of the same shape
  *    is a cache hit rather than a render.
- *  - a real `astro-session` → the render carries an editor's context →
+ *  - a real session cookie → the render carries an editor's context →
  *    never stored, never served from a stored copy to anyone.
  *
  * The read mirrors EmDash's own `resolveSessionUser`: fail-closed with the
@@ -251,9 +255,12 @@ type MaybeSession = { get(key: string): Promise<unknown> } | undefined;
 /** Hosts served by local Astro or Wrangler development, never the public zone. */
 const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 
+/** EmDash 1.8+ prefixes the production session cookie with `__Host-`. */
+const SESSION_COOKIE = /(?:^|;\s*)(?:__Host-)?astro-session=/;
+
 async function hasLiveSession(request: Request, session: MaybeSession): Promise<boolean> {
 	const cookie = request.headers.get('Cookie') ?? '';
-	if (!/(^|;\s*)astro-session=/.test(cookie) || !session) return false;
+	if (!SESSION_COOKIE.test(cookie) || !session) return false;
 	const read = Promise.resolve(session.get('user')).catch(() => undefined);
 	const timeout = new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 3000));
 	const user = await Promise.race([read, timeout]);
