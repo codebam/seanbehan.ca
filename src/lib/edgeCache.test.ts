@@ -467,6 +467,58 @@ describe('edge cache policy', () => {
 		}
 	);
 
+	it.each(['astro-session=abc', '__Host-astro-session=abc'])(
+		'treats a %s cookie as a live session and skips the Worker cache',
+		async (cookie) => {
+			installFakeCache();
+			vi.stubEnv('DEV', false);
+			try {
+				const session = { get: vi.fn(async () => ({ id: 'user-1' })) };
+				const context = {
+					...makeContext('/about', {}, 'https://seanbehan.ca', { Cookie: cookie }),
+					session
+				} as unknown as Parameters<typeof onRequest>[0];
+				const next = vi.fn(async () => new Response('editor render'));
+
+				const first = await runMiddleware(context, next);
+				const second = await runMiddleware(context, next);
+
+				expect(session.get).toHaveBeenCalledWith('user');
+				expect(session.get).toHaveBeenCalledTimes(2);
+				expect(first.headers.has('X-Edge-Cache')).toBe(false);
+				expect(second.headers.has('X-Edge-Cache')).toBe(false);
+				expect(next).toHaveBeenCalledTimes(2);
+			} finally {
+				vi.unstubAllEnvs();
+				delete (globalThis as { caches?: unknown }).caches;
+			}
+		}
+	);
+
+	it('does not read the session store for a cookie that is not the session', async () => {
+		installFakeCache();
+		vi.stubEnv('DEV', false);
+		try {
+			const session = { get: vi.fn(async () => ({ id: 'user-1' })) };
+			const context = {
+				...makeContext('/about', {}, 'https://seanbehan.ca', {
+					Cookie: 'xastro-session=abc; session-note=1'
+				}),
+				session
+			} as unknown as Parameters<typeof onRequest>[0];
+
+			const first = await runMiddleware(context, respondWith());
+			const second = await runMiddleware(context, respondWith());
+
+			expect(session.get).not.toHaveBeenCalled();
+			expect(first.headers.get('X-Edge-Cache')).toBe('MISS');
+			expect(second.headers.get('X-Edge-Cache')).toBe('HIT');
+		} finally {
+			vi.unstubAllEnvs();
+			delete (globalThis as { caches?: unknown }).caches;
+		}
+	});
+
 	it('stores anonymous HTML for the Worker window and restores the browser policy on a hit', async () => {
 		installFakeCache();
 		vi.stubEnv('DEV', false);

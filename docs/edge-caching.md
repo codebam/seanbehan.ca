@@ -135,7 +135,10 @@ lowercased and capped — and `_image`, where it keeps only the transform
 parameters the endpoint reads. A `?nonce=1..N` flood therefore cannot
 manufacture unlimited fresh anonymous keys; and a request leaves the cache only
 when a **real** session is attached to it, never on the mere presence of a
-cookie, so `Cookie: emdash=fake` does not buy an uncached render per request.
+cookie, so `Cookie: emdash=fake` does not buy an uncached render per request. EmDash
+1.8 renames the production session cookie to `__Host-astro-session` (keeping
+`astro-session` for `astro dev` and the carry-over); the middleware recognises
+both names before it reads the session store.
 The same middleware sends
 `no-store` on any response carrying editor context (`locals.user.role >= 30`)
 or a `_preview=<token>` query: those are per-person or revocable, and `private`
@@ -269,7 +272,22 @@ save. Check it against a local `wrangler dev` on a real build, where nothing
 sits in front of the Worker, or against the build itself: the provider is
 bundled as `dist/server/chunks/_virtual_astro_cache-provider_*.mjs`.
 
-Nothing calls `invalidate` yet; the window is still the trade this site makes.
+Nothing calls `invalidate` automatically yet; the window is still the trade
+this site makes. For a change made outside EmDash, or when the minute is too
+long, EmDash 1.8's manual invalidation (`POST /_emdash/api/settings/cache/invalidate`
+and `EmDashClient.invalidateCache()`) drives the same route and object caches:
+
+```sh
+# EMDASH_URL / EMDASH_TOKEN or --url / --token; the token needs settings:manage,
+# plus content:read for --entry. Prefer --entry: --all costs several purges.
+npx emdash cache invalidate --url https://seanbehan.ca --entry posts/nixos
+npx emdash cache invalidate --url https://seanbehan.ca --path /posts
+npx emdash cache invalidate --url https://seanbehan.ca --tag all
+```
+
+The route cache provider configured above makes `routeCache` `configured` in
+production; under `astro dev` it reports `not_configured` while object-cache
+invalidation still applies.
 
 ## Static assets are not this file's business
 
