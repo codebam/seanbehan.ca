@@ -71,24 +71,18 @@ for (const name of contentTables) {
 
 test('the dump post-check applies the same predicate to every sensitive INSERT target', () => {
 	for (const name of sensitiveTables) {
-		assert.equal(
-			sensitiveInsertTable(`INSERT INTO ${name} ("value") VALUES ('secret')`),
-			name
-		);
+		assert.equal(sensitiveInsertTable(`INSERT INTO ${name} ("value") VALUES ('secret')`), name);
 	}
 });
 
 test('the dump post-check permits ordinary INSERT targets and ignores other statements', () => {
 	for (const name of contentTables) {
-		assert.equal(
-			sensitiveInsertTable(`INSERT INTO ${name} ("value") VALUES ('content')`),
-			null
-		);
+		assert.equal(sensitiveInsertTable(`INSERT INTO ${name} ("value") VALUES ('content')`), null);
 	}
 	assert.equal(sensitiveInsertTable('SELECT * FROM api_keys'), null);
 	assert.equal(sensitiveInsertTable('-- INSERT INTO "api_keys" VALUES (\'comment\')'), null);
 	assert.equal(
-		sensitiveInsertTable('  insert into `SIGNING_KEYS` VALUES (\'secret\')'),
+		sensitiveInsertTable("  insert into `SIGNING_KEYS` VALUES ('secret')"),
 		'`SIGNING_KEYS`'
 	);
 });
@@ -100,9 +94,7 @@ test('--check-dump accepts clean stdin and rejects a leaked sensitive row', () =
 	const clean = check('INSERT INTO "ec_posts" ("id") VALUES (\'post-1\');\n');
 	assert.equal(clean.status, 0, clean.stderr);
 
-	const leaked = check(
-		'INSERT INTO "legacyAPI_KEYSarchive" ("key") VALUES (\'bearer-value\');\n'
-	);
+	const leaked = check('INSERT INTO "legacyAPI_KEYSarchive" ("key") VALUES (\'bearer-value\');\n');
 	assert.notEqual(leaked.status, 0);
 	assert.match(leaked.stderr, /excluded sensitive table\(s\) found in dump/);
 	assert.doesNotMatch(leaked.stderr, /bearer-value/);

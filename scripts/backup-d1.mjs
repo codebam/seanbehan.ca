@@ -114,9 +114,7 @@ const checkDump = async () => {
 		if (name) leaked.add(name);
 	}
 	if (leaked.size > 0) {
-		throw new Error(
-			`backup: excluded sensitive table(s) found in dump: ${[...leaked].join(', ')}`
-		);
+		throw new Error(`backup: excluded sensitive table(s) found in dump: ${[...leaked].join(', ')}`);
 	}
 };
 
