@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { edgeCacheKey } from './edgeCache';
+import { edgeCacheKey, purgeEntryCache, purgeEntryCacheFromWorkers } from './edgeCache';
 import { MAX_QUERY_LENGTH } from './search';
+import { createPlugin, siteSeo } from '../plugins/site-seo';
+
+const workerEnv = vi.hoisted(() => ({
+	CF_API_TOKEN: 'worker-secret',
+	CF_ZONE_ID: 'zone-id'
+}));
+
+vi.mock('cloudflare:workers', () => ({ env: workerEnv }));
 
 // The real middleware is exercised below; Astro's virtual module only exists
 // inside a build, so it is mocked down to the identity `defineMiddleware`
@@ -692,5 +700,153 @@ describe('edge cache policy', () => {
 			vi.unstubAllEnvs();
 			delete (globalThis as { caches?: unknown }).caches;
 		}
+	});
+});
+
+const ENTRY_ID = '01M12ZDR0A68MZMHFSHAR1EZK';
+const PURGE_WARNING = 'Edge cache purge failed; publication was not affected.';
+const SEO_OPTIONS: Parameters<typeof createPlugin>[0] = {
+	authorName: 'Sean Behan',
+	authorHandle: 'codebam',
+	authorUrl: 'https://seanbehan.ca',
+	githubUrl: 'https://github.com/codebam',
+	mastodonUrl: 'https://mstdn.ca/@codebam',
+	linkedinUrl: 'https://www.linkedin.com/in/sean-behan',
+	jobTitle: 'Senior full-stack developer',
+	homeLocation: { '@type': 'PostalAddress', addressRegion: 'Ontario', addressCountry: 'CA' },
+	knowsAbout: ['TypeScript']
+};
+
+describe('purge on publish', () => {
+	beforeEach(() => {
+		workerEnv.CF_API_TOKEN = 'worker-secret';
+		workerEnv.CF_ZONE_ID = 'zone-id';
+	});
+
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+	});
+
+	it('purges only the entry tag with the token and zone from env', async () => {
+		const fetchMock = vi.fn(
+			async (_input: string | URL | Request, _init?: RequestInit) =>
+				new Response('{"success":true}', { status: 200 })
+		);
+		const warn = vi.fn();
+
+		await purgeEntryCache(
+			ENTRY_ID,
+			{ CF_API_TOKEN: 'env-secret', CF_ZONE_ID: 'zone-id' },
+			fetchMock,
+			warn
+		);
+
+		expect(fetchMock).toHaveBeenCalledOnce();
+		const [input, init] = fetchMock.mock.calls[0]!;
+		expect(input).toBe('https://api.cloudflare.com/client/v4/zones/zone-id/purge_cache');
+		expect(init?.method).toBe('POST');
+		const headers = new Headers(init?.headers);
+		expect(headers.get('Authorization')).toBe('Bearer env-secret');
+		expect(headers.get('Content-Type')).toBe('application/json');
+		expect(JSON.parse(String(init?.body))).toEqual({ tags: [ENTRY_ID] });
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('does not make a request without a token', async () => {
+		const fetchMock = vi.fn(
+			async (_input: string | URL | Request, _init?: RequestInit) =>
+				new Response(null, { status: 200 })
+		);
+		const warn = vi.fn();
+
+		await purgeEntryCache(ENTRY_ID, { CF_ZONE_ID: 'zone-id' }, fetchMock, warn);
+
+		expect(fetchMock).not.toHaveBeenCalled();
+		expect(warn).toHaveBeenCalledWith(PURGE_WARNING);
+	});
+
+	it('swallows an HTTP failure with a generic warning and no token material', async () => {
+		const fetchMock = vi.fn(
+			async (_input: string | URL | Request, _init?: RequestInit) =>
+				new Response('secret upstream detail', { status: 503 })
+		);
+		const warn = vi.fn();
+
+		await expect(
+			purgeEntryCache(
+				ENTRY_ID,
+				{ CF_API_TOKEN: 'env-secret', CF_ZONE_ID: 'zone-id' },
+				fetchMock,
+				warn
+			)
+		).resolves.toBeUndefined();
+
+		expect(warn).toHaveBeenCalledWith(PURGE_WARNING);
+		expect(warn.mock.calls.flat().join(' ')).not.toContain('env-secret');
+		expect(warn.mock.calls.flat().join(' ')).not.toContain('secret upstream detail');
+	});
+
+	it('swallows a rejected fetch with a generic warning', async () => {
+		const fetchMock = vi.fn(async (_input: string | URL | Request, _init?: RequestInit) => {
+			throw new Error('network detail with env-secret');
+		});
+		const warn = vi.fn();
+
+		await expect(
+			purgeEntryCache(
+				ENTRY_ID,
+				{ CF_API_TOKEN: 'env-secret', CF_ZONE_ID: 'zone-id' },
+				fetchMock,
+				warn
+			)
+		).resolves.toBeUndefined();
+
+		expect(warn).toHaveBeenCalledWith(PURGE_WARNING);
+		expect(warn.mock.calls.flat().join(' ')).not.toContain('env-secret');
+	});
+
+	it('reads the Worker env when purging from the publish integration', async () => {
+		const fetchMock = vi.fn(
+			async (_input: string | URL | Request, _init?: RequestInit) =>
+				new Response('{"success":true}', { status: 200 })
+		);
+		vi.stubGlobal('fetch', fetchMock);
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+		await purgeEntryCacheFromWorkers(ENTRY_ID);
+
+		const [, init] = fetchMock.mock.calls[0]!;
+		expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer worker-secret');
+	});
+
+	it('declares the capability EmDash requires to register the hook', () => {
+		expect(createPlugin(SEO_OPTIONS).capabilities).toContain('content:read');
+		expect(siteSeo(SEO_OPTIONS).capabilities).toContain('content:read');
+	});
+
+	it('lets publication succeed when the purge request fails', async () => {
+		const fetchMock = vi.fn(
+			async (_input: string | URL | Request, _init?: RequestInit) =>
+				new Response('upstream failure', { status: 500 })
+		);
+		vi.stubGlobal('fetch', fetchMock);
+		const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const plugin = createPlugin(SEO_OPTIONS);
+		const hook = plugin.hooks['content:afterPublish'];
+		expect(hook).toBeDefined();
+		expect(hook?.errorPolicy).toBe('continue');
+		if (!hook) throw new Error('afterPublish hook was not registered');
+
+		let status = 'draft';
+		const publish = async () => {
+			status = 'published';
+			await hook.handler({ content: { id: ENTRY_ID }, collection: 'posts' }, {} as never);
+			return status;
+		};
+
+		await expect(publish()).resolves.toBe('published');
+		expect(warning).toHaveBeenCalledWith(PURGE_WARNING);
+		expect(warning.mock.calls.flat().join(' ')).not.toContain('worker-secret');
 	});
 });
