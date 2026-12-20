@@ -87,3 +87,66 @@ export function edgeCacheKey(url: URL): Request {
 	 */
 	return new Request(`${url.origin}/__host/${url.host}${url.pathname}${search}`, { method: 'GET' });
 }
+
+export interface EdgeCacheEnv {
+	CF_API_TOKEN?: string;
+	CF_ZONE_ID?: string;
+}
+
+const PURGE_WARNING = 'Edge cache purge failed; publication was not affected.';
+
+/**
+ * Purge one entry's cache tag after publication. Missing configuration and
+ * every upstream failure are deliberately non-fatal: the content write has
+ * already committed, and the normal TTL remains the fallback. Neither the
+ * token nor Cloudflare's response body is included in the warning.
+ */
+export async function purgeEntryCache(
+	entryId: string,
+	env: EdgeCacheEnv,
+	fetchImpl: typeof fetch = fetch,
+	warn: (message: string) => void = console.warn
+): Promise<void> {
+	const token = env.CF_API_TOKEN?.trim();
+	const zoneId = env.CF_ZONE_ID?.trim();
+	if (!entryId || !token || !zoneId) {
+		warn(PURGE_WARNING);
+		return;
+	}
+
+	try {
+		const response = await fetchImpl(
+			`https://api.cloudflare.com/client/v4/zones/${encodeURIComponent(zoneId)}/purge_cache`,
+			{
+				method: 'POST',
+				headers: {
+					Authorization: `Bearer ${token}`,
+					'Content-Type': 'application/json'
+				},
+				body: JSON.stringify({ tags: [entryId] })
+			}
+		);
+		if (!response.ok) warn(PURGE_WARNING);
+	} catch {
+		warn(PURGE_WARNING);
+	}
+}
+
+/**
+ * Resolve Worker bindings only when a publish actually happens. A static
+ * `cloudflare:workers` import would run while Node loads astro.config.mjs to
+ * discover the native plugin, where that virtual module does not exist.
+ */
+export async function purgeEntryCacheFromWorkers(entryId: unknown): Promise<void> {
+	if (typeof entryId !== 'string' || entryId.length === 0) {
+		console.warn(PURGE_WARNING);
+		return;
+	}
+
+	try {
+		const { env } = await import('cloudflare:workers');
+		await purgeEntryCache(entryId, env as unknown as EdgeCacheEnv);
+	} catch {
+		console.warn(PURGE_WARNING);
+	}
+}

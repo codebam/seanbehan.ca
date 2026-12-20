@@ -1,5 +1,6 @@
 import { definePlugin } from 'emdash';
 import type { PluginDescriptor } from 'emdash';
+import { purgeEntryCacheFromWorkers } from '../lib/edgeCache';
 
 interface SiteSeoOptions {
 	authorName: string;
@@ -32,7 +33,17 @@ export function createPlugin(options: SiteSeoOptions) {
 	return definePlugin({
 		id: 'site-seo',
 		version: '1.0.0',
+		capabilities: ['content:read'],
 		hooks: {
+			'content:afterPublish': {
+				// The write has committed by this point. Both the client and the
+				// hook policy fail soft so an upstream purge outage cannot turn a
+				// successful publication into an editor-facing failure.
+				errorPolicy: 'continue',
+				handler: async ({ content }) => {
+					await purgeEntryCacheFromWorkers(content.id);
+				}
+			},
 			'page:metadata': async ({ page }) => {
 				const personId = `${options.authorUrl}/#person`;
 				const person = {
@@ -112,6 +123,7 @@ export function siteSeo(options: SiteSeoOptions): PluginDescriptor<SiteSeoOption
 		version: '1.0.0',
 		format: 'native',
 		entrypoint: '/src/plugins/site-seo.ts',
+		capabilities: ['content:read'],
 		options
 	};
 }
