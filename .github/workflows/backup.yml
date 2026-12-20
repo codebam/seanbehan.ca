@@ -78,10 +78,9 @@ jobs:
           echo "ec_posts insert statements: $POSTS"
           test "$POSTS" -gt 0
 
-          # The exporter filters these out; this catches a future table-list or
-          # flag change that quietly puts the rows back into the uploaded dump.
-          # Table quoting in the dump is not part of that contract.
-          if zcat backup.sql.gz | grep -Eq '^INSERT INTO "?(options|users|credentials|auth_tokens|site_stripe_fulfillments|_plugin_state|_emdash_api_tokens|_emdash_oauth_tokens)"?([[:space:]"(]|$)'; then
+          # Apply the exporter's own predicate to every INSERT target. Keeping a
+          # second table list here would let the post-check drift from the filter.
+          if ! zcat backup.sql.gz | node scripts/backup-d1.mjs --check-dump; then
             echo "::error::excluded sensitive table found in backup dump"
             exit 1
           fi
