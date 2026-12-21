@@ -164,6 +164,14 @@ npm run smoke              # ask a running site for one of everything
 
 GitHub Actions runs the formatter check, the type check, the tests and both builds on every push and pull request. `.githooks` is wired by `prepare` so commits run Prettier and the type check first.
 
+### Clean-room smoke (no Cloudflare credentials)
+
+```bash
+node scripts/cleanroom-smoke.mjs
+```
+
+One command for a fresh clone: warns if the working tree is dirty, strips `CLOUDFLARE_API_TOKEN`, `CF_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the environment so every step proves it needs no Cloudflare login, then runs `test:run`, `check` and `build` and asserts the output landed in `dist/`. It never deploys, touches remote D1/R2, or runs `wrangler` — `scripts/smoke.mjs` remains the separate check against a running site.
+
 ## Assets
 
 - Profile image is WebP, with light and dark ground crops selected by the system preference on About and Contact
