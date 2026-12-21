@@ -6,7 +6,7 @@ import { getClientIp, rateLimitResponse } from './rateLimit';
  * These cases pick up the header and response details that test leaves open.
  */
 const withCf = (headers: Record<string, string>) => {
-	const request = new Request('https://codebam.ca/checkout/download', { headers });
+	const request = new Request('https://seanbehan.ca/mcp', { headers });
 	Object.defineProperty(request, 'cf', { value: { colo: 'YYZ' } });
 	return request;
 };

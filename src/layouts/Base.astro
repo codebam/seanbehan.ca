@@ -163,7 +163,7 @@ const navItems = nav.map((item) => ({
 
 		<meta property="og:locale" content="en_CA" />
 		{/* Describe the card that is actually shared: a post names its own, a
-		    page that passed `image` names its product/project, and only the
+		    page that passed `image` names its project, and only the
 		    generic site card falls back to the site name. */}
 		<meta
 			property="og:image:alt"
@@ -327,19 +327,6 @@ const navItems = nav.map((item) => ({
 								<SiblingMark href={commerceHref('/services')} />
 							</a>
 						</li>
-						{site.id === 'seanbehan' && (
-							// The paid product sells under the legal-name origin, so
-							// this footer carries it locally; the handle's footer
-							// links Services across instead.
-							<li>
-								<a
-									class="footer-link"
-									href={commerceHref('/products/cloudflare-workers-production-kit')}
-								>
-									Products
-								</a>
-							</li>
-						)}
 						<li>
 							<a class="footer-link" href={writingHref('/links')}>
 								Links
@@ -361,24 +348,6 @@ const navItems = nav.map((item) => ({
 							<a class="footer-link" href={commerceHref('/legal/privacy')}>
 								Privacy
 								<SiblingMark href={commerceHref('/legal/privacy')} />
-							</a>
-						</li>
-						<li>
-							<a class="footer-link" href={commerceHref('/legal/terms-of-sale')}>
-								Terms
-								<SiblingMark href={commerceHref('/legal/terms-of-sale')} />
-							</a>
-						</li>
-						<li>
-							<a class="footer-link" href={commerceHref('/legal/refund-policy')}>
-								Refunds
-								<SiblingMark href={commerceHref('/legal/refund-policy')} />
-							</a>
-						</li>
-						<li>
-							<a class="footer-link" href={commerceHref('/legal/product-license')}>
-								License
-								<SiblingMark href={commerceHref('/legal/product-license')} />
 							</a>
 						</li>
 					</ul>

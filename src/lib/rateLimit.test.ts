@@ -109,7 +109,7 @@ describe('consumeRateLimit', () => {
 		// Realistic Date.now() millisecond epoch: 1_700_000_020_000 ms is
 		// 1_700_000_020 s, which is 40 s into the 60 s window starting at 1_699_999_980.
 		const options = {
-			key: 'checkout:203.0.113.7',
+			key: 'ask:203.0.113.7',
 			limit: 3,
 			windowSeconds: 60,
 			now: 1_700_000_020_000
@@ -135,7 +135,7 @@ describe('consumeRateLimit', () => {
 	it('starts a fresh counter in the next window', async () => {
 		const db = openDatabase();
 		const options = {
-			key: 'checkout:203.0.113.7',
+			key: 'ask:203.0.113.7',
 			limit: 1,
 			windowSeconds: 60,
 			now: 1_700_000_010_000
@@ -155,20 +155,14 @@ describe('consumeRateLimit', () => {
 		const db = openDatabase();
 		const base = { limit: 1, windowSeconds: 60, now: 1_700_000_000_000 };
 
-		expect((await consumeRateLimit(db, { ...base, key: 'checkout:198.51.100.1' })).allowed).toBe(
-			true
-		);
-		expect((await consumeRateLimit(db, { ...base, key: 'checkout:198.51.100.1' })).allowed).toBe(
-			false
-		);
-		expect((await consumeRateLimit(db, { ...base, key: 'checkout:198.51.100.2' })).allowed).toBe(
-			true
-		);
+		expect((await consumeRateLimit(db, { ...base, key: 'ask:198.51.100.1' })).allowed).toBe(true);
+		expect((await consumeRateLimit(db, { ...base, key: 'ask:198.51.100.1' })).allowed).toBe(false);
+		expect((await consumeRateLimit(db, { ...base, key: 'ask:198.51.100.2' })).allowed).toBe(true);
 	});
 
 	it('prunes windows older than the retention floor deterministically', async () => {
 		const db = openDatabase();
-		const options = { key: 'checkout:203.0.113.7', limit: 10, windowSeconds: 60 };
+		const options = { key: 'ask:203.0.113.7', limit: 10, windowSeconds: 60 };
 
 		await consumeRateLimit(db, { ...options, now: 1_700_000_000_000 });
 		expect(db.windows()).toEqual([{ windowStart: 1_699_999_980, count: 1 }]);
@@ -188,7 +182,7 @@ describe('consumeRateLimit', () => {
 	it('does not write a raw visitor address into the D1 bucket key', async () => {
 		const db = openDatabase();
 		const options = {
-			key: 'checkout:203.0.113.7',
+			key: 'ask:203.0.113.7',
 			limit: 10,
 			windowSeconds: 60,
 			salt: 'test-salt',
@@ -202,16 +196,16 @@ describe('consumeRateLimit', () => {
 		const [bucket] = db.bucketKeys();
 		expect(bucket).toMatch(/^[0-9a-f]{64}$/);
 		expect(bucket).not.toContain('203.0.113.7');
-		expect(bucket).toBe(await hashRateLimitKey('checkout:203.0.113.7', 'test-salt'));
+		expect(bucket).toBe(await hashRateLimitKey('ask:203.0.113.7', 'test-salt'));
 	});
 
 	it('hashes the same key identically for one salt and differently for another', async () => {
-		const first = await hashRateLimitKey('checkout:203.0.113.7', 'salt-a');
-		expect(await hashRateLimitKey('checkout:203.0.113.7', 'salt-a')).toBe(first);
-		expect(await hashRateLimitKey('checkout:203.0.113.7', 'salt-b')).not.toBe(first);
-		expect(await hashRateLimitKey('checkout:198.51.100.9', 'salt-a')).not.toBe(first);
+		const first = await hashRateLimitKey('ask:203.0.113.7', 'salt-a');
+		expect(await hashRateLimitKey('ask:203.0.113.7', 'salt-a')).toBe(first);
+		expect(await hashRateLimitKey('ask:203.0.113.7', 'salt-b')).not.toBe(first);
+		expect(await hashRateLimitKey('ask:198.51.100.9', 'salt-a')).not.toBe(first);
 		// Without a configured salt it still hashes rather than storing the key.
-		const unsalted = await hashRateLimitKey('checkout:203.0.113.7');
+		const unsalted = await hashRateLimitKey('ask:203.0.113.7');
 		expect(unsalted).toMatch(/^[0-9a-f]{64}$/);
 		expect(unsalted).not.toContain('203.0.113.7');
 	});
@@ -241,7 +235,7 @@ describe('consumeRateLimit', () => {
 		const db: RateLimitDatabase = { prepare: () => statement };
 
 		const result = await consumeRateLimit(db, {
-			key: 'checkout:203.0.113.7',
+			key: 'ask:203.0.113.7',
 			limit: 10,
 			windowSeconds: 60,
 			now: 1_700_000_000_000
@@ -253,7 +247,7 @@ describe('consumeRateLimit', () => {
 });
 
 const requestWith = (headers: Record<string, string>, cf?: unknown) => {
-	const request = new Request('https://codebam.ca/checkout/download', { headers });
+	const request = new Request('https://seanbehan.ca/mcp', { headers });
 	if (cf !== undefined) Object.defineProperty(request, 'cf', { value: cf });
 	return request;
 };

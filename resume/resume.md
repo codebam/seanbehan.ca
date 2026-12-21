@@ -77,10 +77,10 @@ abstract: "Senior Full-Stack and Systems Engineer shipping production software i
 - Implemented Matrix v1.19 and v1.20 specifications (delayed and sticky events, header-only Bearer authentication), Sliding Sync (MSC3575, MSC4186), room v12 IDs (MSC4291, MSC4289), per-version event redaction and signing, and an HTTP/1.1 TLS client over cloudflare:sockets for port-8448 federation peers
 - Hardened authentication and federation security (removed credential-free login, closed unauthenticated v2 join path, gated registration behind single-use hashed invite tokens) while maintaining a passing 45,000-test Vitest suite
 
-### seanbehan.ca · Personal Site & Storefront
+### seanbehan.ca · Personal Site
 *[seanbehan.ca](https://seanbehan.ca)*
 
-- Built a server-rendered personal site, technical blog, and Stripe storefront with Astro, TypeScript, EmDash CMS, Cloudflare Workers, D1, and R2, serving two site identities from one codebase with automated GitHub Actions CI/CD migrations
+- Built a server-rendered personal site and technical blog with Astro, TypeScript, EmDash CMS, Cloudflare Workers, D1, and R2, serving two site identities from one codebase with automated GitHub Actions CI/CD migrations
 
 ### Tux Robot · Telegram Bot on Cloudflare Workers
 *[github.com/codebam/tux-robot](https://github.com/codebam/tux-robot)*
@@ -129,7 +129,6 @@ abstract: "Senior Full-Stack and Systems Engineer shipping production software i
 - Cloudflare KV
 - Firebase
 - MySQL
-- Stripe
 - GitHub Actions
 - CI/CD
 

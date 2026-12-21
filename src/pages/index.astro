@@ -5,7 +5,7 @@
  * A two-column hero states who this is, what they build and how to reach them,
  * with a material-study grid and availability beside it. On the hiring front
  * door (seanbehan.ca), facts, selected work and work history lead ahead of
- * writing and secondary contract/product offers; on the handle-first variant
+ * writing and secondary contract offers; on the handle-first variant
  * (codebam.ca), selected work leads directly into facts and writing.
  */
 import Base from '../layouts/Base.astro';
@@ -21,7 +21,6 @@ import { withLiveStats } from '../lib/github';
 import { featuredProjects } from '../lib/projects';
 import { site, linkHref, writingHref, LINKEDIN_URL } from '../lib/site';
 import { MATERIALS } from '../lib/materials';
-import { PRODUCT } from '../lib/product';
 import SiblingMark from '../components/SiblingMark.astro';
 
 const [{ posts, cacheHint }, projects] = await Promise.all([
@@ -40,9 +39,8 @@ const intro = site.intro;
 const HOME_POSTS = 6;
 const latest = posts.slice(0, HOME_POSTS);
 
-/** B1: the commercial blocks belong to the legal-name front door. */
+/** B1: the services block belongs to the legal-name front door. */
 const commercial = site.id === 'seanbehan';
-const productHref = `/products/${PRODUCT.id}`;
 
 /**
  * The lead's primary button comes from the variant's own table. Whichever
@@ -132,7 +130,7 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 		{/* The lead block — numbers or work, per the variant — follows the hero
 		    outright, as DESIGN.md §3.3 describes: proof on the first screen, not
 		    a screen of padding. On the hiring variant, work history sits directly
-		    below Selected work, ahead of writing and the secondary commercial offers. */}
+		    below Selected work, ahead of writing and the secondary services offer. */}
 		{site.leadWith === 'work' ? (
 			<Work projects={projects} />
 		) : (
@@ -156,7 +154,7 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 						<h2 class="display display-lg" id="offers-heading">
 							Contract &amp; independent work
 						</h2>
-						<p class="section-sub">Also taking scoped builds and shipping starter kits.</p>
+						<p class="section-sub">Also taking scoped builds.</p>
 					</div>
 				</div>
 				<div class="offer-grid">
@@ -168,25 +166,6 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 						</p>
 						<a class="link-accent" href="/services">
 							See services{' '}
-							<span class="arrow" aria-hidden="true">
-								&rarr;
-							</span>
-						</a>
-					</article>
-					<article class="card offer-card" data-reveal data-reveal-delay="60">
-						<p class="eyebrow">Digital product</p>
-						<h3 class="offer-title">
-							<a href={productHref}>{PRODUCT.name}</a>
-						</h3>
-						<p class="offer-copy">
-							Production Astro and Cloudflare Workers starter with D1, R2, and auth.{' '}
-							<strong>
-								${PRODUCT.price} {PRODUCT.currency}
-							</strong>{' '}
-							one-time.
-						</p>
-						<a class="link-accent" href={productHref}>
-							See what&rsquo;s inside{' '}
 							<span class="arrow" aria-hidden="true">
 								&rarr;
 							</span>

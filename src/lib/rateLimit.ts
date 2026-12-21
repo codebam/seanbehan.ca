@@ -6,8 +6,8 @@
  * application-owned bound: it ships with the Worker and its migration, and it
  * names the exact routes it protects.
  *
- * It fails open on purpose. A D1 error must not stop a buyer from reaching
- * Stripe; the WAF rule still stands behind the window this limiter cannot
+ * It fails open on purpose. A D1 error must not stop a reader from reaching
+ * the MCP question tool; the WAF rule still stands behind the window this limiter cannot
  * count.
  *
  * Callers hand in a key built from a visitor address (or another client

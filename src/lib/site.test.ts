@@ -40,7 +40,7 @@ describe('content origins', () => {
 		expect(projectHref('/projects/viewport')).toBe('https://codebam.ca/projects/viewport');
 	});
 
-	it('keeps commercial pages on the legal-name variant', () => {
+	it('keeps services and legal pages on the legal-name variant', () => {
 		expect(commerceHref('/services')).toBe('/services');
 		expect(commerceHref('/legal/privacy')).toBe('/legal/privacy');
 	});
@@ -145,13 +145,13 @@ describe('the hiring variant', () => {
 		expect(SITES.codebam.nav.length).toBeLessThanOrEqual(5);
 	});
 
-	it('sends the codebam hero to the commercial origin, not a local offer', () => {
+	it('sends the codebam hero to the services origin, not a local offer', () => {
 		const primary = SITES.codebam.primaryAction;
 		expect(primary.href).toBe('/services');
 		expect(primary.via).toBe('commerce');
 	});
 
-	it('keeps the paid product off the handle nav', () => {
+	it('keeps the handle nav to projects, writing and services', () => {
 		expect(SITES.codebam.nav.some((item) => item.href.startsWith('/products'))).toBe(false);
 		expect(SITES.codebam.nav).toContainEqual({
 			label: 'Projects',
@@ -164,7 +164,7 @@ describe('the hiring variant', () => {
 		});
 	});
 
-	it('keeps the commercial entry points local on the legal-name variant', () => {
+	it('keeps the services entry point local on the legal-name variant', () => {
 		expect(SITES.seanbehan.nav).toContainEqual({ label: 'Services', href: '/services' });
 	});
 

@@ -44,7 +44,6 @@ import type { APIRoute } from 'astro';
 import { ImageResponse } from '@cf-wasm/og';
 import { env } from 'cloudflare:workers';
 import { getEmDashEntry } from 'emdash';
-import { PRODUCT } from '../../lib/product';
 import { featuredProjects } from '../../lib/projects';
 import { MATERIALS } from '../../lib/materials';
 import { site } from '../../lib/site';
@@ -197,20 +196,13 @@ const card = (post: Card) => ({
 });
 
 /**
- * Product and project pages are hand-written templates, not CMS entries, so
+ * Project pages are hand-written templates, not CMS entries, so
  * their cards come from the same static modules those pages render. The slug
  * is the URL segment the pages pass to `Base image=`, and deriving the title
  * here means a rename moves the card with it instead of leaving a stale
  * drawing behind.
  */
 function staticCardPayload(slug: string, host: string): Card | undefined {
-	if (slug === PRODUCT.id) {
-		return {
-			title: PRODUCT.name,
-			tagLine: `Product · $${PRODUCT.price} ${PRODUCT.currency}`,
-			host
-		};
-	}
 	const project = featuredProjects.find((candidate) => candidate.slug === slug);
 	if (!project) return undefined;
 	return {
@@ -266,7 +258,7 @@ export const GET: APIRoute = async ({ params, url, cache }) => {
 
 	let payload: Card;
 
-	// Product and project pages have no D1 entry to look up — they are static
+	// Project pages have no D1 entry to look up — they are static
 	// templates — so they are answered before the database is touched. That is
 	// what lets a card be generated on a cold Worker with no content around.
 	const staticCard = staticCardPayload(slug, host);

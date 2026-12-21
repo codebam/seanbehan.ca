@@ -3,8 +3,8 @@
  * The legal hub.
  *
  * The individual policies were each reachable, but the section root — the URL
- * a cautious buyer types before paying, and the one the old codebam Worker
- * redirects across from — was a 404. This page is the table of contents: the four
+ * a reader types before trusting the site, and the one the old codebam Worker
+ * redirects across from — was a 404. This page is the table of contents: the
  * documents, what each covers, and the date to read them against.
  *
  * Dates are copied from the frontmatter of the policy files beside this one;
@@ -14,28 +14,9 @@ import Legal from '../../layouts/Legal.astro';
 
 const policies = [
 	{
-		title: 'Terms of Sale',
-		description:
-			'Purchase, delivery, licensing, support, and liability terms for Sean Behan digital products.',
-		href: '/legal/terms-of-sale',
-		effective: 'Effective September 15, 2026'
-	},
-	{
-		title: 'Refund Policy',
-		description: 'The 14-day refund policy for the Cloudflare Workers Production Kit.',
-		href: '/legal/refund-policy',
-		effective: 'Effective September 15, 2026'
-	},
-	{
-		title: 'Product License',
-		description: 'Commercial license for the Cloudflare Workers Production Kit.',
-		href: '/legal/product-license',
-		effective: 'Version 1.0 · 2026-08-28'
-	},
-	{
 		title: 'Privacy Policy',
 		description:
-			'How Sean Behan collects, uses, shares, and protects information from site visitors and product purchasers.',
+			'How Sean Behan collects, uses, shares, and protects information from site visitors.',
 		href: '/legal/privacy',
 		effective: 'Effective September 16, 2026'
 	}
@@ -45,14 +26,13 @@ const policies = [
 <Legal
 	frontmatter={{
 		title: 'Legal',
-		description:
-			'Terms, refunds, license and privacy for Sean Behan and the Cloudflare Workers Production Kit.'
+		description: 'The privacy policy for Sean Behan.'
 	}}
 >
 	<h1>Legal</h1>
 	<p>
-		The policies that apply to this site and to purchases from it. Questions about any of them can
-		go to the <a href="/contact">contact page</a>.
+		The policies that apply to this site. Questions about any of them can go to the
+		<a href="/contact">contact page</a>.
 	</p>
 	<!-- OPERATOR: city/registration-level seller detail only once Sean has
      approved what is public. "Ontario, Canada" is already published in the
