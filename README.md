@@ -4,8 +4,8 @@ Personal site and technical blog. [EmDash](https://github.com/emdash-cms/emdash)
 
 One repo, two origins:
 
-- `seanbehan.ca` — name-first, résumé in the nav, and the commercial home: services, products, checkout and the legal pages
-- `codebam.ca` — handle-first portfolio: public projects lead, and everything written or sold 301s to `seanbehan.ca`
+- `seanbehan.ca` — name-first, résumé in the nav, and the services home: services and the legal pages
+- `codebam.ca` — handle-first portfolio: public projects lead, and everything written 301s to `seanbehan.ca`
 
 Both origins render the same database. Identity is chosen at build time by `PUBLIC_SITE`.
 
@@ -31,7 +31,7 @@ npm run dev
 
 That flag is not optional. Once EmDash 1.0 removed `emdash dev`, the dev server became the real Workers runtime reading `wrangler.jsonc`, and the `AI` binding has no local simulator — Vite's Cloudflare plugin answers that by opening a remote session, which refuses to start without a Cloudflare credential and, with one, would point local dev at the production binding. Forcing local keeps `npm run dev` offline; the cost is that `/mcp`'s `ask` tool, the binding's only consumer, answers nothing locally.
 
-Use `npm run dev:codebam` for the handle-portfolio variant. The commercial bindings and Stripe secrets live on the default build.
+Use `npm run dev:codebam` for the handle-portfolio variant. Both variants share the same bindings; identity is build-time only.
 
 The local database is a SQLite file under `.wrangler/state`, not committed. An empty one is seeded with the schema (posts, pages, tags) but no posts; see **Content** below for how the real ones got there.
 
@@ -55,11 +55,11 @@ npm run build:codebam      # codebam.ca
 ## Deploy
 
 ```bash
-npm run deploy             # build seanbehan, wrangler deploy (writing + commerce)
+npm run deploy             # build seanbehan, wrangler deploy (writing + services)
 npm run deploy:codebam     # build codebam, deploy as codebam-ca (portfolio + 301s)
 ```
 
-Both Workers share the same D1 database and media bucket, so a post published from either admin panel reaches both origins. The paid-download bucket and order-email binding exist only on the default Worker.
+Both Workers share the same D1 database and media bucket, so a post published from either admin panel reaches both origins.
 
 A deploy migrates that database before either Worker receives traffic: the workflow builds, applies EmDash's core migrations, applies this repo's own (`migrations/site`), and only then deploys. A push therefore never leaves new code reading a schema that has not caught up, and the two sets are applied in that order because `migrations/site` is written against the EmDash version in the same commit.
 
@@ -80,17 +80,12 @@ First deploy needs the bindings to exist:
 ```bash
 npx wrangler d1 create seanbehan-ca
 npx wrangler r2 bucket create seanbehan-ca-media
-npx wrangler r2 bucket create codebam-product-downloads
 npx emdash secrets generate
 npx wrangler secret put EMDASH_ENCRYPTION_KEY
 npx wrangler secret put EMDASH_ENCRYPTION_KEY --env codebam
 ```
 
 Use the same generated encryption key for both Worker secret prompts.
-
-The production kit uses Stripe Checkout and a private R2 download. Product, Managed Payments,
-webhook, artifact, email, and Worker secret setup is documented in
-[`docs/stripe-checkout.md`](docs/stripe-checkout.md).
 
 HTML is served with `s-maxage` so Cloudflare can hold it at the edge, but that only takes effect once a Cache Rule marks HTML cacheable — a zone setting, not a repo one. `docs/edge-caching.md` has the rule and the deploy-time purge it requires.
 
@@ -124,11 +119,9 @@ session salt and plugin settings); the user and auth tables (`users`,
 `users_new`, `users_old`, `credentials`, `auth_tokens`, `auth_challenges`,
 `oauth_accounts`, `sessions`); the `_emdash_*` API, authorization and OAuth
 token tables; plugin state and storage (`_plugin_state`, `_the_plugin_state`,
-`_plugin_storage`, `_plugin_indexes`); and `site_stripe_fulfillments`, whose
-`checkout_session_id` is a bearer download credential. A restore therefore
-brings back the exported content tables but not those rows; sign-ins, plugin
-configuration and storefront fulfillment records have to be re-provisioned or
-reissued afterwards.
+`_plugin_storage`, `_plugin_indexes`). A restore therefore
+brings back the exported content tables but not those rows; sign-ins and plugin
+configuration have to be re-provisioned or reissued afterwards.
 
 ## Résumé
 

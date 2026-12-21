@@ -64,7 +64,7 @@ export const CSP_DIRECTIVES = [
 	"frame-src 'none'",
 	"frame-ancestors 'none'",
 	"base-uri 'self'",
-	`form-action 'self' https://checkout.stripe.com ${NEWSLETTER_FORM_ORIGINS}`,
+	`form-action 'self' ${NEWSLETTER_FORM_ORIGINS}`,
 	"manifest-src 'self'"
 ];
 

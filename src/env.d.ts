@@ -21,19 +21,6 @@ declare module 'cloudflare:workers' {
 		DB: {
 			prepare(query: string): SiteD1PreparedStatement;
 		};
-		DOWNLOADS: {
-			head(key: string): Promise<{
-				size: number;
-				httpEtag: string;
-				checksums: { md5?: ArrayBuffer };
-			} | null>;
-			get(key: string): Promise<{
-				body: ReadableStream<Uint8Array>;
-				size: number;
-				httpEtag: string;
-				checksums: { md5?: ArrayBuffer };
-			} | null>;
-		};
 		/**
 		 * The `private` bucket: the résumé fragment /resume renders inline, and the
 		 * PDF behind /resume.pdf. `get` for two keys is the whole use — see
@@ -48,19 +35,6 @@ declare module 'cloudflare:workers' {
 				uploaded: Date;
 			} | null>;
 		};
-		ORDER_EMAIL: {
-			send(message: {
-				to: string;
-				from: { email: string; name?: string };
-				replyTo?: string;
-				subject: string;
-				text: string;
-				html: string;
-			}): Promise<{ messageId: string }>;
-		};
-		STRIPE_PRICE_ID: string;
-		STRIPE_SECRET_KEY: string;
-		STRIPE_WEBHOOK_SECRET: string;
 	};
 }
 

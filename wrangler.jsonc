@@ -14,8 +14,8 @@
 	"preview_urls": false,
 
 	// One database, both origins. The default environment is the writing and
-	// commercial home; the `codebam` environment below is the handle portfolio
-	// and redirects writing and commercial paths to seanbehan.ca rather than
+	// services home; the `codebam` environment below is the handle portfolio
+	// and redirects writing and services paths to seanbehan.ca rather than
 	// publishing a second indexable copy.
 	"d1_databases": [
 		{
@@ -38,14 +38,6 @@
 		{
 			"binding": "RESUME",
 			"bucket_name": "private"
-		},
-		// The paid product's immutable archive. The bucket keeps its historical
-		// `codebam-product-downloads` name because the object keys inside it are
-		// what old fulfillment links and the release manifest point at; the name
-		// is internal and never reaches a buyer.
-		{
-			"binding": "DOWNLOADS",
-			"bucket_name": "codebam-product-downloads"
 		}
 	],
 	"images": {
@@ -68,22 +60,15 @@
 
 	// Cloudflare Email Sending: transport for EmDash's mail-dependent auth flows
 	// (magic-link login, invites, password recovery), consumed by the
-	// cloudflareEmail() provider in astro.config.mjs, plus the paid-order
-	// fulfillment mail sent from the Stripe webhook. Both sending domains have
+	// cloudflareEmail() provider in astro.config.mjs. The sending domain has
 	// to be verified in the dashboard (Email → Email Sending) before anything
 	// sends.
-	"send_email": [
-		{ "name": "EMAIL" },
-		{
-			"name": "ORDER_EMAIL",
-			"allowed_sender_addresses": ["products@seanbehan.ca"]
-		}
-	],
+	"send_email": [{ "name": "EMAIL" }],
 
 	"observability": {
 		"enabled": true,
-		// Automatic invocation logs include URLs. Keep auth and download bearer
-		// credentials out while retaining the application's sanitized logs.
+		// Automatic invocation logs include URLs. Keep auth bearer credentials
+		// out while retaining the application's sanitized logs.
 		"logs": { "invocation_logs": false }
 	},
 
@@ -99,10 +84,7 @@
 	 * The handle-portfolio origin. Deployed with `wrangler deploy --env codebam`,
 	 * which is what `npm run deploy:codebam` runs after building with
 	 * PUBLIC_SITE=codebam. It serves the project case studies and 301s writing,
-	 * the résumé and every commercial path to the default origin; it needs no
-	 * Stripe secrets or order sender. The DOWNLOADS binding below is retained
-	 * only because wrangler does not inherit bindings into a named environment,
-	 * and the route guards return before any read can reach it.
+	 * the résumé and services to the default origin.
 	 *
 	 * Shared bindings are repeated rather than inherited: wrangler does not carry
 	 * d1_databases, r2_buckets or worker_loaders into a named environment.
@@ -123,11 +105,6 @@
 				{
 					"binding": "MEDIA",
 					"bucket_name": "seanbehan-ca-media"
-				},
-				// Inert on this Worker: the commerce routes 404 before touching it.
-				{
-					"binding": "DOWNLOADS",
-					"bucket_name": "codebam-product-downloads"
 				},
 				// Not needed here — /resume is the seanbehan variant's page, and
 				// codebam 301s it. Bound anyway, so that the two Workers describe

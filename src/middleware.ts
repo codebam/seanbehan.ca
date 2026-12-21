@@ -154,9 +154,6 @@ const IMMUTABLE = /^\/_astro\//;
  */
 const LONG_LIVED = /^\/(fonts|og|img|optimized)\/|\.(webp|png|svg|ico)$/;
 
-/** Order pages carry bearer credentials and can never enter the shared cache. */
-const COMMERCE_PRIVATE = /^\/(checkout|api\/stripe)(?:\/|$)/;
-
 /**
  * HTML is the revalidate-every-visit policy for the browser, and a 60s hold
  * for the Worker's own cache: anonymous renders are stored under
@@ -289,7 +286,6 @@ const isCacheable = async (context: {
 	// own guard or template edits keep appearing stale until the cache expires.
 	if (import.meta.env.DEV || LOOPBACK_HOSTS.includes(url.hostname)) return false;
 	if (request.method !== 'GET' || url.pathname.startsWith('/_emdash')) return false;
-	if (COMMERCE_PRIVATE.test(url.pathname)) return false;
 	if (hasPersonalizedQuery(url)) return false;
 	if (request.headers.get('Authorization')?.toLowerCase().startsWith('bearer ')) return false;
 	return !(await hasLiveSession(request, context.session));
@@ -298,12 +294,10 @@ const isCacheable = async (context: {
 /**
  * The other origin a path belongs to, or null when this Worker already owns it.
  *
- * seanbehan.ca is the canonical home for writing and for everything commercial:
- * posts, CMS pages, the feed, the résumé, services, products, checkout and the
- * legal pages. The codebam Worker redirects all of them there, which keeps the
- * handle's origin a portfolio rather than a second storefront — and keeps old
- * `/checkout/download` links in buyers' inboxes working, since the redirect
- * preserves the query string that carries the session credential.
+ * seanbehan.ca is the canonical home for writing and for everything else besides
+ * projects: posts, CMS pages, the feed, the résumé, services and the legal
+ * pages. The codebam Worker redirects all of them there, which keeps the
+ * handle's origin a portfolio rather than a second copy of the writing.
  *
  * Projects point the other way: the case studies are the handle's portfolio and
  * stay on codebam.ca, so seanbehan.ca redirects them across.
@@ -323,14 +317,8 @@ export function owningSite(pathname: string, id: string): 'seanbehan' | 'codebam
 			pathname === '/resume.pdf' ||
 			pathname === '/resume.txt' ||
 			pathname === '/services' ||
-			pathname === '/products' ||
-			pathname.startsWith('/products/') ||
 			pathname === '/legal' ||
-			pathname.startsWith('/legal/') ||
-			pathname === '/checkout' ||
-			pathname.startsWith('/checkout/') ||
-			pathname === '/api/stripe' ||
-			pathname.startsWith('/api/stripe/'))
+			pathname.startsWith('/legal/'))
 	) {
 		return 'seanbehan';
 	}
@@ -367,11 +355,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			redirect = true;
 		}
 
-		// The shared database does not imply two indexed copies. Writing, the
-		// résumé and the whole commercial surface belong to Sean's domain;
-		// projects belong to the code-first domain. The résumé and commerce
-		// redirects also keep old links working — a footer link on codebam and
-		// a /checkout/download URL in a buyer's inbox both resolve.
+		// The shared database does not imply two indexed copies. Writing and the
+		// résumé belong to Sean's domain; projects belong to the code-first
+		// domain. The résumé redirect also keeps old links working — a footer
+		// link on codebam resolves.
 		const owner = owningSite(target.pathname, site.id);
 		if (owner) {
 			target.host = new URL(SITES[owner].url).host;
@@ -492,10 +479,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	if (hasPersonalizedQuery(context.url)) {
 		response.headers.set('Cache-Control', NO_STORE);
 	}
-	if (COMMERCE_PRIVATE.test(pathname)) {
-		response.headers.set('Cache-Control', NO_STORE);
-		response.headers.set('Referrer-Policy', 'no-referrer');
-	}
 
 	if (pathname.startsWith('/_emdash')) {
 		// Public media already returned above; everything left is admin/API.
@@ -567,7 +550,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	}
 
 	// A stable validator for rendered responses. Routes with their own ETag
-	// (the résumé artifacts, uploaded media, product downloads) keep it.
+	// (the résumé artifacts, uploaded media) keep it.
 	if (
 		context.request.method === 'GET' &&
 		response.status === 200 &&
@@ -584,7 +567,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// path). It is stored for the Worker window only, and the HIT path
 	// restores the private browser policy from EDGE_BROWSER_POLICY, so the
 	// browser never sees the stored value. NO_STORE always wins, which is
-	// what keeps editor, preview and commerce renders out.
+	// what keeps editor and preview renders out.
 	const isHtmlWindow = !routeCache && !IMMUTABLE.test(pathname) && !LONG_LIVED.test(pathname);
 	const safeToStore =
 		!cacheControl.includes('no-store') &&

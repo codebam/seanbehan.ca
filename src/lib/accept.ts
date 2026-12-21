@@ -29,8 +29,8 @@ export type ContentFormat = 'md' | 'json';
 /**
  * Detail pages of the two collections whose words live in the database. Lists
  * and tag archives are navigation rather than content, and the hand-written
- * templates (home, about, contact) have no stored body to convert; projects and
- * products are hand-written templates on their own origins, not entries.
+ * templates (home, about, contact) have no stored body to convert; projects are
+ * hand-written templates on their own origin, not entries.
  */
 // `/posts/tags` is the static tag index (HTML-only), not a post slug.
 const NEGOTIABLE = /^\/(?:posts\/(?!tags$)[^/]+|pages\/[^/]+)$/;

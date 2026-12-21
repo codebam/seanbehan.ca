@@ -12,20 +12,9 @@ const staticPaths = () => [
 	'/',
 	'/about',
 	'/contact',
-	// /links and the whole commercial surface have one canonical home,
+	// /links and the services/legal surface have one canonical home,
 	// seanbehan.ca, so the codebam sitemap must not advertise second copies.
-	...(site.id === 'seanbehan'
-		? [
-				'/links',
-				'/services',
-				'/products/cloudflare-workers-production-kit',
-				'/legal',
-				'/legal/privacy',
-				'/legal/terms-of-sale',
-				'/legal/refund-policy',
-				'/legal/product-license'
-			]
-		: []),
+	...(site.id === 'seanbehan' ? ['/links', '/services', '/legal', '/legal/privacy'] : []),
 	...(site.id === 'seanbehan' ? ['/posts', '/posts/tags'] : []),
 	...(site.showResume ? ['/resume'] : [])
 ];

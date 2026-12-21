@@ -20,7 +20,7 @@ import { getEmDashCollection } from 'emdash';
 import { getPosts } from '../lib/posts';
 import { LEGAL_NAME, SITES, site } from '../lib/site';
 
-/** Writing and commerce have one canonical origin, whatever door a request
+/** Writing and services have one canonical origin, whatever door a request
     came in at. The handle origin keeps the project case studies. */
 const WRITING = SITES.seanbehan.url;
 const CODE = SITES.codebam.url;
@@ -89,8 +89,8 @@ ${cmsPages.map((page) => `- [${page.data.title}](${WRITING}/pages/${page.id}.md)
 
 > ${site.description}
 
-${WRITING} is the writing and the commercial home of ${LEGAL_NAME} — posts,
-pages, the résumé, and everything priced or legal (services, products, checkout
+${WRITING} is the writing and services home of ${LEGAL_NAME} — posts,
+pages, the résumé, and everything priced or legal (services
 and the policies that govern them). ${CODE} is the handle's portfolio — the
 open-source project case studies. One repository, one database, two front
 doors: each origin answers requests for the other's sections with a 301 to the
@@ -107,7 +107,7 @@ How to fetch this site:
   user-agent sniffing to trip over.
 - Everything else is HTML only, and appending a suffix is a 404 rather than a
   variant. The section pages — the home page, \`/about\`, \`/contact\` and
-  \`/links\`, plus \`/services\`, \`/products\` and the legal pages on the
+  \`/links\`, plus \`/services\` and the legal pages on the
   writing origin and \`/projects\` on the handle origin — are hand-written
   templates with no stored entry behind them; the
   archive \`/posts\` and the tag index \`/posts/tags\` are navigation over the
@@ -160,9 +160,8 @@ ${LEGAL_NAME} (@codebam) is open to full-time Senior Full-Stack or Systems Engin
 ${pagesSection}## Work
 
 - [Projects](${CODE}/projects): case studies of shipped open-source systems — including Viewport (Rust Wayland compositor across 6 browser-engine backends with a custom Vulkan renderer, HDR, real-time blur, cross-GPU shadow buffers, and desktop portals), Matrix Workers (Cloudflare Workers homeserver with v1.20 protocol work, Sliding Sync, Durable Objects, Workflows, verified two-way matrix.org federation across room versions 1–12, and a 45,000-test suite), and @codebam/cf-workers-telegram-bot (330 GitHub stars, 214 forks, 120 npm releases, ~1,500 monthly downloads).
-- [Products](${WRITING}/products): paid starter kit, with prices.
 - [Services](${WRITING}/services): scoped contract work (websites and Telegram bots).
-- [Legal](${WRITING}/legal): the terms, refund, license and privacy policies in one index.
+- [Legal](${WRITING}/legal): the privacy policy.
 
 ## Recent writing
 

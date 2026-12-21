@@ -205,7 +205,7 @@ export const sibling = site.id === 'seanbehan' ? SITES.codebam : SITES.seanbehan
 
 /**
  * seanbehan.ca is the publishing origin. The codebam Worker redirects writing
- * and every commercial path there, but this remains the fallback canonical for
+ * and services there, but this remains the fallback canonical for
  * previews and any response rendered before that redirect policy runs.
  */
 export const canonicalUrl = (path: string, opts?: { post?: boolean; draft?: boolean }) => {
@@ -225,8 +225,8 @@ export const projectHref = (path: string) =>
 /**
  * Whether an href leaves this origin for the repo's other one.
  *
- * The middleware redirects whole sections across (writing, the résumé and all
- * commerce to seanbehan.ca; projects to codebam.ca), so chrome links built with
+ * The middleware redirects whole sections across (writing, the résumé and
+ * services to seanbehan.ca; projects to codebam.ca), so chrome links built with
  * writingHref, projectHref and commerceHref silently change origin on one variant. Truly
  * external URLs are not siblings — GitHub already announces itself with a new
  * tab — only the family's own other front door counts.
@@ -242,12 +242,11 @@ export const isSiblingHref = (href: string) =>
 export const siblingHost = (href: string) => new URL(href).host;
 
 /**
- * Commercial pages ship under the legal-name origin.
+ * Services and the legal pages ship under the legal-name origin.
  *
- * Keeping the storefront, its legal pages and its checkout on seanbehan.ca is
- * what lets the seller be Sean Behan rather than a registered "codebam" trade
- * name; the handle keeps the projects. On the codebam build this resolves
- * cross-origin, and on seanbehan it is local.
+ * Keeping them on seanbehan.ca is what lets them belong to Sean Behan rather
+ * than a registered "codebam" trade name; the handle keeps the projects. On
+ * the codebam build this resolves cross-origin, and on seanbehan it is local.
  */
 export const commerceHref = (path: string) =>
 	site.id === 'seanbehan' ? path : `${SITES.seanbehan.url}${path}`;

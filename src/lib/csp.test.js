@@ -18,7 +18,7 @@ describe('CSP_DIRECTIVES', () => {
 			"frame-src 'none'",
 			"frame-ancestors 'none'",
 			"base-uri 'self'",
-			"form-action 'self' https://checkout.stripe.com https://lists.seanbehan.ca",
+			"form-action 'self' https://lists.seanbehan.ca",
 			"manifest-src 'self'"
 		]);
 	});
