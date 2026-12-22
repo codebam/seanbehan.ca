@@ -28,11 +28,11 @@ const facts = [
 	},
 	{
 		label: 'Availability',
-		value: operator.availability ?? 'Ask about project work by email.'
+		value: operator.availability ?? 'Ask whether I have room for your project.'
 	},
 	{
 		label: 'Reply',
-		value: operator.replyWindow ?? 'Replies by email.'
+		value: operator.replyWindow ?? 'A personal reply by email.'
 	}
 ];
 
@@ -104,7 +104,7 @@ const schema = JSON.stringify({
 	canonical={canonical}
 >
 	<script slot="head" type="application/ld+json" is:inline set:html={schema}></script>
-	<Masthead label="Custom project packages / Direct collaboration" meta="Quoted by email">
+	<Masthead label="Custom project packages · Direct collaboration" meta="Quoted by email">
 		<Fragment slot="title">
 			Your idea, built to <em>work.</em>
 		</Fragment>
@@ -167,8 +167,8 @@ const schema = JSON.stringify({
 			<p class="quote-foot" data-reveal data-reveal-delay="90">
 				{facts
 					.slice(2)
-					.map((fact) => fact.value)
-					.join(' ')}
+					.map((fact) => `${fact.label}: ${fact.value}`)
+					.join(' · ')}
 			</p>
 		</div>
 	</section>
@@ -177,7 +177,7 @@ const schema = JSON.stringify({
 		<div class="shell">
 			<div class="section-heading" data-reveal>
 				<h2 class="display display-lg">One clear path</h2>
-				<p>Scope to launch</p>
+				<p>From scope to launch</p>
 			</div>
 
 			<ol class="process-list">
@@ -210,7 +210,7 @@ const schema = JSON.stringify({
 				</LinkButton>
 				<p class="brief-links">
 					<a class="link-accent" href={projectHref('/projects')}>
-						Read a case study{' '}
+						Read the case studies{' '}
 						<span class="arrow" aria-hidden="true">
 							&rarr;
 						</span>
@@ -273,7 +273,7 @@ const schema = JSON.stringify({
 	}
 	.service-grid article > p {
 		margin-top: 0.75rem;
-		font-size: 0.98rem;
+		font-size: 1rem;
 		line-height: 1.65;
 		color: var(--body);
 	}
@@ -282,7 +282,7 @@ const schema = JSON.stringify({
 		gap: 0.55rem;
 		margin-top: 1.25rem;
 		list-style: none;
-		font-size: 0.92rem;
+		font-size: 1rem;
 		color: var(--body);
 	}
 	.service-grid li::before {
@@ -310,13 +310,13 @@ const schema = JSON.stringify({
 	}
 	.process-list h3 {
 		margin-top: 0.5rem;
-		font-size: 1.15rem;
+		font-size: 1.2rem;
 		font-weight: 600;
 		letter-spacing: -0.015em;
 	}
 	.process-list p {
 		margin-top: 0.5rem;
-		font-size: 0.95rem;
+		font-size: 1rem;
 		line-height: 1.6;
 		color: var(--body);
 	}
@@ -365,8 +365,9 @@ const schema = JSON.stringify({
 		box-shadow: var(--shadow-sm);
 	}
 	.quote-foot {
+		max-width: 68ch;
 		margin-top: 1.25rem;
-		font-size: 0.95rem;
+		font-size: 1rem;
 		line-height: 1.6;
 		color: var(--muted);
 	}
@@ -379,7 +380,7 @@ const schema = JSON.stringify({
 	}
 	.quote-grid dd {
 		margin-top: 0.6rem;
-		font-size: 0.95rem;
+		font-size: 1rem;
 		line-height: 1.65;
 		color: var(--body);
 	}

@@ -9,7 +9,7 @@ import SiblingMark from '../components/SiblingMark.astro';
 const notes = [
 	{
 		title: 'What I work on',
-		copy: 'My public work sits where application code meets infrastructure: Linux graphics (Wayland, Smithay, Vulkan), distributed edge systems (Cloudflare Workers, Durable Objects, Workflows, D1, R2), and declarative NixOS environments. I prefer small systems with explicit failure modes and source a reader can inspect.'
+		copy: 'My public work sits where application code meets infrastructure: Linux graphics (Wayland, Smithay, Vulkan), distributed edge systems (Cloudflare Workers, Durable Objects, Workflows, D1, R2), and declarative NixOS environments. I prefer small systems with explicit failure modes and source code a reader can inspect.'
 	},
 	{
 		title: 'Writing',
@@ -116,7 +116,7 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 		<div class="shell">
 			<div class="section-heading" data-reveal>
 				<h2 class="display display-lg">How I work</h2>
-				<p>Three habits behind the projects</p>
+				<p>Three habits behind the work</p>
 			</div>
 			<ol class="principles-grid">
 				{principles.map((principle, i) => (
@@ -136,7 +136,7 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 		<div class="shell">
 			<div class="section-heading" data-reveal>
 				<h2 class="display display-lg">Working notes</h2>
-				<p>Systems / writing</p>
+				<p>Systems and writing</p>
 			</div>
 
 			<div class="notes-grid">
@@ -199,7 +199,7 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 	}
 	.notes-grid p {
 		margin-top: 0.6rem;
-		font-size: 0.98rem;
+		font-size: 1rem;
 		line-height: 1.65;
 		color: var(--body);
 	}
@@ -267,14 +267,14 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 	}
 	.principles-grid h3 {
 		margin-top: 0.5rem;
-		font-size: 1.1rem;
+		font-size: 1.2rem;
 		font-weight: 600;
 		letter-spacing: -0.015em;
 		line-height: 1.3;
 	}
 	.principles-grid p {
 		margin-top: 0.5rem;
-		font-size: 0.95rem;
+		font-size: 1rem;
 		line-height: 1.65;
 		color: var(--body);
 	}
