@@ -44,7 +44,7 @@ const channels = [
 		label: 'Mastodon',
 		value: '@codebam@mstdn.ca',
 		href: 'https://mstdn.ca/@codebam',
-		note: 'Where I post the small stuff'
+		note: 'Where I post smaller updates'
 	},
 	{
 		label: 'Matrix',
@@ -146,8 +146,8 @@ const askingFor = site.showResume
 				</div>
 				<div class="brief-grid">
 					<p class="brief-copy" data-reveal>
-						A short note is all it takes. I read everything that is not a form-letter blast, and I
-						would rather answer questions than have you guess.
+						A short note is all it takes. I read every genuine email, and I would rather answer a
+						question than have you guess.
 					</p>
 					<ul class="brief-list" data-reveal data-reveal-delay="60">
 						{askingFor.map((item) => (
@@ -163,7 +163,7 @@ const askingFor = site.showResume
 		<div class="shell">
 			<div class="section-heading" data-reveal>
 				<h2 class="display display-lg">Open channels</h2>
-				<p>{channels.length} ways to reach me</p>
+				<p>Every public channel</p>
 			</div>
 
 			<ul class="channel-list">
@@ -213,8 +213,8 @@ const askingFor = site.showResume
 		gap: 0.6rem;
 		align-content: start;
 		list-style: none;
-		font-size: 0.95rem;
-		line-height: 1.55;
+		font-size: 1rem;
+		line-height: 1.6;
 		color: var(--body);
 	}
 	.brief-list li::before {
@@ -259,7 +259,7 @@ const askingFor = site.showResume
 	.channel-note {
 		display: block;
 		margin-top: 0.15rem;
-		font-size: 0.9rem;
+		font-size: 0.95rem;
 		color: var(--muted);
 	}
 	.channel-end {

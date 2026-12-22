@@ -349,10 +349,11 @@
 		margin-right: 0.06em;
 	}
 
-	/* Section label: small, uppercase, tracked system type. */
+	/* Section label: small, uppercase, tracked system type. Kept at 12px —
+	   tracked uppercase type loses its counters below that on a phone. */
 	.eyebrow {
 		font-family: var(--font-mono);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -378,6 +379,10 @@
 
 	.sibling .title,
 	.notes-grid h3,
+	.principles-grid h3,
+	.service-grid h3,
+	.process-list h3,
+	.offer-title,
 	.destination-list strong,
 	.channel-list strong,
 	.tag-grid strong,
@@ -388,6 +393,10 @@
 	.hero-lead,
 	.brief-copy,
 	.notes-grid p,
+	.principles-grid p,
+	.service-grid p,
+	.process-list p,
+	.quote-foot,
 	.card p {
 		text-wrap: pretty;
 	}
@@ -483,7 +492,7 @@
 	}
 	.section-sub {
 		margin-top: 0.35rem;
-		font-size: 0.95rem;
+		font-size: 1rem;
 		color: var(--muted);
 	}
 	@media (width < 48rem) {
@@ -632,7 +641,7 @@
 		align-items: center;
 		gap: 0.35rem;
 		color: var(--accent);
-		font-size: 0.95rem;
+		font-size: 1rem;
 		font-weight: 600;
 		transition: color 0.2s ease;
 	}
@@ -711,12 +720,12 @@
 		align-items: center;
 		border-radius: 0;
 		background: var(--wash);
-		/* 0.3rem block padding takes the 11px chip from ~21px to ~27px, over
-		   the 24px touch-target floor, without changing its type size. */
+		/* 0.3rem block padding takes the 12px chip from ~23px to ~29px, over
+		   the 24px touch-target floor, without shrinking its type. */
 		padding: 0.3rem 0.45rem;
 		min-height: 1.5rem;
 		font-family: var(--font-mono);
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -1413,7 +1422,7 @@ html body .hero-lead {
 	z-index: 1;
 	display: block;
 	font-family: var(--font-ui);
-	font-size: 0.72rem;
+	font-size: 0.75rem;
 	font-weight: 600;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
@@ -1439,8 +1448,8 @@ html body .hero-lead {
 	max-width: 24ch;
 	margin-top: 0.45rem;
 	font-family: var(--font-serif);
-	font-size: 0.92rem;
-	line-height: 1.55;
+	font-size: 1rem;
+	line-height: 1.6;
 	color: var(--body);
 }
 
@@ -1507,7 +1516,7 @@ html body .studio-project .project-meta {
 	align-items: center;
 	gap: 0.65rem;
 	font-family: var(--font-ui);
-	font-size: 0.74rem;
+	font-size: 0.78rem;
 	font-weight: 650;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
@@ -1525,7 +1534,7 @@ html body .studio-project .project-title {
 	font-size: clamp(1.9rem, 3.2vw, 3.2rem);
 	font-weight: 700;
 	letter-spacing: -0.04em;
-	line-height: 1;
+	line-height: 1.04;
 	color: var(--text);
 }
 html body .studio-project .project-copy {
@@ -1544,7 +1553,7 @@ html body .studio-project .project-tags {
 }
 html body .studio-project .tag {
 	font-family: var(--font-ui);
-	font-size: 0.72rem;
+	font-size: 0.75rem;
 }
 html body .studio-project .project-links {
 	display: flex;
@@ -1710,7 +1719,7 @@ html body .studio-writing.studio-writing {
 }
 html body .studio-writing .entry-meta {
 	font-family: var(--font-ui);
-	font-size: 0.74rem;
+	font-size: 0.78rem;
 	font-weight: 650;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
@@ -1733,7 +1742,7 @@ html body .studio-writing :where(.writing-lead-title, .writing-card-title) a {
 html body .studio-writing :where(.writing-lead-desc, .writing-card-desc) {
 	margin-top: 0.8rem;
 	font-family: var(--font-serif);
-	font-size: 0.98rem;
+	font-size: 1rem;
 	line-height: 1.65;
 	color: var(--body);
 }
