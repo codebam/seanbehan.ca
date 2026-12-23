@@ -86,13 +86,20 @@ const tags = tagCounts(posts);
 		justify-content: space-between;
 		gap: 1rem;
 		padding: 1rem 1.25rem;
-		background: var(--wash);
+		background: var(--panel);
+		border: 1px solid var(--line);
 		border-radius: var(--radius);
-		transition: background-color 0.2s ease;
+		box-shadow: var(--shadow-sm);
+		transition:
+			border-color 0.2s ease,
+			background-color 0.2s ease,
+			box-shadow 0.2s ease;
 	}
 	.tag-grid a:hover,
 	.tag-grid a:focus-visible {
-		background: color-mix(in srgb, var(--line-strong) 12%, var(--panel));
+		border-color: var(--accent-line);
+		background: var(--panel-hover);
+		box-shadow: var(--shadow-md);
 	}
 	.tag-grid strong {
 		font-size: 1rem;
@@ -101,7 +108,9 @@ const tags = tagCounts(posts);
 		color: var(--text);
 	}
 	.tag-count {
-		font-size: 0.82rem;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		font-variant-numeric: tabular-nums;
 		color: var(--muted);
 		white-space: nowrap;
 	}

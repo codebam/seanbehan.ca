@@ -324,7 +324,7 @@ const updated = post.meta.updated
 		margin-inline: auto;
 	}
 	.post-masthead {
-		padding-block: clamp(2.5rem, 6vw, 4rem) clamp(2rem, 4vw, 3rem);
+		padding-block: var(--pad-post-masthead);
 		border-bottom: 1px solid var(--line);
 	}
 	.post-kicker {
@@ -332,8 +332,10 @@ const updated = post.meta.updated
 		align-items: baseline;
 		justify-content: space-between;
 		gap: 1rem;
-		font-size: 0.82rem;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
 		font-weight: 500;
+		font-variant-numeric: tabular-nums;
 		color: var(--muted);
 	}
 	.post-kicker a {
@@ -348,8 +350,11 @@ const updated = post.meta.updated
 	}
 	.article-title {
 		margin-top: clamp(1.5rem, 4vw, 2.5rem);
-		font-size: clamp(2.25rem, 5vw, 3.5rem);
-		line-height: 1.08;
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-optical-sizing: auto;
+		font-size: clamp(2rem, 4.2vw, 3.15rem);
+		line-height: 1.1;
 	}
 	.post-deck {
 		margin-top: clamp(1.25rem, 3vw, 1.75rem);
@@ -366,7 +371,9 @@ const updated = post.meta.updated
 		align-items: center;
 		gap: 0.5rem 0.65rem;
 		margin-top: 1.25rem;
-		font-size: 0.875rem;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		font-variant-numeric: tabular-nums;
 		line-height: 1.5;
 		color: var(--muted);
 	}
@@ -394,7 +401,7 @@ const updated = post.meta.updated
 		gap: 0.4rem;
 	}
 	.post-body {
-		padding-block: clamp(2.5rem, 6vw, 4rem) clamp(4rem, 8vw, 6rem);
+		padding-block: var(--pad-post-body);
 	}
 	/* The close: one quiet panel on the reading measure, with the site's one
 	   accent rule. It asks once — a second ask between here and the footer
@@ -408,6 +415,7 @@ const updated = post.meta.updated
 		margin-top: 3rem;
 		padding: 1.5rem;
 		background: var(--accent-wash);
+		border: 1px solid var(--accent-line);
 		border-left: 3px solid var(--accent);
 		border-radius: var(--radius);
 	}
@@ -418,7 +426,8 @@ const updated = post.meta.updated
 	.post-cta-heading {
 		font-family: var(--font-display);
 		font-size: 1.3rem;
-		font-weight: 700;
+		font-weight: 500;
+		font-optical-sizing: auto;
 		letter-spacing: -0.02em;
 		line-height: 1.2;
 		color: var(--text);
@@ -439,6 +448,13 @@ const updated = post.meta.updated
 	}
 	/* The contents list is a quiet block, not a sidebar: the site has one column
 	   and a floating rail would fight the reading measure. */
+	.toc {
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		padding: 1.15rem 1.35rem;
+		box-shadow: var(--shadow-sm);
+	}
 	.toc details summary {
 		list-style: none;
 		cursor: pointer;
@@ -504,9 +520,14 @@ const updated = post.meta.updated
 		flex-direction: column;
 		gap: 0.6rem;
 		padding: 1.25rem;
-		background: var(--wash);
+		background: var(--panel);
+		border: 1px solid var(--line);
 		border-radius: var(--radius);
-		transition: background-color 0.2s ease;
+		box-shadow: var(--shadow-sm);
+		transition:
+			border-color 0.2s ease,
+			background-color 0.2s ease,
+			box-shadow 0.2s ease;
 	}
 	.sibling.newer {
 		grid-column: 2;
@@ -514,7 +535,9 @@ const updated = post.meta.updated
 	}
 	.sibling:hover,
 	.sibling:focus-visible {
-		background: color-mix(in srgb, var(--line-strong) 12%, var(--panel));
+		border-color: var(--accent-line);
+		box-shadow: var(--shadow-md);
+		background: var(--panel-hover);
 	}
 	.sibling .title {
 		font-size: 1.1rem;
@@ -541,9 +564,6 @@ const updated = post.meta.updated
 		transform: translateX(-3px);
 	}
 	@media (width < 48rem) {
-		.post-masthead {
-			padding-block: 2.5rem 2rem;
-		}
 		.sibling-grid {
 			grid-template-columns: 1fr;
 		}
