@@ -26,12 +26,15 @@ const canonical = `${SITES.seanbehan.url}${Astro.url.pathname}`;
 
 <style>
 	.legal-shell {
-		max-width: 900px;
+		max-width: 54rem;
 	}
 	.legal-document :global(h1) {
 		max-width: 22ch;
 		margin-bottom: 2.5rem;
-		font-size: clamp(2.4rem, 6vw, 3.4rem);
+		font-size: clamp(2rem, 4.4vw, 3.15rem);
+		font-weight: 400;
+		font-optical-sizing: auto;
+		line-height: 1.1;
 	}
 	.legal-document :global(h2) {
 		margin-top: 3rem;
