@@ -217,8 +217,10 @@ const updated = resume
 <style>
 	.document-note {
 		max-width: 46rem;
-		margin: -1.5rem auto 1.5rem;
-		font-size: 0.85rem;
+		margin: clamp(-1.25rem, -1.5vw, -0.75rem) auto 1.5rem;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		font-variant-numeric: tabular-nums;
 		color: var(--muted);
 	}
 	.profile-grid {
@@ -250,6 +252,7 @@ const updated = resume
 		background: var(--panel);
 		border: 1px solid var(--line);
 		border-radius: var(--radius);
+		box-shadow: var(--shadow-sm);
 		color: var(--body);
 	}
 	.document-missing p + p {

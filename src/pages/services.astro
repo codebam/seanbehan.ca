@@ -252,6 +252,7 @@ const schema = JSON.stringify({
 <style>
 	.response-note {
 		align-self: center;
+		line-height: 1.2;
 	}
 	.service-grid {
 		display: grid;
@@ -304,8 +305,10 @@ const schema = JSON.stringify({
 	}
 	.step-index {
 		display: block;
-		font-size: 0.8rem;
-		font-weight: 700;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
 		color: var(--accent);
 	}
 	.process-list h3 {
@@ -372,8 +375,9 @@ const schema = JSON.stringify({
 		color: var(--muted);
 	}
 	.quote-grid dt {
-		font-size: 0.8rem;
-		font-weight: 700;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 600;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--accent);
@@ -398,6 +402,10 @@ const schema = JSON.stringify({
 	}
 	.outcome-grid figure {
 		padding: 1.75rem;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow-sm);
 	}
 	.outcome-grid blockquote {
 		font-family: var(--font-serif);

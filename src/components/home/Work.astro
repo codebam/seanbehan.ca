@@ -21,7 +21,6 @@ interface Props {
 }
 
 const { projects } = Astro.props;
-const [lead, ...rest] = projects;
 const totalProjects = String(projects.length).padStart(2, '0');
 const formatIndex = (index: number) => `${String(index + 1).padStart(2, '0')} / ${totalProjects}`;
 
@@ -32,7 +31,7 @@ const metaLine = (project: FeaturedProject) =>
 	[project.since, project.stars > 0 ? `★ ${project.stars}` : null].filter(Boolean).join(' · ');
 ---
 
-<section id="work" class="section work shell studio-projects">
+<section id="work" class="section work shell">
 	<header class="section-head" data-reveal>
 		<div>
 			<h2 class="display display-lg">Selected work</h2>
@@ -52,77 +51,12 @@ const metaLine = (project: FeaturedProject) =>
 		</a>
 	</header>
 
-	{lead && (
-		<article
-			class="project-feature card studio-project"
-			data-scroll-card
-			style={{ '--project-plate': lead.mockupBackground }}
-		>
-			<a class="project-media" href={projectHref(`/projects/${lead.slug}`)}>
-				<Image
-					src={lead.mockup}
-					alt={lead.mockupAlt}
-					fit="contain"
-					widths={[400, 640, 960, 1280]}
-					sizes="(min-width: 72rem) 560px, (min-width: 48rem) 52vw, calc(100vw - 2.5rem)"
-					loading="lazy"
-					decoding="async"
-				/>
-				<SiblingMark href={projectHref(`/projects/${lead.slug}`)} overlay />
-			</a>
-			<div class="project-body">
-				<p class="project-meta">
-					<span class="project-index">{formatIndex(0)}</span>
-					<span>{metaLine(lead)}</span>
-				</p>
-				<h3 class="project-title">
-					<a href={projectHref(`/projects/${lead.slug}`)}>
-						{lead.title}
-						<SiblingMark href={projectHref(`/projects/${lead.slug}`)} />
-					</a>
-				</h3>
-				{/* The receipt before the story: one verifiable outcome, so a
-				    skimmer gets the evidence and a reader gets the explanation
-				    in that order. */}
-				{lead.outcome && <p class="project-outcome">{lead.outcome}</p>}
-				<p class="project-copy">{lead.description}</p>
-				<p class="project-tags">
-					<span class="tag tag-lang">{lead.language}</span>
-					{lead.tags.map((tag) => (
-						<span class="tag">{tag}</span>
-					))}
-				</p>
-				<p class="project-links">
-					{lead.homepage && (
-						<a class="link-accent" href={lead.homepage} target="_blank" rel="noopener noreferrer">
-							{lead.homepageLabel}{' '}
-							<span class="arrow" aria-hidden="true">
-								&rarr;
-							</span>
-							<SiblingMark href={lead.homepage} newTab />
-						</a>
-					)}
-					{lead.repo && (
-						<a
-							class="link-quiet"
-							href={`https://github.com/codebam/${lead.repo}`}
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							Source
-							<SiblingMark href={`https://github.com/codebam/${lead.repo}`} newTab />
-						</a>
-					)}
-				</p>
-			</div>
-		</article>
-	)}
-
-	<div class="project-grid">
-		{rest.map((project, i) => (
+	<div class="project-stack">
+		{projects.map((project, i) => (
 			<article
-				class="project-card card studio-project"
-				data-scroll-card
+				class="card project-item"
+				data-reveal
+				data-reveal-delay={Math.min(i, 2) * 40}
 				style={{ '--project-plate': project.mockupBackground }}
 			>
 				<a class="project-media" href={projectHref(`/projects/${project.slug}`)}>
@@ -130,8 +64,8 @@ const metaLine = (project: FeaturedProject) =>
 						src={project.mockup}
 						alt={project.mockupAlt}
 						fit="contain"
-						widths={[400, 520, 760, 1040]}
-						sizes="(min-width: 72rem) 520px, (min-width: 48rem) 50vw, calc(100vw - 2.5rem)"
+						widths={[400, 640, 960, 1280]}
+						sizes="(min-width: 72rem) 560px, (min-width: 60rem) 52vw, calc(100vw - 2.5rem)"
 						loading="lazy"
 						decoding="async"
 					/>
@@ -139,7 +73,7 @@ const metaLine = (project: FeaturedProject) =>
 				</a>
 				<div class="project-body">
 					<p class="project-meta">
-						<span class="project-index">{formatIndex(i + 1)}</span>
+						<span class="project-index">{formatIndex(i)}</span>
 						<span>{metaLine(project)}</span>
 					</p>
 					<h3 class="project-title">
@@ -194,63 +128,89 @@ const metaLine = (project: FeaturedProject) =>
 		scroll-margin-top: 5rem;
 	}
 
-	.project-feature {
-		display: grid;
-		overflow: hidden;
-	}
-	@media (width >= 48rem) {
-		.project-feature {
-			grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-		}
-	}
-	.project-feature .project-body {
+	.project-stack {
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
-		padding: clamp(1.5rem, 3vw, 2.5rem);
+		gap: 1.75rem;
 	}
-	.project-feature .project-title {
-		font-size: clamp(1.5rem, 2.5vw, 2rem);
+
+	.project-item {
+		display: grid;
+		grid-template-columns: 1fr;
+		overflow: hidden;
+		border-radius: var(--radius-lg);
+	}
+	@media (width >= 60rem) {
+		.project-item {
+			grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+			min-height: 24rem;
+		}
 	}
 
 	.project-media {
-		/* The overlay sibling mark anchors to the image. The plate colour belongs
-		   to the project and shows only where the complete image is letterboxed. */
 		position: relative;
 		display: grid;
 		place-items: center;
-		height: 100%;
+		min-height: 0;
+		aspect-ratio: 16 / 10;
 		overflow: hidden;
 		background: var(--project-plate, var(--surface-alt));
+		border-bottom: 1px solid var(--line);
+	}
+	@media (width >= 60rem) {
+		.project-media {
+			aspect-ratio: auto;
+			height: 100%;
+			border-bottom: 0;
+			border-right: 1px solid var(--line);
+		}
 	}
 	.project-media img {
 		display: block;
 		width: 100%;
 		height: 100%;
+		min-height: 0;
 		object-fit: contain;
 		object-position: center;
 	}
 
-	.project-card {
+	.project-body {
 		display: flex;
 		flex-direction: column;
-		overflow: hidden;
-	}
-	.project-card .project-body {
-		padding: 1.5rem;
+		align-items: flex-start;
+		justify-content: center;
+		padding: clamp(1.5rem, 3.2vw, 2.5rem);
 	}
 
 	.project-meta {
-		font-size: 0.8rem;
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6rem;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
 		font-weight: 500;
+		font-variant-numeric: tabular-nums;
 		color: var(--muted);
 	}
-	.project-title {
-		margin-top: 0.4rem;
-		font-size: 1.3rem;
+	.project-index {
+		padding: 0.15rem 0.45rem;
+		border-radius: var(--radius-xs);
+		background: var(--accent-wash);
+		border: 1px solid var(--accent-line);
+		color: var(--accent);
 		font-weight: 600;
+	}
+
+	.project-title {
+		margin-top: 0.75rem;
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+		font-weight: 500;
+		font-optical-sizing: auto;
 		letter-spacing: -0.02em;
-		line-height: 1.25;
+		line-height: 1.15;
+		text-wrap: balance;
 	}
 	.project-title a {
 		color: var(--text);
@@ -261,45 +221,39 @@ const metaLine = (project: FeaturedProject) =>
 	.project-title a:focus-visible {
 		color: var(--accent);
 	}
-	.project-copy {
-		margin-top: 0.6rem;
-		font-size: 0.95rem;
-		line-height: 1.6;
-		color: var(--body);
-	}
-	/* The evidence line: an accent rule and full ink, because it is the one
-	   sentence on the card that has to survive a skim. */
+
 	.project-outcome {
-		margin-top: 0.75rem;
-		padding-left: 0.8rem;
-		border-left: 3px solid var(--accent);
-		font-size: 0.92rem;
+		margin-top: 0.9rem;
+		padding: 0.55rem 0.85rem;
+		border-left: 2px solid var(--accent);
+		border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+		background: var(--accent-wash);
+		font-size: 0.9375rem;
 		font-weight: 500;
 		line-height: 1.55;
 		color: var(--text);
 	}
+
+	.project-copy {
+		max-width: 46ch;
+		margin-top: 0.85rem;
+		font-size: 0.975rem;
+		line-height: 1.65;
+		color: var(--body);
+	}
+
 	.project-tags {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.4rem;
-		margin-top: 1rem;
+		margin-top: 1.15rem;
 	}
+
 	.project-links {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 1.25rem;
-		margin-top: 1.25rem;
-	}
-
-	.project-grid {
-		display: grid;
-		gap: 1.5rem;
-		margin-top: 1.5rem;
-	}
-	@media (width >= 48rem) {
-		.project-grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
+		margin-top: 1.35rem;
 	}
 </style>

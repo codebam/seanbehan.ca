@@ -131,25 +131,30 @@ const added = (date: Date | null | undefined) =>
 	}
 	.link-entry {
 		display: block;
-		padding: 1.5rem;
+		padding: 1.4rem 1.5rem;
 		background: var(--panel);
 		border: 1px solid var(--line);
 		border-radius: var(--radius);
+		box-shadow: var(--shadow-sm);
 		transition:
 			border-color 0.2s ease,
+			background-color 0.2s ease,
 			box-shadow 0.2s ease;
 	}
 	.link-entry:hover,
 	.link-entry:focus-visible {
-		border-color: var(--accent);
-		box-shadow: var(--shadow-sm);
+		border-color: var(--accent-line);
+		background: var(--panel-hover);
+		box-shadow: var(--shadow-md);
 	}
 	.facts {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.4rem 1rem;
-		font-size: 0.8rem;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
 		font-weight: 500;
+		font-variant-numeric: tabular-nums;
 		color: var(--muted);
 	}
 	.domain {

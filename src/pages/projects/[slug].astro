@@ -117,7 +117,7 @@ const schema = JSON.stringify({
 				<p>{[project.language, ...project.tags].join(' · ')}</p>
 			</div>
 
-			<p class="mt-14 border-t border-[var(--line-strong)] pt-7">
+			<p class="mt-14 border-t border-[var(--line)] pt-7">
 				<a class="link-accent back-link" href="/projects">
 					<span class="arrow" aria-hidden="true">
 						&larr;
@@ -148,7 +148,7 @@ const schema = JSON.stringify({
 
 <style>
 	.case-shell {
-		max-width: 900px;
+		max-width: 54rem;
 	}
 	.project-figure {
 		margin-top: clamp(2.5rem, 6vw, 4rem);
@@ -156,14 +156,16 @@ const schema = JSON.stringify({
 	/* The caption is what makes it a figure rather than decoration. */
 	.project-figure figcaption {
 		margin-top: 0.75rem;
-		font-size: 0.78rem;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
 		line-height: 1.55;
 		color: var(--muted);
 	}
 	.project-mockup {
 		overflow: hidden;
-		border-radius: var(--radius);
-		background: var(--wash);
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-lg);
 		box-shadow: var(--shadow-sm);
 	}
 	.project-mockup img {
@@ -177,6 +179,7 @@ const schema = JSON.stringify({
 		background: var(--panel);
 		border: 1px solid var(--line);
 		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-sm);
 	}
 	.case-cta .eyebrow {
 		color: var(--accent);

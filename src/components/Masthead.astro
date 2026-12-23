@@ -45,7 +45,7 @@ const hasFigure = Astro.slots.has('figure');
 
 <style>
 	.page-hero {
-		padding-block: clamp(2rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
+		padding-block: var(--pad-masthead);
 		border-bottom: 1px solid var(--line);
 	}
 	/* .eyebrow carries the type; this is only the row it sits in. The accent
@@ -64,21 +64,25 @@ const hasFigure = Astro.slots.has('figure');
 	.page-hero-kicker > :first-child::before {
 		content: '';
 		display: inline-block;
-		width: 0.5em;
-		height: 0.5em;
-		margin-right: 0.5em;
-		background: var(--accent-warm);
+		width: 0.42em;
+		height: 0.42em;
+		margin-right: 0.55em;
+		border-radius: 1px;
+		background: var(--accent);
+		vertical-align: 0.08em;
 	}
 	/* The meta half is a count or a place — breaking it across two lines makes
 	   the folio line read as two facts instead of one line of them. */
 	.page-hero-meta {
+		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
 	.page-hero-title {
-		max-width: 16ch;
+		max-width: 18ch;
 		margin-top: clamp(1rem, 2.5vw, 1.5rem);
-		font-size: clamp(2.4rem, 5vw, 4.5rem);
-		line-height: 1.06;
+		font-size: clamp(2.1rem, 4.2vw, 3.5rem);
+		font-weight: 400;
+		line-height: 1.08;
 	}
 	.page-hero-copy {
 		max-width: 60ch;
@@ -113,6 +117,15 @@ const hasFigure = Astro.slots.has('figure');
 		border-radius: var(--radius);
 		border: 1px solid var(--line);
 		object-fit: cover;
+	}
+	@media (width < 30rem) {
+		.page-hero-copy :global(.masthead-profile) {
+			grid-template-columns: 1fr;
+			gap: 0.9rem;
+		}
+		.page-hero-copy :global(.masthead-profile img) {
+			width: 4.5rem;
+		}
 	}
 	/* The figure column. Its top margin matches the title's so the two start on
 	   the same line; the width is fixed so the copy column keeps its measure. */

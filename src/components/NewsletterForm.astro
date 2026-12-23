@@ -114,49 +114,51 @@ const action = new URL(site.newsletter.submitPath, site.newsletter.url).toString
 	.newsletter-field {
 		width: 100%;
 		min-width: 0;
-		padding: 0.7rem 0.9rem;
+		min-height: 2.75rem;
+		padding: 0.65rem 0.9rem;
 		/* 1rem, not 0.95: anything smaller makes iOS zoom on focus. */
 		font: inherit;
 		font-size: 1rem;
 		color: var(--text);
 		background: var(--panel);
-		border: 1px solid var(--dim);
+		border: 1px solid var(--line-strong);
 		border-radius: var(--radius-sm);
 		box-shadow: var(--shadow-sm);
 	}
 	.newsletter-field::placeholder {
-		color: var(--muted);
+		color: var(--dim);
 	}
 
-	/* In the footer, --accent is the light footer blue while --accent-on is
-	   still the page theme's, which can put white on #60a5fa. --text/--bg are
-	   both re-pointed by .panel-invert, so the button borrows those. */
+	/* Keep footer compact submit visually consistent with the primary button. */
 	.newsletter-form-compact .newsletter-submit {
-		background: var(--text);
-		color: var(--bg);
-		box-shadow: none;
+		background: var(--accent);
+		color: var(--accent-on);
+		border-color: color-mix(in srgb, var(--accent) 82%, var(--text));
+		box-shadow: var(--shadow-sm);
 	}
 	.newsletter-form-compact .newsletter-submit:hover {
-		background: var(--footer-accent);
-		color: var(--footer-bg);
-		box-shadow: none;
+		background: var(--accent-hover);
+		color: var(--accent-on);
+		box-shadow: var(--shadow-md);
 	}
 
 	.newsletter-banner {
-		padding: 0.6rem 0.75rem;
+		padding: 0.65rem 0.85rem;
+		border: 1px solid var(--accent-line);
 		border-left: 3px solid var(--accent);
 		border-radius: var(--radius-sm);
-		background: var(--surface-alt);
+		background: var(--panel);
 		font-size: 0.9rem;
 		line-height: 1.5;
 		color: var(--text);
 	}
 	.newsletter-banner-error {
-		border-left-color: var(--accent-warm);
+		border-left-color: var(--accent);
 	}
 
 	.newsletter-note {
-		font-size: 0.82rem;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
 		line-height: 1.5;
 		color: var(--muted);
 	}
