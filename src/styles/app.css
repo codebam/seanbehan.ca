@@ -32,17 +32,12 @@
 
 /* ═══════════════════════════════════════════════════════════
    Fonts
-   Open Studio Index uses Trebuchet/Verdana for display, system UI
-   for body and reading copy, and a local mono stack for code only.
-   The older variable faces remain for the social-card renderer;
-   the public skin does not select or preload them.
-
-   Code is local-first, not a third webfont: Fira Code is named
-   first in --font-mono, but no file ships for it, so a reader who
-   has Fira Code (or JetBrains Mono, Cascadia Code) gets it and
-   everyone else falls through to the platform monospace. The two
-   variable files above are the whole font payload; there is no
-   missing Fira Code @font-face to add.
+   Display headings and the wordmark use Newsreader Variable
+   (instanced to wght 400..500 and opsz 18..72 — keep weights at
+   400 or 500 and sizes at 1.125rem+ to avoid faux bold or
+   optical distortion). UI, controls, and reading prose use
+   Inter Variable. Technical metadata, dates, indices, tags, and
+   code use a local-first monospace stack (no webfont shipped).
    ═══════════════════════════════════════════════════════════ */
 @font-face {
 	font-family: 'Inter Variable';
@@ -87,21 +82,44 @@
 /* ═══════════════════════════════════════════════════════════
    Design tokens
 
-   Zine photocopy-punk over the Open Studio composition: black toner on
-   newsprint in light, white toner on umber-black in dark, one cobalt/azure
-   accent family in both. Halftone dots sit on the ground, panels are square
-   with solid offset print shadows. The system preference selects the screen
-   palette; print owns its paper values.
+   Quiet technical editorial over the established warm-paper light
+   and warm-umber dark palette: restrained elevation via borders and
+   tonal separation, Newsreader + Inter + local monospace metadata,
+   and one cobalt/azure accent family. The system preference selects
+   the screen palette without JavaScript; print owns its white paper.
    ═══════════════════════════════════════════════════════════ */
 @theme {
-	--font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
-	--font-serif: system-ui, -apple-system, 'Segoe UI', sans-serif;
-	--font-display: 'Trebuchet MS', Verdana, sans-serif;
-	--font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-sans:
+		'Inter Variable', 'Inter Variable Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-serif:
+		'Inter Variable', 'Inter Variable Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-display:
+		'Newsreader Variable', 'Newsreader Variable Fallback', Georgia, 'Times New Roman', serif;
+	--font-ui:
+		'Inter Variable', 'Inter Variable Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	/* Local-first; no file ships for the named faces. See the Fonts note. */
 	--font-mono:
 		'Fira Code', 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Monaco,
 		Consolas, 'Liberation Mono', monospace;
+}
+
+/* Unlayered radii and elevation shadows so Tailwind's unlayered theme tokens
+   never override the site's geometry in either color scheme. */
+:root {
+	--radius-xs: 3px;
+	--radius-sm: 5px;
+	--radius: 8px;
+	--radius-lg: 10px;
+	--shadow-sm: 0 1px 2px rgb(20 20 20 / 0.04);
+	--shadow-md: 0 6px 18px -6px rgb(20 20 20 / 0.09), 0 1px 3px rgb(20 20 20 / 0.05);
+	--shadow-lg: 0 12px 28px -8px rgb(20 20 20 / 0.12), 0 2px 6px rgb(20 20 20 / 0.05);
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--shadow-sm: 0 1px 2px rgb(0 0 0 / 0.24);
+		--shadow-md: 0 8px 22px -6px rgb(0 0 0 / 0.44), 0 1px 3px rgb(0 0 0 / 0.28);
+		--shadow-lg: 0 14px 32px -8px rgb(0 0 0 / 0.52), 0 2px 6px rgb(0 0 0 / 0.32);
+	}
 }
 
 @layer base {
@@ -111,119 +129,81 @@
 		--kumo-button-emphasis-bg: var(--accent);
 		--kumo-button-emphasis-ring: var(--accent-hover);
 
-		/* Surfaces — newsprint white ground, plain paper panels, halftone
-		   dots on the ground only (panels are opaque and sit above them). */
+		/* Surfaces — warm paper canvas, distinct alternating band, elevated card panel */
 		--bg: #f4f1e8;
-		--surface-alt: #fffdf7;
+		--surface-alt: #ece8dc;
 		--panel: #fffdf7;
-		--line: #d9d2c4;
-		--line-strong: #141414;
-		/* Paper wash — the tone that replaces an outline for chips, inline
-		   code and quiet panels. It mixes two branch-dependent tokens, so the
-		   single declaration serves light, dark and print alike. */
-		--wash: color-mix(in srgb, var(--line-strong) 7%, var(--panel));
-		--dot-color: rgb(20 20 20 / 0.055);
+		--panel-hover: #ffffff;
+		--wash: #ebe6da;
+		--line: #d6cfc0;
+		--line-strong: #787164;
 
-		/* Text — toner black, muted stays body-weight for 4.5:1 */
+		/* Text — toner black ink, AA-compliant body, muted, and dim steps */
 		--text: #141414;
-		--body: color-mix(in srgb, #141414 88%, #4a463d);
+		--body: #26231e;
 		--muted: #4a463d;
-		--dim: #4a463d;
+		--dim: #5c564b;
 
-		/* Accent — electric cobalt; the azure step carries ink-carrying
-		   fills where the cobalt would sink under them. */
+		/* Accent — single purposeful cobalt accent family */
 		--accent: #0b50dc;
 		--accent-hover: #083ba8;
 		--accent-on: #ffffff;
 		--accent-warm: #0b50dc;
-		--accent-wash: color-mix(in srgb, var(--accent) 9%, transparent);
-		--positive: #2f7d4a;
-		/* Highlighter bar behind the statement's emphasis phrase. */
-		--hl: #7ab8ff;
-		--hl-text: #141414;
+		--accent-wash: color-mix(in srgb, var(--accent) 8%, var(--panel));
+		--accent-line: color-mix(in srgb, var(--accent) 32%, var(--line));
+		--positive: #1f6f3d;
+		--focus-ring: #0b50dc;
 
-		/* The footer is a light paper band, not an inversion. */
-		--footer-bg: #fffdf7;
+		/* Footer matches the alternating tonal band */
+		--footer-bg: #ece8dc;
 		--footer-text: #141414;
 		--footer-muted: #4a463d;
-		--footer-line: #d9d2c4;
+		--footer-line: #d6cfc0;
 		--footer-accent: #0b50dc;
 
-		/* Geometry */
-		/* .section (below) is the shared page-level rhythm. These are the
-		   genuine exceptions, named so the next change picks one instead of
-		   restating a clamp:
-		   - --pad-hero opens the first screen (index.astro's .hero); its
-		     smaller minimum keeps the statement above the fold on a phone.
-		   - --pad-masthead frames every non-home opener (Masthead.astro)
-		     and --pad-post-masthead / --pad-post-body frame an article
-		     ([slug].astro) — a compact opener, then the reading body, whose
-		     bottom is larger to separate the post from what follows.
-		   - --pad-footer-grid is the theme-aware footer band's own rhythm
-		     (Base.astro): top clearance from the page, a fixed 2.5rem to
-		     the footer bar.
-		   - --pad-stats-grid is an inset strip (Facts.astro), not a
-		     page-level section, so it stays tighter than .section at both
-		     ends.
-		   Each expands to `padding-block` values. The call sites still
-		   hard-code the clamps — route them through these names when their
-		   files are next touched. */
-		--pad-hero: clamp(3rem, 7vw, 5.5rem);
-		--pad-masthead: clamp(2.75rem, 5vw, 4rem) clamp(2.5rem, 5vw, 4rem);
-		--pad-post-masthead: clamp(2.5rem, 6vw, 4rem) clamp(2rem, 4vw, 3rem);
-		--pad-post-body: clamp(2.5rem, 6vw, 4rem) clamp(4rem, 8vw, 6rem);
-		--pad-footer-grid: clamp(3rem, 6vw, 4.5rem) 2.5rem;
-		--pad-stats-grid: clamp(1.75rem, 3vw, 2.5rem);
-		/* The first section after the hero opens tighter than the shared rhythm
-		   so its heading reaches the first screen on a tall viewport: the opening
-		   statement should be followed by evidence, not by a screen of padding.
-		   Only the hero's immediate successor pays this; the rest keep .section. */
-		--pad-after-hero: clamp(2.5rem, 5vw, 3.5rem);
-		--radius-sm: 0px;
-		--radius: 0px;
-		--radius-lg: 0px;
-		--shadow-sm: 3px 3px 0 0 rgb(20 20 20 / 0.85);
-		--shadow-md: 5px 5px 0 0 rgb(20 20 20 / 0.85);
-		--shadow-lg: 7px 7px 0 0 rgb(20 20 20 / 0.85);
+		/* Shared vertical rhythm */
+		--pad-section: clamp(3.25rem, 6vw, 5rem);
+		--pad-hero: clamp(2.75rem, 5.5vw, 4.75rem);
+		--pad-after-hero: clamp(2.5rem, 4.5vw, 3.5rem);
+		--pad-masthead: clamp(2.5rem, 4.5vw, 3.75rem);
+		--pad-post-masthead: clamp(2.5rem, 5vw, 3.75rem) clamp(2rem, 4vw, 2.75rem);
+		--pad-post-body: clamp(2.25rem, 5vw, 3.5rem) clamp(3.5rem, 7vw, 5.5rem);
+		--pad-footer-grid: clamp(2.75rem, 5vw, 4rem) 2.25rem;
+		--pad-stats-grid: clamp(1.5rem, 2.5vw, 2.1rem);
 	}
 
 	@media (prefers-color-scheme: dark) {
 		:root {
 			color-scheme: dark;
 
-			/* Toner-on-black: the same photocopy sheet read under white
-			   light — umber-black ground, charcoal panels, light rules. */
+			/* Warm umber-black canvas, distinct alternating band, elevated charcoal panel */
 			--bg: #17130f;
-			--surface-alt: #201b16;
-			--panel: #201b16;
-			--line: #3a332c;
-			--line-strong: #d8d3c8;
-			--dot-color: rgb(242 239 230 / 0.07);
+			--surface-alt: #1d1813;
+			--panel: #231d17;
+			--panel-hover: #29221b;
+			--wash: #2b241d;
+			--line: #362f28;
+			--line-strong: #7e756a;
 
 			--text: #f2efe6;
-			--body: color-mix(in srgb, #f2efe6 88%, #b3ada1);
+			--body: #ddd8cd;
 			--muted: #b3ada1;
-			--dim: #b3ada1;
+			--dim: #9e9688;
 
 			--accent: #7ab8ff;
-			--accent-hover: #9ccbff;
+			--accent-hover: #a1ceff;
 			--accent-on: #10131a;
 			--accent-warm: #7ab8ff;
-			--accent-wash: color-mix(in srgb, var(--accent) 14%, transparent);
-			--positive: #6ee7a8;
-			--hl: #7ab8ff;
-			--hl-text: #10131a;
+			--accent-wash: color-mix(in srgb, var(--accent) 12%, var(--panel));
+			--accent-line: color-mix(in srgb, var(--accent) 42%, var(--line));
+			--positive: #5fd694;
+			--focus-ring: #7ab8ff;
 
-			--footer-bg: #201b16;
+			--footer-bg: #1d1813;
 			--footer-text: #f2efe6;
 			--footer-muted: #b3ada1;
-			--footer-line: #3a332c;
+			--footer-line: #362f28;
 			--footer-accent: #7ab8ff;
-
-			/* Offset print shadows turn into the azure sticker edge. */
-			--shadow-sm: 3px 3px 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
-			--shadow-md: 5px 5px 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
-			--shadow-lg: 7px 7px 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
 		}
 	}
 
@@ -249,15 +229,14 @@
 	}
 
 	body {
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
 		background: var(--bg);
-		/* Halftone dot screen, like the backing sheet under the stickers. */
-		background-image: radial-gradient(var(--dot-color) 1px, transparent 1.4px);
-		background-size: 16px 16px;
 		color: var(--text);
 		font-family: var(--font-sans);
 		font-size: 1rem;
 		line-height: 1.6;
-		min-height: 100vh;
 		-webkit-font-smoothing: antialiased;
 		text-rendering: optimizeLegibility;
 		font-kerning: normal;
@@ -289,10 +268,11 @@
 	input:focus-visible,
 	select:focus-visible,
 	textarea:focus-visible,
+	summary:focus-visible,
 	[tabindex]:not([tabindex='-1']):focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-		border-radius: 3px;
+		outline: 2px solid var(--focus-ring);
+		outline-offset: 3px;
+		border-radius: var(--radius-xs);
 	}
 
 	/* Kumo's button variants emit `!text-white` and `!text-kumo-default` in
@@ -315,9 +295,7 @@
 /* Component classes live in the components layer. Kumo's Tailwind import emits
    the layer order properties, base, utilities, theme, components — components
    last — so a rule here outranks both base and utilities. That is what lets
-   the focus rule below beat Kumo's `focus:outline-none` without `!important`;
-   only the declarations Kumo paints inline still need the `!important` a few
-   rules below carry. */
+   the focus rule below beat Kumo's `focus:outline-none` without `!important`. */
 @layer components {
 	/* ═══════════════════════════════════════════════════════════
 	   Type
@@ -325,47 +303,51 @@
 
 	.display {
 		font-family: var(--font-display);
-		font-weight: 700;
-		letter-spacing: -0.035em;
-		line-height: 1.04;
+		font-weight: 400;
+		font-optical-sizing: auto;
+		letter-spacing: -0.025em;
+		line-height: 1.08;
 		text-wrap: balance;
 	}
 	.display-xl {
-		font-size: clamp(2.8rem, 6vw, 5.8rem);
-		line-height: 0.98;
+		font-size: clamp(2.25rem, 4.8vw, 4.1rem);
+		font-weight: 400;
+		line-height: 1.06;
 	}
 	.display-lg {
-		font-size: clamp(2rem, 4vw, 3.8rem);
-		line-height: 1.02;
+		font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+		font-weight: 500;
+		letter-spacing: -0.02em;
+		line-height: 1.12;
 	}
 
-	/* Italic, in the studio blue: the one decorative move a headline gets.
-	   The trailing margin is not decoration: at display sizes the italic's
-	   slant overhangs its advance and eats the space after </em>, so
-	   "…metal</em> and" read as one word. A hair of room gives the space back. */
+	/* Italic accent phrase in Newsreader: the one decorative move a headline gets.
+	   A hair of trailing margin keeps the italic overhang from colliding with the
+	   following upright word. */
 	.display em {
 		font-style: italic;
-		color: var(--accent-warm);
-		margin-right: 0.06em;
+		color: var(--accent);
+		margin-right: 0.04em;
 	}
 
-	/* Section label: small, uppercase, tracked system type. Kept at 12px —
-	   tracked uppercase type loses its counters below that on a phone. */
+	/* Section label: small, uppercase, tracked monospace. Kept at 12px floor. */
 	.eyebrow {
 		font-family: var(--font-mono);
 		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
+		font-weight: 600;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--muted);
 	}
 	.eyebrow::before {
 		content: '';
 		display: inline-block;
-		width: 0.5em;
-		height: 0.5em;
-		margin-right: 0.5em;
-		background: var(--accent-warm);
+		width: 0.42em;
+		height: 0.42em;
+		margin-right: 0.55em;
+		border-radius: 1px;
+		background: var(--accent);
+		vertical-align: 0.08em;
 	}
 	.eyebrow a {
 		color: inherit;
@@ -407,7 +389,7 @@
 
 	.shell {
 		width: 100%;
-		max-width: 1120px;
+		max-width: 70rem;
 		margin-inline: auto;
 		padding-inline: 1.25rem;
 	}
@@ -418,11 +400,10 @@
 	}
 
 	.section {
-		padding-block: clamp(3.5rem, 7vw, 5.5rem);
+		padding-block: var(--pad-section);
 	}
-	/* See --pad-after-hero: the hero's immediate successor opens tighter so the
-	   first screen ends on a heading, not on padding. The facts band is not a
-	   .section and keeps its own --pad-stats-grid rhythm. */
+	/* Keep the hero's immediate successor tighter so its heading reaches the
+	   first screen on tall viewports. */
 	.hero + .section {
 		padding-top: var(--pad-after-hero);
 	}
@@ -434,30 +415,10 @@
 		background: var(--surface-alt);
 		color: var(--text);
 	}
-	.panel-invert {
-		--bg: var(--footer-bg);
-		--surface-alt: var(--footer-bg);
-		--panel: var(--footer-bg);
-		--line: var(--footer-line);
-		--line-strong: var(--footer-line);
-		--text: var(--footer-text);
-		--body: var(--footer-text);
-		--muted: var(--footer-muted);
-		--dim: var(--footer-muted);
-		/* Reassigned, not self-referenced: `--accent: var(--accent)` resolves to
-		   the guaranteed-invalid value and quietly inherits the light-ground
-		   blue, which put footer link hovers at 3.45:1. */
-		--accent: var(--footer-accent);
-		--text-color-kumo-default: var(--text);
-		--color-kumo-fill: var(--line-strong);
-		background: var(--bg);
-		color: var(--text);
-	}
 
-	/* The heading row shared by every content section: a title on the left, a
-	   count, link or note on the right, separated from the content below by a
-	   single hairline and a short studio-blue accent rule that draws in on
-	   reveal. */
+	/* Shared section heading row: title on the left, count/link/note on the
+	   right, separated from the content below by a single hairline and short
+	   accent rule. */
 	.section-head,
 	.section-heading,
 	.archive-heading {
@@ -467,7 +428,7 @@
 		justify-content: space-between;
 		gap: 1.5rem;
 		padding-bottom: 1rem;
-		margin-bottom: clamp(2rem, 4vw, 3rem);
+		margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
 		border-bottom: 1px solid var(--line);
 	}
 	.section-head::after,
@@ -476,7 +437,7 @@
 		position: absolute;
 		bottom: -1px;
 		left: 0;
-		width: 3.75rem;
+		width: 3rem;
 		height: 2px;
 		background: var(--accent);
 		transform-origin: left;
@@ -485,14 +446,15 @@
 	.section-head > p,
 	.section-heading > p,
 	.archive-heading > p {
-		font-size: 0.8rem;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
 		font-weight: 500;
 		color: var(--muted);
 		white-space: nowrap;
 	}
 	.section-sub {
 		margin-top: 0.35rem;
-		font-size: 1rem;
+		font-size: 0.975rem;
 		color: var(--muted);
 	}
 	@media (width < 48rem) {
@@ -515,17 +477,21 @@
 		justify-content: center;
 		gap: 0.5rem;
 		min-height: 2.75rem;
+		border: 1px solid color-mix(in srgb, var(--accent) 82%, var(--text));
 		border-radius: var(--radius-sm);
 		background: var(--accent);
 		color: var(--accent-on);
-		padding: 0.65rem 1.25rem;
-		font-size: 0.95rem;
+		padding: 0.625rem 1.15rem;
+		font-family: var(--font-sans);
+		font-size: 0.9375rem;
 		font-weight: 600;
+		letter-spacing: -0.005em;
 		line-height: 1.2;
 		box-shadow: var(--shadow-sm);
 		transition:
-			background 0.2s ease,
-			transform 0.12s ease,
+			background-color 0.2s ease,
+			border-color 0.2s ease,
+			transform 0.16s var(--ease-out-soft),
 			box-shadow 0.2s ease;
 	}
 	.btn:hover {
@@ -536,30 +502,29 @@
 		.btn:hover,
 		.site-cta:hover,
 		.site-secondary:hover {
-			transform: translateY(-1.5px);
+			transform: translateY(-1px);
 		}
 	}
 	.btn:active,
 	.site-cta:active,
 	.site-secondary:active {
-		transform: translateY(0.5px);
+		transform: translateY(0);
 	}
 
-	/* Kumo's emphasis button, re-inked to the house pair.
-	   Its primary variant paints an inner gradient overlay span over the button
-	   using --color-kumo-brand and emits `!text-white` in @layer utilities.
-	   Hiding that overlay span and setting the flat house surface here keeps
-	   Kumo buttons visually identical to `.btn` in both light and dark modes;
-	   the text colour override lives in @layer base above so its `!important`
-	   outranks @layer utilities. */
+	/* Kumo's emphasis button, re-inked to match `.btn` across both schemes. */
 	.site-cta {
 		background-color: var(--accent) !important;
 		background-image: none !important;
-		border: 2px solid var(--line-strong) !important;
+		border: 1px solid color-mix(in srgb, var(--accent) 82%, var(--text)) !important;
 		min-height: 2.75rem;
+		font-family: var(--font-sans);
+		font-size: 0.9375rem;
+		font-weight: 600;
+		letter-spacing: -0.005em;
 		--tw-ring-color: transparent;
 		transition:
 			background-color 0.2s ease,
+			border-color 0.2s ease,
 			transform 0.16s var(--ease-out-soft),
 			box-shadow 0.2s ease;
 	}
@@ -571,12 +536,15 @@
 		box-shadow: var(--shadow-md);
 	}
 
-	/* Kumo's secondary button, re-inked to the studio paper/charcoal surface so
-	   it carries a visible border in dark mode instead of Kumo's un-themed base. */
+	/* Kumo's secondary button, re-inked to the elevated panel surface. */
 	.site-secondary {
 		background-color: var(--panel) !important;
-		border: 2px solid var(--line-strong) !important;
+		border: 1px solid var(--line-strong) !important;
 		min-height: 2.75rem;
+		font-family: var(--font-sans);
+		font-size: 0.9375rem;
+		font-weight: 600;
+		letter-spacing: -0.005em;
 		--tw-ring-color: transparent;
 		transition:
 			background-color 0.2s ease,
@@ -586,33 +554,26 @@
 			box-shadow 0.2s ease;
 	}
 	.site-secondary:hover {
-		background-color: var(--surface-alt) !important;
+		background-color: var(--panel-hover) !important;
 		border-color: var(--accent) !important;
 		box-shadow: var(--shadow-md);
 	}
 
-	/* Kumo ships rounder, softer controls than the house style; every Kumo
-	   control on the site carries this class so the geometry stays consistent
-	   without forking the component. */
+	/* Keep Kumo controls aligned with the site's restrained corner radius and shadow. */
 	.flat-control {
 		border-radius: var(--radius-sm) !important;
 		box-shadow: var(--shadow-sm);
 	}
 
-	/* Keyboard focus on the controls Kumo paints over. Its `focus:outline-none`
-	   lives in the utilities layer and `.flat-control`'s resting box-shadow in
-	   this one, so the base ring at the top of the file loses either way:
-	   outline none on the button, and the shadow hides Kumo's own ring on the
-	   field. Declaring the ring here — the last layer — wins over both without
-	   `!important`. `summary` is named because the base selector list never
-	   included it, which left the mobile menu toggle on the browser's 1px
-	   auto outline. Focus-only, so nothing resting changes. */
+	/* Beat Kumo's `focus:outline-none` in @layer utilities and resting shadows. */
+	.btn:focus-visible,
 	.site-cta:focus-visible,
+	.site-secondary:focus-visible,
 	.flat-control:focus-visible,
 	.site-field:focus-visible,
 	summary:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
+		outline: 2px solid var(--focus-ring);
+		outline-offset: 3px;
 	}
 
 	.link-quiet {
@@ -627,7 +588,7 @@
 		transition:
 			color 0.2s ease,
 			border-color 0.2s ease,
-			background-size 0.24s var(--ease-out-soft);
+			background-size 0.22s var(--ease-out-soft);
 	}
 	.link-quiet:hover,
 	.link-quiet:focus-visible {
@@ -641,109 +602,116 @@
 		align-items: center;
 		gap: 0.35rem;
 		color: var(--accent);
-		font-size: 1rem;
+		font-size: 0.95rem;
 		font-weight: 600;
-		transition: color 0.2s ease;
+		background-image: linear-gradient(currentColor, currentColor);
+		background-repeat: no-repeat;
+		background-position: 0 100%;
+		background-size: 0 1.5px;
+		padding-bottom: 0.14em;
+		transition:
+			color 0.2s ease,
+			background-size 0.22s var(--ease-out-soft);
 	}
-	.link-accent:hover {
+	.link-accent:hover,
+	.link-accent:focus-visible {
 		color: var(--accent-hover);
+		background-size: 100% 1.5px;
 	}
 	.link-accent .arrow {
 		display: inline-block;
-		transition: transform 0.25s var(--ease-out-soft);
+		transition: transform 0.22s var(--ease-out-soft);
 	}
 	.link-accent:hover .arrow,
 	.link-accent:focus-visible .arrow {
 		transform: translateX(3px);
 	}
 
-	/* The archive's search field, which is Kumo's Input.
-	   Kumo draws the control with a 10%-black hairline and fills it white, so
-	   on a white panel the field had no perceptible boundary at all (1.25:1)
-	   and its placeholder resolved to #a1a1a1 (2.58:1). Both are set here:
-	   --dim is the quietest token that still clears 3:1, and the placeholder
-	   takes --muted, which is body-copy weight rather than decoration.
+	/* Standalone breadcrumb / back links clear WCAG 2.5.8 target height. */
+	.post-kicker a,
+	.link-accent.back {
+		display: inline-flex;
+		align-items: center;
+		min-height: 1.5rem;
+	}
 
-	   Kumo's theme pins --text-base to 14px, so its large Input shipped 14px
-	   text and iOS Safari zooms the layout when a <16px field focuses. Set
-	   the size explicitly at 16px, and raise the 40px control to 44px so the
-	   primary search field is a comfortable touch target. */
+	/* Kumo Input re-inked for crisp 3:1 boundaries, 16px iOS-safe text, and 44px height. */
 	.site-field {
-		--text-color-kumo-placeholder: var(--muted);
+		--text-color-kumo-placeholder: var(--dim);
 		background-color: var(--panel);
 		color: var(--text);
-		border: 1px solid var(--dim) !important;
+		border: 1px solid var(--line-strong) !important;
+		border-radius: var(--radius-sm) !important;
 		font-size: 1rem;
 		min-height: 2.75rem;
 	}
 
 	/* ═══════════════════════════════════════════════════════════
-	   Cards
+	   Cards & Tags
 	   ═══════════════════════════════════════════════════════════ */
 
-	/* The edge is the offset shadow, not an outline: a stack of cards reads as
-	   cut paper, and the ink border budget goes to the controls that must
-	   shout — buttons and fields — and the rules that separate. */
 	.card {
 		position: relative;
 		background: var(--panel);
+		border: 1px solid var(--line);
 		border-radius: var(--radius);
 		box-shadow: var(--shadow-sm);
 		transition:
+			border-color 0.2s ease,
+			background-color 0.2s ease,
 			box-shadow 0.2s ease,
-			transform 0.2s ease;
+			transform 0.2s var(--ease-out-soft);
 	}
-	/* Tape strip pinned over the top edge, like a sticker-album page.
-	   z-index sits above positioned card media and the scroll-spotlight halo
-	   so the tape reads as stuck over the card rather than clipped behind it. */
-	.card::before {
-		content: '';
-		position: absolute;
-		top: -0.75rem;
-		left: 1.5rem;
-		z-index: 3;
-		width: 5.5rem;
-		height: 1.4rem;
-		background: color-mix(in srgb, var(--accent) 30%, transparent);
-		transform: rotate(-2deg);
-		pointer-events: none;
-	}
-	.card:hover {
-		box-shadow: var(--shadow-md);
-		transform: translateY(-2px);
+	@media (hover: hover) {
+		.card:hover {
+			border-color: var(--accent-line);
+			box-shadow: var(--shadow-md);
+			transform: translateY(-1.5px);
+		}
 	}
 
-	/* Language tags name the site's materials, so they take the studio blue;
-	   topic tags stay quiet. The same blue remains the interactive accent. */
+	/* Technical chips in monospace with restrained borders and subtle tone. */
 	.tag {
 		display: inline-flex;
 		align-items: center;
-		border-radius: 0;
+		border-radius: var(--radius-xs);
 		background: var(--wash);
-		/* 0.3rem block padding takes the 12px chip from ~23px to ~29px, over
-		   the 24px touch-target floor, without shrinking its type. */
-		padding: 0.3rem 0.45rem;
+		border: 1px solid var(--line);
+		padding: 0.22rem 0.5rem;
 		min-height: 1.5rem;
 		font-family: var(--font-mono);
 		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--text);
+		font-weight: 500;
+		letter-spacing: 0.02em;
+		text-transform: none;
+		color: var(--muted);
+		transition:
+			color 0.18s ease,
+			border-color 0.18s ease,
+			background-color 0.18s ease;
+	}
+	a.tag:hover,
+	a.tag:focus-visible {
+		color: var(--accent);
+		border-color: var(--accent);
 	}
 	.tag-lang {
-		color: var(--accent-warm);
+		color: var(--accent);
+		background: var(--accent-wash);
+		border-color: var(--accent-line);
+		font-weight: 600;
 	}
 }
 
 /* ═══════════════════════════════════════════════════════════
    Long-form content
    Tailwind's typography plugin, pointed at our tokens so a single
-   `.prose` works without a `prose-invert` swap. The reading column is
-   system UI; display headings use the studio face.
+   `.prose` works across light, dark, and print. Body copy stays
+   in Inter Variable; headings use Newsreader Variable at weight 500.
    ═══════════════════════════════════════════════════════════ */
 .prose {
-	font-family: var(--font-serif);
+	max-width: 48rem;
+	font-family: var(--font-sans);
 	--tw-prose-body: var(--body);
 	--tw-prose-headings: var(--text);
 	--tw-prose-lead: var(--body);
@@ -753,11 +721,11 @@
 	--tw-prose-bullets: var(--line-strong);
 	--tw-prose-hr: var(--line);
 	--tw-prose-quotes: var(--text);
-	--tw-prose-quote-borders: var(--accent-warm);
+	--tw-prose-quote-borders: var(--accent);
 	--tw-prose-captions: var(--muted);
 	--tw-prose-code: var(--text);
 	--tw-prose-pre-code: var(--body);
-	--tw-prose-pre-bg: var(--surface-alt);
+	--tw-prose-pre-bg: var(--wash);
 	--tw-prose-th-borders: var(--line-strong);
 	--tw-prose-td-borders: var(--line);
 	line-height: 1.75;
@@ -766,7 +734,8 @@
 
 .prose :where(h1, h2, h3, h4, h5, h6) {
 	font-family: var(--font-display);
-	font-weight: 700;
+	font-weight: 500;
+	font-optical-sizing: auto;
 	letter-spacing: -0.02em;
 }
 
@@ -788,11 +757,10 @@
 	max-width: 100%;
 	height: auto;
 	border-radius: var(--radius);
+	border: 1px solid var(--line);
 }
 
-/* Section headings are wrapped in a link to themselves, so a reader can copy
-   the URL of a section. The `#` mark appears in the margin on hover and focus,
-   and never on touch, where there is no hover to reveal it. */
+/* Section headings wrap a link to themselves so readers can copy a section URL. */
 .prose :where(h2, h3, h4, h5, h6) > .heading-anchor {
 	color: inherit;
 	text-decoration: none;
@@ -822,10 +790,11 @@
 
 .prose :where(code):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
 	font-family: var(--font-mono);
-	font-size: 0.82em;
+	font-size: 0.84em;
 	font-weight: 400;
 	background: var(--wash);
-	border-radius: 5px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-xs);
 	padding: 0.1em 0.35em;
 }
 .prose :where(code)::before,
@@ -838,6 +807,7 @@
 	font-size: 0.85em;
 	line-height: 1.65;
 	background: var(--wash);
+	border: 1px solid var(--line);
 	border-radius: var(--radius);
 }
 .prose :where(pre code) {
@@ -863,58 +833,37 @@
 	background-color: var(--wash) !important;
 }
 
-/* Filename above a fenced block (was Code.astro's scoped style; kept here
-   so the homepage does not pay a component CSS bundle for one rule). */
 .code-filename {
 	margin-bottom: -0.75rem;
-	font-family: var(--font-mono, monospace);
-	font-size: 0.8rem;
+	font-family: var(--font-mono);
+	font-size: 0.78rem;
 	color: var(--muted);
 }
 
 /* ═══════════════════════════════════════════════════════════
    Résumé
 
-   The document at /resume. Its markup is not a template: pandoc renders
-   resume/resume.md into a fragment — the same pass that typesets the PDF —
-   CI uploads it to R2, and src/pages/resume.astro injects it here. Global
-   styles are the only kind that reaches it, since Astro scopes component
-   CSS to markup it compiled and this markup arrives as a string.
-
-   Every class is a promise with templates/resume.latex: the accent rule
-   under a section title, the flush-right date column, the tinted company
-   name. Change one side and the other should follow, or the page and the
-   PDF start describing the same career differently. Nothing here rewrites
-   the words — no forced uppercasing — because the PDF does not either.
-
-   Two hooks are deliberately styled by nobody: `resume-role` (the role half
-   of "Role · Company") and `resume-id` (the name-and-subtitle block). Both
-   are emitted, and both resolve to a LaTeX macro that is also a no-op —
-   `\resumeEntryRole{#1}` and the untagged block — because the element around
-   them already carries the weight and the size. They are here to keep the
-   two outputs addressable in the same places, not because a rule is missing.
+   The document at /resume arrives from R2 as a pandoc HTML fragment
+   matching templates/resume.latex. Preserve every .resume-* class
+   contract; keep Newsreader headings at weight 500 and dates in
+   tabular monospace.
    ═══════════════════════════════════════════════════════════ */
 .resume-doc {
 	max-width: 46rem;
 	margin-inline: auto;
 	margin-block-start: clamp(2.5rem, 5vw, 4rem);
-	font-family: var(--font-serif);
+	font-family: var(--font-sans);
 	color: var(--body);
 }
 
 .resume-doc .resume-head,
 .resume-doc .resume-section {
-	padding-bottom: 0.55rem;
-	background-image:
-		linear-gradient(var(--accent-warm), var(--accent-warm)),
-		linear-gradient(var(--line-strong), var(--line-strong));
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid var(--line);
+	background-image: linear-gradient(var(--accent), var(--accent));
 	background-repeat: no-repeat;
-	background-position:
-		0 100%,
-		0 calc(100% - 4px);
-	background-size:
-		100% 1.5px,
-		100% 1px;
+	background-position: 0 100%;
+	background-size: 3rem 2px;
 }
 
 .resume-doc .resume-head {
@@ -923,32 +872,34 @@
 	align-items: baseline;
 	justify-content: space-between;
 	gap: 0.75rem 2rem;
+	background-size: 100% 1.5px;
 }
 
 .resume-doc .resume-name {
 	font-family: var(--font-display);
-	font-size: clamp(1.45rem, 4vw, 1.9rem);
-	font-weight: 700;
-	letter-spacing: 0.08em;
+	font-size: clamp(1.5rem, 3.8vw, 2rem);
+	font-weight: 500;
+	font-optical-sizing: auto;
+	letter-spacing: 0.04em;
 	line-height: 1.1;
 	color: var(--text);
 }
 
 .resume-doc .resume-subtitle {
 	margin-top: 0.3rem;
-	font-family: var(--font-sans);
-	font-size: 0.8rem;
-	letter-spacing: 0.1em;
-	color: var(--accent-warm);
+	font-family: var(--font-mono);
+	font-size: 0.78rem;
+	letter-spacing: 0.06em;
+	color: var(--accent);
 }
 
 .resume-doc .resume-contacts {
 	margin: 0;
 	padding: 0;
 	list-style: none;
-	font-family: var(--font-sans);
-	font-size: 0.82rem;
-	line-height: 1.55;
+	font-family: var(--font-mono);
+	font-size: 0.78rem;
+	line-height: 1.6;
 	text-align: right;
 	color: var(--muted);
 }
@@ -960,28 +911,28 @@
 }
 
 .resume-doc .resume-abstract {
-	margin-top: 1.1rem;
-	font-style: italic;
+	margin-top: 1.15rem;
 	line-height: 1.65;
 	color: var(--body);
 }
 
 .resume-doc .resume-section {
-	margin-top: 2.6rem;
+	margin-top: 2.5rem;
 	font-family: var(--font-display);
-	font-size: 0.95rem;
-	font-weight: 700;
-	letter-spacing: 0.05em;
-	color: var(--accent-warm);
+	font-size: 1.2rem;
+	font-weight: 500;
+	font-optical-sizing: auto;
+	letter-spacing: -0.01em;
+	color: var(--text);
 }
 
 .resume-doc .resume-subsection {
-	margin-top: 1.3rem;
-	font-family: var(--font-display);
+	margin-top: 1.35rem;
+	font-family: var(--font-mono);
 	font-size: 0.78rem;
-	font-weight: 700;
-	letter-spacing: 0.08em;
-	color: var(--accent-warm);
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	color: var(--accent);
 }
 
 .resume-doc .resume-entry {
@@ -989,36 +940,35 @@
 	flex-wrap: wrap;
 	align-items: baseline;
 	margin-top: 1.35rem;
-	font-family: var(--font-display);
-	font-size: 0.98rem;
+	font-family: var(--font-sans);
+	font-size: 1rem;
 	font-weight: 600;
 	color: var(--text);
 	break-after: avoid;
 }
 .resume-doc .resume-org {
-	font-weight: 400;
-	color: var(--accent-warm);
+	font-weight: 500;
+	color: var(--accent);
 }
 .resume-doc .resume-sep {
 	margin-inline: 0.45em;
 	font-weight: 400;
-	color: var(--accent-warm);
+	color: var(--muted);
 }
 .resume-doc .resume-meta {
 	margin-left: auto;
 	padding-left: 1rem;
-	font-family: var(--font-sans);
-	font-size: 0.82rem;
+	font-family: var(--font-mono);
+	font-size: 0.8rem;
 	font-weight: 400;
+	font-variant-numeric: tabular-nums;
 	color: var(--muted);
-	/* Pandoc wraps its HTML output at ~72 columns; nowrap keeps date ranges on
-	   one line instead of turning source line-breaks into two-line dates. */
 	white-space: nowrap;
 }
 
 .resume-doc .resume-key {
-	font-family: var(--font-display);
-	font-weight: 700;
+	font-family: var(--font-sans);
+	font-weight: 600;
 	color: var(--text);
 }
 
@@ -1035,17 +985,14 @@
 .resume-doc ul {
 	margin-top: 0.35rem;
 	padding-left: 1.15rem;
-	/* Tailwind Preflight strips list-style from ul; restore bullets so the
-	   document's li::marker colour actually renders. .resume-contacts wins on
-	   specificity and stays unbulleted. */
 	list-style-type: disc;
 }
 .resume-doc li {
-	margin-top: 0.16rem;
+	margin-top: 0.2rem;
 	line-height: 1.6;
 }
 .resume-doc li::marker {
-	color: var(--accent-warm);
+	color: var(--accent);
 }
 .resume-doc li > ul {
 	margin-top: 0.1rem;
@@ -1090,13 +1037,8 @@
 }
 
 /* ═══════════════════════════════════════════════════════════
-   Code-copy button
-   Injected after hydration on the post page (not SSR'd): a button
-   that cannot work is worse than none, so without JS the block is
-   a plain <pre>. Parked in the corner of the block it copies and
-   revealed only by the reader's intent — the pointer already over
-   this block, or a tab key that has arrived at the button. On
-   touch, where there is no pointer to reveal it, it is always up.
+   Code-copy & Address-copy buttons
+   Injected after hydration so JS-off readers never get a dead control.
    ═══════════════════════════════════════════════════════════ */
 .code-block {
 	position: relative;
@@ -1109,16 +1051,15 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	font-family: var(--font-sans);
+	font-family: var(--font-mono);
 	font-size: 0.75rem;
-	font-weight: 600;
+	font-weight: 500;
 	line-height: 1;
 	color: var(--muted);
 	background: var(--panel);
-	border: 1px solid var(--dim);
-	border-radius: var(--radius-sm);
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius-xs);
 	padding: 0.3rem 0.6rem;
-	/* The hover/touch copy control was 23.6px tall; 28px is a real target. */
 	min-height: 1.75rem;
 	opacity: 0;
 	pointer-events: none;
@@ -1146,28 +1087,18 @@
 	}
 }
 
-/* ═══════════════════════════════════════════════════════════
-   Address-copy button
-   Same injected-not-shipped rule as the code button, and the
-   same quiet face, but always up: a code block reveals its
-   button because the pointer is already inside the thing being
-   copied, whereas an address sits in a line of links with no
-   block to hover, and a control that only appears on hover is a
-   control a reader cannot find. Injected by
-   scripts/copy-address.ts beside the mailto link it supports.
-   ═══════════════════════════════════════════════════════════ */
 .copy-address {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	font-family: var(--font-sans);
+	font-family: var(--font-mono);
 	font-size: 0.75rem;
-	font-weight: 600;
+	font-weight: 500;
 	line-height: 1;
 	color: var(--muted);
 	background: var(--panel);
-	border: 1px solid var(--dim);
-	border-radius: var(--radius-sm);
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius-xs);
 	padding: 0.3rem 0.6rem;
 	min-height: 1.75rem;
 	transition:
@@ -1187,10 +1118,7 @@
 
 /* ═══════════════════════════════════════════════════════════
    Motion
-
-   House rules for everything below: nothing moves more than a
-   few pixels, nothing loops, nothing runs longer than ~0.6s,
-   and nothing animates while the reader is trying to read it.
+   Restrained transitions that respect prefers-reduced-motion.
    ═══════════════════════════════════════════════════════════ */
 
 :root {
@@ -1200,17 +1128,17 @@
 @keyframes fadeInUp {
 	from {
 		opacity: 0;
-		transform: translateY(14px) scale(0.988);
+		transform: translateY(10px);
 	}
 	to {
 		opacity: 1;
-		transform: translateY(0) scale(1);
+		transform: translateY(0);
 	}
 }
 
 @keyframes heroRise {
 	from {
-		translate: 0 10px;
+		translate: 0 8px;
 	}
 	to {
 		translate: 0 0;
@@ -1220,24 +1148,11 @@
 @keyframes heroFadeUp {
 	from {
 		opacity: 0;
-		translate: 0 12px;
+		translate: 0 10px;
 	}
 	to {
 		opacity: 1;
 		translate: 0 0;
-	}
-}
-
-@keyframes heroTileIn {
-	from {
-		opacity: 0;
-		translate: 0 16px;
-		scale: 0.96;
-	}
-	to {
-		opacity: 1;
-		translate: 0 0;
-		scale: 1;
 	}
 }
 
@@ -1251,35 +1166,17 @@
 }
 
 .enter {
-	animation: fadeInUp 0.42s var(--ease-out-soft) both;
+	animation: fadeInUp 0.38s var(--ease-out-soft) both;
 	animation-delay: var(--enter-delay, 0ms);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	/* Hero entrance keeps the display headline at full opacity from frame zero
-	   so LCP is never delayed, while secondary copy and material swatches settle
-	   in with a crisp studio stagger. */
 	.hero-rise {
-		animation: heroRise 0.45s var(--ease-out-soft) both;
+		animation: heroRise 0.4s var(--ease-out-soft) both;
 	}
 	.hero-fade {
-		animation: heroFadeUp 0.48s var(--ease-out-soft) both;
+		animation: heroFadeUp 0.42s var(--ease-out-soft) both;
 		animation-delay: var(--hero-delay, 0ms);
-	}
-	.material-grid > * {
-		animation: heroTileIn 0.5s var(--ease-out-soft) both;
-	}
-	.material-grid > :nth-child(1) {
-		animation-delay: 50ms;
-	}
-	.material-grid > :nth-child(2) {
-		animation-delay: 105ms;
-	}
-	.material-grid > :nth-child(3) {
-		animation-delay: 160ms;
-	}
-	.material-grid > :nth-child(4) {
-		animation-delay: 215ms;
 	}
 	.reveal-pending::after {
 		transform: scaleX(0);
@@ -1287,549 +1184,26 @@
 	.section-head.reveal-in::after,
 	.section-heading.reveal-in::after,
 	.archive-heading.reveal-in::after {
-		animation: drawRule 0.55s var(--ease-out-soft) 0.12s both;
+		animation: drawRule 0.45s var(--ease-out-soft) 0.1s both;
 	}
 }
 
-/* `reveal-pending` is added by the reveal script (src/scripts/reveal.ts),
-   never by markup, so content is visible when JS is not. */
+/* `reveal-pending` is added by src/scripts/reveal.ts, never by markup,
+   so content renders visibly with JS disabled. */
 .reveal-pending {
 	opacity: 0;
-	transform: translateY(14px) scale(0.988);
+	transform: translateY(10px);
 }
 .reveal-in {
-	animation: fadeInUp 0.55s var(--ease-out-soft) both;
+	animation: fadeInUp 0.45s var(--ease-out-soft) both;
 	animation-delay: var(--reveal-delay, 0ms);
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   Open Studio Index
-
-   The home page reads as a studio directory rather than a terminal:
-   material studies establish the palette, projects are stacked paper
-   objects, writing is a set of cards, and the about/manifesto band gives
-   the work a human frame. These rules intentionally outrank the older
-   component-scoped card geometry without changing any markup contract.
-   ═══════════════════════════════════════════════════════════════ */
-:root {
-	--studio-sage: #dde3d4;
-	--studio-sand: #ece5d6;
-	--studio-blue: #d9e1f2;
-	--studio-clay: #e8d5c8;
-}
-@media (prefers-color-scheme: dark) {
-	:root {
-		--studio-sage: #242b22;
-		--studio-sand: #332c22;
-		--studio-blue: #20293f;
-		--studio-clay: #372a24;
-	}
-}
-
-.studio-mode .shell {
-	max-width: 70rem;
-}
-.studio-mode .prose {
-	max-width: 48rem;
-}
-html body .studio-projects .project-grid {
-	display: block;
-	margin-top: 1.5rem;
-}
-
-html body .hero-title,
-html body .page-hero-title {
-	font-family: var(--font-display);
-	font-weight: 900;
-	letter-spacing: -0.03em;
-	line-height: 1.06;
-}
-html body .hero-title {
-	max-width: 16ch;
-	font-size: clamp(2.6rem, 5.2vw, 5rem);
-}
-html body .page-hero-title {
-	max-width: 18ch;
-	font-size: clamp(2.4rem, 5vw, 4.5rem);
-}
-html body .hero-lead {
-	font-family: var(--font-serif);
-	font-size: clamp(1.05rem, 1.5vw, 1.2rem);
-	line-height: 1.7;
-}
-
-.material-grid {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	grid-auto-rows: 1fr;
-	gap: 0.75rem;
-}
-.material-grid > * {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	justify-content: flex-start;
-	min-height: 7.75rem;
-	padding: 1rem 1.1rem;
-	overflow: hidden;
-	border-radius: var(--radius);
-	background: var(--panel);
-	box-shadow: var(--shadow-sm);
-	transition:
-		transform 0.24s var(--ease-out-soft),
-		box-shadow 0.24s ease;
-}
-.material-grid > *::after {
-	position: absolute;
-	right: -1.75rem;
-	bottom: -2.25rem;
-	width: 6rem;
-	height: 6rem;
-	border-radius: 50%;
-	background: color-mix(in srgb, var(--accent) 12%, transparent);
-	content: '';
-	transition:
-		transform 0.35s var(--ease-out-soft),
-		background-color 0.25s ease;
-}
-@media (hover: hover) {
-	.material-grid > *:hover {
-		transform: translateY(-4px);
-		box-shadow: var(--shadow-md);
-	}
-	.material-grid > *:hover::after {
-		transform: scale(1.22) translate(-5px, -5px);
-		background: color-mix(in srgb, var(--accent) 18%, transparent);
-	}
-	.material-grid > *:hover > span {
-		color: var(--accent);
-	}
-}
-.material-grid > :nth-child(1) {
-	background: var(--studio-sage);
-}
-.material-grid > :nth-child(2) {
-	background: var(--studio-sand);
-}
-.material-grid > :nth-child(3) {
-	background: var(--studio-blue);
-}
-.material-grid > :nth-child(4) {
-	background: var(--studio-clay);
-}
-.material-grid :where(span, small) {
-	position: relative;
-	z-index: 1;
-	display: block;
-	font-family: var(--font-ui);
-	font-size: 0.75rem;
-	font-weight: 600;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--muted);
-}
-.material-grid :where(strong, h2, h3) {
-	position: relative;
-	z-index: 1;
-	display: block;
-	margin-top: 1.15rem;
-	font-family: var(--font-display);
-	font-size: clamp(1.35rem, 2vw, 1.8rem);
-	line-height: 1.05;
-	letter-spacing: -0.025em;
-	color: var(--text);
-}
-.material-grid :where(small) {
-	margin-top: 0.35rem;
-}
-.material-grid :where(p) {
-	position: relative;
-	z-index: 1;
-	max-width: 24ch;
-	margin-top: 0.45rem;
-	font-family: var(--font-serif);
-	font-size: 1rem;
-	line-height: 1.6;
-	color: var(--body);
-}
-
-/* Projects are objects on a workbench: a full-width image plate beside a
-   paper panel, stacked with enough air to read each one as a discrete study.
-   overflow stays visible on the card itself so the scroll-spotlight halo on
-   ::after is never clipped; the media plate owns its own corner clipping. */
-html body .studio-project.studio-project {
-	position: relative;
-	display: grid;
-	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-	min-height: 28rem;
-	overflow: visible;
-	border-radius: var(--radius-lg);
-	background: var(--panel);
-	box-shadow: var(--shadow-sm);
-	transition:
-		transform 0.22s var(--ease-out-soft),
-		box-shadow 0.22s ease;
-}
-html body .studio-project::after {
-	position: absolute;
-	inset: -1px;
-	z-index: 2;
-	border-radius: inherit;
-	border: 1.5px solid color-mix(in srgb, var(--accent) 62%, transparent);
-	box-shadow:
-		var(--shadow-lg),
-		inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent);
-	opacity: 0;
-	pointer-events: none;
-	content: '';
-	transition: opacity 0.28s var(--ease-out-soft);
-}
-html body .studio-project + .studio-project {
-	margin-top: 1.75rem;
-}
-html body .studio-project .project-media {
-	position: relative;
-	display: grid;
-	min-height: 0;
-	place-items: center;
-	overflow: hidden;
-	background: var(--project-plate, var(--bg));
-}
-html body .studio-project .project-media img {
-	display: block;
-	width: 100%;
-	height: 100%;
-	min-height: 0;
-	object-fit: contain;
-	object-position: center;
-}
-html body .studio-project .project-body {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	justify-content: center;
-	padding: clamp(1.5rem, 4vw, 3.5rem);
-}
-html body .studio-project .project-meta {
-	display: inline-flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.65rem;
-	font-family: var(--font-ui);
-	font-size: 0.78rem;
-	font-weight: 650;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--accent);
-}
-html body .studio-project .project-index {
-	padding: 0.16rem 0.5rem;
-	background: var(--accent-wash);
-	font-variant-numeric: tabular-nums;
-	color: var(--accent);
-}
-html body .studio-project .project-title {
-	margin-top: 0.8rem;
-	font-family: var(--font-display);
-	font-size: clamp(1.9rem, 3.2vw, 3.2rem);
-	font-weight: 700;
-	letter-spacing: -0.04em;
-	line-height: 1.04;
-	color: var(--text);
-}
-html body .studio-project .project-copy {
-	max-width: 42ch;
-	margin-top: 1rem;
-	font-family: var(--font-serif);
-	font-size: 1.02rem;
-	line-height: 1.7;
-	color: var(--body);
-}
-html body .studio-project .project-tags {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.45rem;
-	margin-top: 1.25rem;
-}
-html body .studio-project .tag {
-	font-family: var(--font-ui);
-	font-size: 0.75rem;
-}
-html body .studio-project .project-links {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 1.25rem;
-	margin-top: 1.5rem;
-}
-/* The card lifts, but the picture never crops: hover composes on transform
-   while the scroll-spotlight timeline drives scale and translate separately. */
-@media (hover: hover) {
-	html body .studio-project:hover {
-		transform: translateY(-4px);
-		box-shadow: var(--shadow-md);
-	}
-	html body .studio-project:hover::after {
-		opacity: 1;
-	}
-}
-
-/* Selected work scroll spotlight: each card rises into full scale and lights
-   up its accent frame as it passes through the reading zone, then settles
-   back so the next card takes focus. Uses individual transform properties so
-   hover lift composes cleanly, and a shared named view-timeline so the card,
-   its spotlight halo, its mockup plate and its copy stay locked in phase. */
-@media (prefers-reduced-motion: no-preference) {
-	@keyframes studioCardFocus {
-		0% {
-			opacity: 0.42;
-			scale: 0.945;
-			translate: 0 32px;
-		}
-		25%,
-		75% {
-			opacity: 1;
-			scale: 1;
-			translate: 0 0;
-		}
-		100% {
-			opacity: 0.56;
-			scale: 0.965;
-			translate: 0 -14px;
-		}
-	}
-	@keyframes studioCardSpotlight {
-		0%,
-		18% {
-			opacity: 0;
-		}
-		30%,
-		70% {
-			opacity: 1;
-		}
-		82%,
-		100% {
-			opacity: 0;
-		}
-	}
-	@keyframes studioMediaSettle {
-		0% {
-			scale: 0.95;
-			translate: 0 12px;
-		}
-		30%,
-		70% {
-			scale: 1;
-			translate: 0 0;
-		}
-		100% {
-			scale: 0.975;
-			translate: 0 -10px;
-		}
-	}
-	@keyframes studioBodySettle {
-		0% {
-			opacity: 0.6;
-			translate: 0 18px;
-		}
-		26%,
-		74% {
-			opacity: 1;
-			translate: 0 0;
-		}
-		100% {
-			opacity: 0.72;
-			translate: 0 -8px;
-		}
-	}
-
-	@supports ((animation-timeline: view()) and (animation-range: entry)) {
-		html body .studio-project[data-scroll-card] {
-			view-timeline: --studio-card block;
-			animation: studioCardFocus auto linear both;
-			animation-timeline: --studio-card;
-			animation-range: cover 0% cover 100%;
-		}
-		html body .studio-project[data-scroll-card]::after {
-			animation: studioCardSpotlight auto linear both;
-			animation-timeline: --studio-card;
-			animation-range: cover 0% cover 100%;
-		}
-		html body .studio-project[data-scroll-card] .project-media img {
-			animation: studioMediaSettle auto linear both;
-			animation-timeline: --studio-card;
-			animation-range: cover 0% cover 100%;
-		}
-		html body .studio-project[data-scroll-card] .project-body {
-			animation: studioBodySettle auto linear both;
-			animation-timeline: --studio-card;
-			animation-range: cover 0% cover 100%;
-		}
-	}
-
-	/* Fallback for browsers without scroll-driven animations: reveal.ts toggles
-	   is-scroll-dim / is-scroll-focused via IntersectionObserver so each card
-	   still stands out as it enters the focal band. */
-	html body .studio-project.is-scroll-dim {
-		opacity: 0.62;
-		scale: 0.965;
-		translate: 0 18px;
-		transition:
-			opacity 0.45s var(--ease-out-soft),
-			scale 0.45s var(--ease-out-soft),
-			translate 0.45s var(--ease-out-soft),
-			transform 0.22s var(--ease-out-soft),
-			box-shadow 0.22s ease,
-			border-color 0.22s ease;
-	}
-	html body .studio-project.is-scroll-focused {
-		opacity: 1;
-		scale: 1;
-		translate: 0 0;
-		transition:
-			opacity 0.45s var(--ease-out-soft),
-			scale 0.45s var(--ease-out-soft),
-			translate 0.45s var(--ease-out-soft),
-			transform 0.22s var(--ease-out-soft),
-			box-shadow 0.22s ease,
-			border-color 0.22s ease;
-	}
-	html body .studio-project.is-scroll-focused::after {
-		opacity: 1;
-	}
-}
-
-/* Writing is a shelf of cards. The lead keeps its extra copy but loses the
-   terminal-row treatment; every entry has the same paper face and rhythm. */
-html body .writing-grid.writing-grid {
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-	gap: 1.25rem;
-}
-html body .studio-writing.studio-writing {
-	display: flex;
-	flex-direction: column;
-	min-height: 0;
-	padding: clamp(1.35rem, 3vw, 1.8rem);
-	border-radius: var(--radius-lg);
-	background: var(--panel);
-	box-shadow: var(--shadow-sm);
-	transition:
-		transform 0.2s var(--ease-out-soft),
-		box-shadow 0.2s ease;
-}
-html body .studio-writing .entry-meta {
-	font-family: var(--font-ui);
-	font-size: 0.78rem;
-	font-weight: 650;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	color: var(--accent);
-}
-html body .studio-writing :where(.writing-lead-title, .writing-card-title) {
-	margin-top: 0.8rem;
-	font-family: var(--font-display);
-	font-size: clamp(1.45rem, 2.2vw, 1.9rem);
-	font-weight: 700;
-	letter-spacing: -0.03em;
-	line-height: 1.08;
-}
-/* An inline anchor's box only covers its glyphs (~21px at the title size);
-   inline-block gives the link the full line-height box as a thumb target. */
-html body .studio-writing :where(.writing-lead-title, .writing-card-title) a {
-	display: inline-block;
-	min-height: 1.5rem;
-}
-html body .studio-writing :where(.writing-lead-desc, .writing-card-desc) {
-	margin-top: 0.8rem;
-	font-family: var(--font-serif);
-	font-size: 1rem;
-	line-height: 1.65;
-	color: var(--body);
-}
-html body .studio-writing .writing-lead-more {
-	margin-top: auto;
-	padding-top: 1.25rem;
-}
-@media (hover: hover) {
-	html body .studio-writing:hover {
-		transform: translateY(-4px);
-		box-shadow: var(--shadow-md);
-	}
-}
-
-/* A drawn underline, rather than a color-only hover, gives links a small
-   material gesture without introducing another accent or looping motion. */
-.link-accent {
-	background-image: linear-gradient(currentColor, currentColor);
-	background-repeat: no-repeat;
-	background-position: 0 100%;
-	background-size: 0 1px;
-	padding-bottom: 0.18em;
-	transition:
-		color 0.2s ease,
-		background-size 0.2s ease;
-}
-.link-accent:hover,
-.link-accent:focus-visible {
-	background-size: 100% 1px;
-}
-
-/* Standalone links that sit outside a full-row card link (the post
-   breadcrumb, the archive back link) get a 24px-tall box so they clear the
-   WCAG 2.5.8 target size floor on touch. */
-html body .post-kicker a,
-html body .link-accent.back {
-	display: inline-flex;
-	align-items: center;
-	min-height: 1.5rem;
-}
-
-/* The product page's handbook <summary> is ~23px on mobile; give it the same
-   minimum target without touching its marker layout. */
-html body .handbook-sample summary {
-	min-height: 1.5rem;
-}
-
-.site-footer {
-	border-top: 4px solid var(--text);
-	background: var(--footer-bg);
-}
-
-@media (width < 64rem) {
-	html body .studio-project.studio-project {
-		grid-template-columns: 1fr;
-	}
-	html body .studio-project .project-media {
-		height: auto;
-		aspect-ratio: 16 / 10;
-	}
-}
-@media (width < 48rem) {
-	.material-grid {
-		gap: 0.6rem;
-	}
-	.material-grid > * {
-		min-height: 7.5rem;
-		padding: 0.9rem;
-	}
-	html body .studio-writing.studio-writing {
-		min-height: 0;
-	}
-}
-@media (width < 30rem) {
-	.material-grid {
-		grid-template-columns: 1fr;
-	}
-	.material-grid > * {
-		min-height: 6.5rem;
-	}
 }
 
 /* ── Reading progress ── */
 .read-progress {
 	position: fixed;
 	inset: 0 0 auto 0;
-	height: 3px;
+	height: 2px;
 	transform-origin: left;
 	transform: scaleX(0);
 	background: var(--accent);
@@ -1852,13 +1226,13 @@ html body .handbook-sample summary {
 @keyframes vtFadeOut {
 	to {
 		opacity: 0;
-		transform: translateY(-4px);
+		transform: translateY(-3px);
 	}
 }
 @keyframes vtFadeIn {
 	from {
 		opacity: 0;
-		transform: translateY(6px);
+		transform: translateY(4px);
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1866,10 +1240,10 @@ html body .handbook-sample summary {
 		navigation: auto;
 	}
 	::view-transition-old(root) {
-		animation: vtFadeOut 0.18s ease-in both;
+		animation: vtFadeOut 0.15s ease-in both;
 	}
 	::view-transition-new(root) {
-		animation: vtFadeIn 0.32s var(--ease-out-soft) both;
+		animation: vtFadeIn 0.25s var(--ease-out-soft) both;
 	}
 }
 
@@ -1898,107 +1272,46 @@ html body .handbook-sample summary {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   Zine skin — photocopy-punk component grammar
-   Solid offset print shadows, mono uppercase kickers, highlighter
-   bars and tape strips. Containers carry tone, not outline: the
-   paper wash and the offset shadow are the edge, so the ink
-   borders are spent on the few controls that must shout — buttons
-   and fields — and on the rules that separate one band from the
-   next. Unlayered on purpose so it outranks the component layers;
-   every value is a token, so prefers-color-scheme flips the skin.
-   ═══════════════════════════════════════════════════════════ */
-/* Tailwind emits --shadow-* and --radius-sm/-lg from its theme unlayered,
-   which outranks the token block inside @layer base. Restating the skin's
-   print geometry unlayered and later wins the cascade back. */
-:root {
-	--shadow-sm: 3px 3px 0 0 rgb(20 20 20 / 0.85);
-	--shadow-md: 5px 5px 0 0 rgb(20 20 20 / 0.85);
-	--shadow-lg: 7px 7px 0 0 rgb(20 20 20 / 0.85);
-	--radius-sm: 0px;
-	--radius-lg: 0px;
-}
-@media (prefers-color-scheme: dark) {
-	:root {
-		--shadow-sm: 3px 3px 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
-		--shadow-md: 5px 5px 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
-		--shadow-lg: 7px 7px 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
-	}
-}
-html body .btn {
-	border: 2px solid var(--line-strong);
-	font-size: 0.85rem;
-	font-weight: 700;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-}
-html body .hero-title em,
-html body .page-hero-title em {
-	color: var(--hl-text);
-	background: var(--hl);
-	padding: 0 0.12em;
-	-webkit-box-decoration-break: clone;
-	box-decoration-break: clone;
-}
-.link-accent {
-	background-size: 0 2px;
-}
-.link-accent:hover,
-.link-accent:focus-visible {
-	background-size: 100% 2px;
-}
-
-/* ═══════════════════════════════════════════════════════════
    Print
    ═══════════════════════════════════════════════════════════ */
 @media print {
-	/* Print keeps white paper and darkens the quiet marks: a laser printer
-	   lays the screen's warm muted down too lightly and the bright blue loses
-	   separation on paper. This is a documented palette surface, not drift. */
 	:root {
 		color-scheme: light;
 
 		--bg: #ffffff;
 		--surface-alt: #ffffff;
 		--panel: #ffffff;
-		--line: #d9d2c4;
-		--line-strong: #8a8478;
+		--panel-hover: #ffffff;
+		--wash: #f4f1e8;
+		--line: #d6cfc0;
+		--line-strong: #787164;
 
 		--text: #141414;
-		--body: #2e2b26;
+		--body: #26231e;
 		--muted: #4a463d;
-		--dim: #514a42;
+		--dim: #5c564b;
 
 		--accent: #083ba8;
 		--accent-hover: #062f7e;
 		--accent-warm: #083ba8;
 		--accent-on: #ffffff;
 		--accent-wash: transparent;
+		--accent-line: #d6cfc0;
+		--positive: #1f6f3d;
+		--focus-ring: #083ba8;
 
 		--footer-bg: #ffffff;
 		--footer-text: #141414;
 		--footer-muted: #4a463d;
-		--footer-line: #d9d2c4;
+		--footer-line: #d6cfc0;
 		--footer-accent: #083ba8;
 
-		/* Pin material tiles and availability dot to light paper values so a
-		   dark OS preference does not leave dark tile fills behind dark ink. */
-		--studio-sage: #dde3d4;
-		--studio-sand: #ece5d6;
-		--studio-blue: #d9e1f2;
-		--studio-clay: #e8d5c8;
-		--positive: #2f7d4a;
+		--shadow-sm: none;
+		--shadow-md: none;
+		--shadow-lg: none;
 	}
 
-	/* The skin's print geometry steps back: no tape, no offset shadows. On
-	   screen the offset shadow is the card's edge; on paper it is gone, so
-	   the print skin spends its one hairline here to keep cards delineated. */
-	.card::before {
-		display: none;
-	}
-	.card,
-	.material-grid > *,
-	.studio-project,
-	.studio-writing {
+	.card {
 		box-shadow: none;
 		border: 1px solid var(--line);
 	}
@@ -2009,23 +1322,13 @@ html body .page-hero-title em {
 	}
 	.enter,
 	.reveal-in,
-	.reveal-pending,
-	.studio-project[data-scroll-card] {
+	.reveal-pending {
 		opacity: 1 !important;
 		transform: none !important;
 		scale: none !important;
 		translate: none !important;
 	}
-	.studio-project::after {
-		display: none !important;
-	}
 
-	/* The whole search form, not the field's div: hiding only the div left
-	   the "Search posts" label printing above nothing. The newsletter band is
-	   an ask, not content — its footer copy already goes with the footer. */
-	/* Scope to site chrome rather than bare header/footer: a bare `header`
-	   selector wiped out .resume-head (name and contacts) on /resume and
-	   .post-masthead (title, date and author) on every article when printed. */
 	.site-header,
 	.site-footer,
 	.read-progress,
@@ -2046,9 +1349,7 @@ html body .page-hero-title em {
 		min-height: 0;
 	}
 	.panel,
-	.panel-alt,
-	.studio-project,
-	.studio-writing {
+	.panel-alt {
 		background: #ffffff;
 		color: #24211d;
 		box-shadow: none;
@@ -2099,15 +1400,9 @@ html body .page-hero-title em {
 	li {
 		break-inside: avoid;
 	}
-	/* A hairline row or a card split across a page break reads as two
-	   entries; the facts band is one statement and stays whole. `.card` is
-	   every card face — archive, home writing and projects, offers. */
 	.post-row,
 	.card,
-	.stats,
-	.studio-project,
-	.studio-writing,
-	.material-grid > * {
+	.stats {
 		break-inside: avoid;
 	}
 }
