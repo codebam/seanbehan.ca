@@ -217,14 +217,17 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 		background: var(--panel);
 		border: 1px solid var(--line);
 		border-radius: var(--radius);
+		box-shadow: var(--shadow-sm);
 		transition:
 			border-color 0.2s ease,
+			background-color 0.2s ease,
 			box-shadow 0.2s ease;
 	}
 	.destination-list a:hover,
 	.destination-list a:focus-visible {
-		border-color: var(--accent);
-		box-shadow: var(--shadow-sm);
+		border-color: var(--accent-line);
+		background: var(--panel-hover);
+		box-shadow: var(--shadow-md);
 	}
 	.destination-list strong {
 		font-size: 1.05rem;
@@ -261,8 +264,9 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 		display: block;
 		font-family: var(--font-mono);
 		font-size: 0.78rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.08em;
 		color: var(--accent);
 	}
 	.principles-grid h3 {
