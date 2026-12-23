@@ -9,10 +9,6 @@
  *
  * The dot is a mark, not an indicator: it does not pulse. A live status light
  * is a dashboard's grammar, and the site is deliberately calm.
- *
- * `currently` is the optional third line — what is in flight right now, so
- * the box answers "are you available?" and "and what are you doing about it?"
- * in one read. It is data, and it moves when the projects it names move.
  */
 import type { SiteConfig } from '../lib/site';
 
@@ -40,14 +36,13 @@ const { availability } = Astro.props;
 	.availability {
 		display: flex;
 		align-items: flex-start;
-		gap: 0.65rem;
-		padding: 0.85rem 1rem;
+		gap: 0.7rem;
+		padding: 0.95rem 1.1rem;
 		background: var(--panel);
+		border: 1px solid var(--line);
 		border-radius: var(--radius);
 		box-shadow: var(--shadow-sm);
 	}
-	/* Green is the one signal a reader already knows for "available"; the warm
-	   accent stays for editorial emphasis. */
 	.availability-dot {
 		width: 0.5rem;
 		height: 0.5rem;
@@ -55,12 +50,12 @@ const { availability } = Astro.props;
 		flex-shrink: 0;
 		border-radius: 50%;
 		background: var(--positive);
-		box-shadow: 0 0 0 3px color-mix(in srgb, var(--positive) 18%, transparent);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--positive) 16%, transparent);
 	}
 	.availability-text {
 		display: flex;
 		flex-direction: column;
-		gap: 0.1rem;
+		gap: 0.15rem;
 		min-width: 0;
 	}
 	.availability strong {
@@ -69,15 +64,13 @@ const { availability } = Astro.props;
 		color: var(--text);
 	}
 	.availability-detail {
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		line-height: 1.5;
-		color: var(--muted);
+		color: var(--body);
 	}
-	/* The present tense, one shade quieter than the detail above it: the
-	   status is the headline, the momentum is the footnote. */
 	.availability-currently {
 		margin-top: 0.25rem;
-		font-size: 0.82rem;
+		font-size: 0.825rem;
 		line-height: 1.5;
 		color: var(--muted);
 	}

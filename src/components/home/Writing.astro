@@ -23,7 +23,7 @@ const monthYear = (date: string) =>
 	new Date(date).toLocaleDateString('en-CA', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 
-<section class="writing shell">
+<section class="writing section shell">
 	<header class="section-head" data-reveal>
 		<div>
 			<h2 class="display display-lg">Latest writing</h2>
@@ -39,7 +39,7 @@ const monthYear = (date: string) =>
 	</header>
 
 	{lead && (
-		<article class="writing-lead card studio-writing" data-reveal>
+		<article class="writing-lead card" data-reveal>
 			<p class="entry-meta">
 				<span class="writing-badge">Latest</span>
 				<time datetime={lead.meta.date}>{monthYear(lead.meta.date)}</time>
@@ -60,59 +60,68 @@ const monthYear = (date: string) =>
 		</article>
 	)}
 
-	<div class="writing-grid">
-		{rest.map((post, i) => (
-			<article
-				class="writing-card card studio-writing"
-				data-reveal
-				data-reveal-delay={Math.min(i, 3) * 60}
-			>
-				<p class="entry-meta">
-					<time datetime={post.meta.date}>{monthYear(post.meta.date)}</time>
-				</p>
-				<h3 class="writing-card-title">
-					<a href={writingHref(post.path)}>{post.meta.title}</a>
-				</h3>
-				{post.meta.description && <p class="writing-card-desc">{post.meta.description}</p>}
-			</article>
-		))}
-	</div>
+	{rest.length > 0 && (
+		<div class="writing-grid">
+			{rest.map((post, i) => (
+				<article class="writing-card card" data-reveal data-reveal-delay={Math.min(i, 3) * 50}>
+					<p class="entry-meta">
+						<time datetime={post.meta.date}>{monthYear(post.meta.date)}</time>
+						{post.readingMinutes && <span>· {post.readingMinutes} min read</span>}
+					</p>
+					<h3 class="writing-card-title">
+						<a href={writingHref(post.path)}>{post.meta.title}</a>
+					</h3>
+					{post.meta.description && <p class="writing-card-desc">{post.meta.description}</p>}
+				</article>
+			))}
+		</div>
+	)}
 </section>
 
 <style>
-	.writing {
-		padding-block: clamp(3.5rem, 7vw, 5.5rem) clamp(4.5rem, 9vw, 7rem);
-	}
-
 	.entry-meta {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.4rem;
-		font-size: 0.8rem;
+		align-items: center;
+		gap: 0.45rem;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
 		font-weight: 500;
+		font-variant-numeric: tabular-nums;
 		color: var(--muted);
 	}
 
 	.writing-lead {
-		padding: clamp(1.5rem, 3vw, 2.5rem);
-		border-top: 2.5px solid var(--accent);
+		padding: clamp(1.5rem, 3vw, 2.25rem);
+		border-radius: var(--radius-lg);
+		border-top: 2px solid var(--accent);
 	}
 	.writing-badge {
-		padding: 0.14rem 0.5rem;
+		padding: 0.12rem 0.45rem;
+		border-radius: var(--radius-xs);
 		background: var(--accent-wash);
+		border: 1px solid var(--accent-line);
 		color: var(--accent);
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
 	}
 	.writing-lead-title {
-		max-width: 30ch;
-		margin-top: 0.6rem;
-		font-size: clamp(1.5rem, 2.8vw, 2rem);
-		font-weight: 600;
+		max-width: 32ch;
+		margin-top: 0.75rem;
+		font-family: var(--font-display);
+		font-size: clamp(1.45rem, 2.4vw, 2rem);
+		font-weight: 500;
+		font-optical-sizing: auto;
 		letter-spacing: -0.02em;
-		line-height: 1.2;
+		line-height: 1.18;
+		text-wrap: balance;
 	}
 	.writing-lead-title a,
 	.writing-card-title a {
+		display: inline-block;
+		min-height: 1.5rem;
 		color: var(--text);
 		text-decoration: none;
 		transition: color 0.2s ease;
@@ -126,7 +135,7 @@ const monthYear = (date: string) =>
 	.writing-lead-desc {
 		max-width: 62ch;
 		margin-top: 0.75rem;
-		font-size: 1.02rem;
+		font-size: 1rem;
 		line-height: 1.65;
 		color: var(--body);
 	}
@@ -138,17 +147,21 @@ const monthYear = (date: string) =>
 		display: grid;
 		gap: 1.25rem;
 		margin-top: 1.25rem;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
 	}
 	.writing-card {
-		padding: 1.5rem;
+		display: flex;
+		flex-direction: column;
+		padding: 1.4rem 1.5rem;
 	}
 	.writing-card-title {
-		margin-top: 0.5rem;
-		font-size: 1.15rem;
+		margin-top: 0.55rem;
+		font-family: var(--font-sans);
+		font-size: 1.125rem;
 		font-weight: 600;
 		letter-spacing: -0.015em;
-		line-height: 1.3;
+		line-height: 1.32;
+		text-wrap: balance;
 	}
 	.writing-card-desc {
 		margin-top: 0.5rem;

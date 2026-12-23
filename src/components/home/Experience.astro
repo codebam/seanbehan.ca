@@ -70,25 +70,26 @@ const { experience } = Astro.props;
 	.experience-row {
 		position: relative;
 		display: grid;
-		gap: 0.3rem 2rem;
-		margin-inline: -0.75rem;
-		padding: 1.15rem 0.75rem;
+		gap: 0.35rem 2rem;
+		margin-inline: 0;
+		padding: 1.1rem 0;
 		border-bottom: 1px solid var(--line);
-		border-radius: var(--radius-sm);
-		transition: background-color 0.22s ease;
-	}
-	@media (hover: hover) {
-		.experience-row:hover {
-			background-color: color-mix(in srgb, var(--surface-alt) 72%, transparent);
-		}
-		.experience-row:hover .experience-period::before {
-			background: var(--accent);
-			transform: scale(1.25);
-		}
+		transition: background-color 0.2s ease;
 	}
 	@media (width >= 48rem) {
 		.experience-row {
-			grid-template-columns: 11.5rem minmax(0, 1fr);
+			grid-template-columns: 12.5rem minmax(0, 1fr);
+			margin-inline: -0.75rem;
+			padding: 1.15rem 0.75rem;
+			border-radius: var(--radius-sm);
+		}
+		@media (hover: hover) {
+			.experience-row:hover {
+				background-color: var(--wash);
+			}
+			.experience-row:hover .experience-period::before {
+				background: var(--accent);
+			}
 		}
 	}
 	.experience-period {
@@ -96,23 +97,22 @@ const { experience } = Astro.props;
 		align-items: center;
 		gap: 0.55rem;
 		align-self: start;
-		padding-top: 0.12rem;
-		font-size: 0.85rem;
+		padding-top: 0.14rem;
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
 		font-weight: 500;
 		font-variant-numeric: tabular-nums;
 		color: var(--muted);
 		white-space: nowrap;
 	}
 	.experience-period::before {
-		width: 0.42rem;
-		height: 0.42rem;
+		width: 0.4rem;
+		height: 0.4rem;
 		flex-shrink: 0;
 		border-radius: 50%;
 		background: var(--line-strong);
 		content: '';
-		transition:
-			background-color 0.22s ease,
-			transform 0.22s var(--ease-out-soft);
+		transition: background-color 0.2s ease;
 	}
 	.experience-role {
 		font-size: 1.05rem;
@@ -122,13 +122,14 @@ const { experience } = Astro.props;
 		color: var(--text);
 	}
 	.experience-org {
-		color: var(--accent-warm);
+		font-weight: 500;
+		color: var(--accent);
 	}
 	.experience-note {
-		max-width: 70ch;
-		margin-top: 0.25rem;
+		max-width: 68ch;
+		margin-top: 0.3rem;
 		font-size: 0.95rem;
-		line-height: 1.6;
+		line-height: 1.62;
 		color: var(--body);
 	}
 </style>
