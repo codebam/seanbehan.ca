@@ -4,73 +4,187 @@ import SiblingMark from '../components/SiblingMark.astro';
 import { writingHref } from '../lib/site';
 ---
 
-<Base title="404" description="That page is not here." robots="noindex, nofollow">
-	<section class="panel shell not-found">
-		<div>
-			<p class="eyebrow">Error 404</p>
-			<h1 class="display display-xl mt-5 max-w-[18ch]">That page is not here.</h1>
-			<p class="mt-4 max-w-[50ch] text-[1.1rem] leading-[1.7] text-[var(--body)]">
-				The link may be old, or the page may never have existed.
-			</p>
-			<p class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-				<a href="/" class="btn">
-					Back home
-				</a>
-				<a href={writingHref('/posts')} class="link-quiet">
-					Read the writing
-					<SiblingMark href={writingHref('/posts')} />
-				</a>
-			</p>
+<Base title="404" description="That route is not registered." robots="noindex, nofollow">
+	<section class="panel control-grid-bg not-found-band">
+		<div class="shell not-found">
+			<div>
+				<p class="eyebrow">Error 404 // Route missing</p>
+				<h1 class="display display-xl mt-5 max-w-[18ch]">
+					That route is <em>not here.</em>
+				</h1>
+				<p class="mt-4 max-w-[50ch] text-[1.1rem] leading-[1.7] text-[var(--body)]">
+					The link may be old, moved across origins, or never registered in this graph.
+				</p>
+				<p class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+					<a href="/" class="btn">
+						Back to control plane
+					</a>
+					<a href={writingHref('/posts')} class="link-quiet">
+						Read the writing
+						<SiblingMark href={writingHref('/posts')} />
+					</a>
+				</p>
+			</div>
+
+			<!-- Token-native open-loop DAG schematic: adapts across Chalk light,
+			     Obsidian dark, and print with zero external image bytes. -->
+			<figure class="not-found-figure" aria-hidden="true">
+				<svg viewBox="0 0 380 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+					<rect
+						x="1"
+						y="1"
+						width="378"
+						height="238"
+						rx="6"
+						fill="var(--panel)"
+						stroke="var(--line)"
+					/>
+					<rect x="1" y="1" width="378" height="3" fill="var(--accent-signal)" />
+					<line x1="1" y1="36" x2="379" y2="36" stroke="var(--line)" />
+					<text
+						x="18"
+						y="23"
+						fill="var(--muted)"
+						font-family="monospace"
+						font-size="11"
+						font-weight="600"
+					>
+						ROUTER // RESOLVE_PATH
+					</text>
+					<text
+						x="306"
+						y="23"
+						fill="var(--accent)"
+						font-family="monospace"
+						font-size="11"
+						font-weight="700"
+					>
+						ERR 404
+					</text>
+
+					<path d="M 190 78 V 110 H 92 V 142" stroke="var(--line-strong)" stroke-width="1.5" />
+					<path
+						d="M 190 78 V 110 H 288 V 136"
+						stroke="var(--accent-signal)"
+						stroke-width="1.75"
+						stroke-dasharray="5 5"
+					/>
+
+					<rect
+						x="126"
+						y="52"
+						width="128"
+						height="32"
+						rx="4"
+						fill="var(--surface-alt)"
+						stroke="var(--line-strong)"
+					/>
+					<text
+						x="190"
+						y="72"
+						text-anchor="middle"
+						fill="var(--text)"
+						font-family="monospace"
+						font-size="11"
+					>
+						ENTRY_REQUEST
+					</text>
+
+					<rect
+						x="32"
+						y="142"
+						width="120"
+						height="40"
+						rx="4"
+						fill="var(--positive-wash)"
+						stroke="var(--positive-line)"
+					/>
+					<text
+						x="92"
+						y="160"
+						text-anchor="middle"
+						fill="var(--positive)"
+						font-family="monospace"
+						font-size="10"
+					>
+						200 OK
+					</text>
+					<text
+						x="92"
+						y="174"
+						text-anchor="middle"
+						fill="var(--text)"
+						font-family="monospace"
+						font-size="11"
+					>
+						/ · /posts
+					</text>
+
+					<rect
+						x="228"
+						y="142"
+						width="120"
+						height="40"
+						rx="4"
+						fill="var(--accent-wash)"
+						stroke="var(--accent-line)"
+						stroke-dasharray="4 3"
+					/>
+					<text
+						x="288"
+						y="160"
+						text-anchor="middle"
+						fill="var(--accent)"
+						font-family="monospace"
+						font-size="10"
+					>
+						UNRESOLVED
+					</text>
+					<text
+						x="288"
+						y="174"
+						text-anchor="middle"
+						fill="var(--text)"
+						font-family="monospace"
+						font-size="11"
+					>
+						target: null
+					</text>
+
+					<text x="18" y="218" fill="var(--muted)" font-family="monospace" font-size="10">
+						FALLBACK → RETURN TO / OR BROWSE /POSTS
+					</text>
+				</svg>
+			</figure>
 		</div>
-		<!-- The page with nothing to do gets the mark: an orbit that does not
-     close. Decorative, so no alt text and no caption — and it is only
-     shown once the copy no longer needs the whole column. -->
-		<figure class="not-found-figure" aria-hidden="true">
-			<picture>
-				<source
-					media="(prefers-color-scheme: dark)"
-					srcset="/img/brand/figure-404-dark.webp"
-					width="410"
-					height="300"
-				/>
-				<img
-					src="/img/brand/figure-404-light.webp"
-					alt=""
-					width="410"
-					height="300"
-					decoding="async"
-				/>
-			</picture>
-		</figure>
 	</section>
 </Base>
 
 <style>
+	.not-found-band {
+		border-bottom: 1px solid var(--line);
+	}
 	.not-found {
 		display: grid;
 		align-items: center;
 		gap: clamp(2rem, 5vw, 4rem);
-		min-height: 55vh;
+		min-height: 58vh;
 		padding-block: 5rem;
 	}
 	.not-found-figure {
-		display: none;
 		margin: 0;
+		max-width: 24rem;
 	}
-	.not-found-figure img {
+	.not-found-figure svg {
 		display: block;
 		width: 100%;
 		height: auto;
+		box-shadow: var(--shadow-md);
 		border-radius: var(--radius);
-		border: 1px solid var(--line);
-		box-shadow: var(--shadow-sm);
 	}
-	@media (width >= 64rem) {
+	@media (width >= 60rem) {
 		.not-found {
-			grid-template-columns: minmax(0, 1fr) 25.625rem;
-		}
-		.not-found-figure {
-			display: block;
+			grid-template-columns: minmax(0, 1fr) 24rem;
 		}
 	}
 </style>

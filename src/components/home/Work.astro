@@ -34,8 +34,11 @@ const metaLine = (project: FeaturedProject) =>
 <section id="work" class="section work shell">
 	<header class="section-head" data-reveal>
 		<div>
-			<h2 class="display display-lg">Selected work</h2>
-			<p class="section-sub">Open-source projects and shipped services.</p>
+			<p class="eyebrow">Shipped receipts</p>
+			<h2 class="display display-lg work-heading">
+				Selected <em>work.</em>
+			</h2>
+			<p class="section-sub">The control plane and the complex systems orchestrated with it.</p>
 		</div>
 		<a
 			href="https://github.com/codebam?tab=repositories"
@@ -126,6 +129,9 @@ const metaLine = (project: FeaturedProject) =>
 <style>
 	.work {
 		scroll-margin-top: 5rem;
+	}
+	.work-heading {
+		margin-top: 0.45rem;
 	}
 
 	.project-stack {

@@ -10,14 +10,19 @@ const projects = await withLiveStats(featuredProjects);
 ---
 
 <Base
-	title="Open-source projects"
-	description="Open-source projects by codebam in Rust, TypeScript, Wayland and Cloudflare Workers."
-	ogTitle="Open-source projects — codebam"
+	title="Shipped systems & projects"
+	description="Architecture receipts by codebam: declarative NixOS agent fleet, Artery & Vein (Blood Wayland), Viewport (Rust/Vulkan), Matrix Workers, and Cloudflare Workers."
+	ogTitle="Shipped systems — codebam"
 	canonical={`${SITES.codebam.url}/projects`}
 >
-	<Masthead label="Rust · TypeScript · Linux" meta={`${projects.length} featured`}>
-		<Fragment slot="title">Open-source projects</Fragment>
-		<p>Architecture notes and source for the systems I build in the open.</p>
+	<Masthead label="Control plane · Systems · Edge" meta={`${projects.length} receipts`}>
+		<Fragment slot="title">
+			Systems shipped by <em>the fleet.</em>
+		</Fragment>
+		<p>
+			Architecture notes, verification receipts, and source code for the agent control plane and the
+			open-source systems orchestrated with it.
+		</p>
 	</Masthead>
 	<Work projects={projects} />
 </Base>

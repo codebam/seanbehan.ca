@@ -149,11 +149,14 @@ const updated = post.meta.updated
 	<div class="read-progress" aria-hidden="true"></div>
 
 	<article class="panel">
-		<header class="post-masthead">
+		<header class="post-masthead control-grid-bg">
 			<div class="shell read-column">
 				<p class="post-kicker enter">
-					<a href="/posts">Writing</a>
-					<span>
+					<a href="/posts" class="post-kicker-home">
+						<span class="post-kicker-sq" aria-hidden="true"></span>
+						WRITING // ARCHIVE
+					</a>
+					<span class="post-kicker-meta">
 						<time datetime={post.meta.date}>{published}</time>
 						{post.readingMinutes && <> &middot; {post.readingMinutes} min read</>}
 					</span>
@@ -172,6 +175,7 @@ const updated = post.meta.updated
 							<a href="/about" rel="author">
 								{LEGAL_NAME}
 							</a>
+							<span class="post-author-role"> · Agentic Systems Architect</span>
 						</span>
 						{updated && (
 							<span class="post-updated">
@@ -324,29 +328,61 @@ const updated = post.meta.updated
 		margin-inline: auto;
 	}
 	.post-masthead {
+		position: relative;
 		padding-block: var(--pad-post-masthead);
 		border-bottom: 1px solid var(--line);
 	}
+	.post-masthead::after {
+		content: '';
+		position: absolute;
+		bottom: -1px;
+		left: 0;
+		width: min(12rem, 32vw);
+		height: 2px;
+		background: var(--accent-signal);
+	}
 	.post-kicker {
 		display: flex;
-		align-items: baseline;
+		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
+		padding-bottom: 0.85rem;
+		border-bottom: 1px solid var(--line);
 		font-family: var(--font-mono);
-		font-size: 0.78rem;
-		font-weight: 500;
+		font-size: 0.76rem;
+		font-weight: 600;
 		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.06em;
 		color: var(--muted);
 	}
-	.post-kicker a {
-		color: var(--accent);
+	.post-kicker-home {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--text);
 		text-decoration: none;
-		font-weight: 600;
 		transition: color 0.2s ease;
 	}
-	.post-kicker a:hover,
-	.post-kicker a:focus-visible {
-		color: var(--accent-hover);
+	.post-kicker-sq {
+		width: 0.48em;
+		height: 0.48em;
+		background: var(--accent-signal);
+		border-radius: 1px;
+	}
+	.post-kicker-home:hover,
+	.post-kicker-home:focus-visible {
+		color: var(--accent);
+	}
+	.post-kicker-meta {
+		padding: 0.16rem 0.5rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-xs);
+		background: var(--panel);
+		font-weight: 500;
+		letter-spacing: 0.02em;
+	}
+	.post-author-role {
+		color: var(--accent);
 	}
 	.article-title {
 		margin-top: clamp(1.5rem, 4vw, 2.5rem);

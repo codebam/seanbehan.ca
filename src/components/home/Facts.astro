@@ -1,18 +1,13 @@
 ---
 /**
- * The numbers, as a quiet strip under the hero.
+ * THE NUMBERS — verifiable receipts directly beneath the hero.
  *
- * Four plain figures on the page's own ground, separated by hairlines rather
- * than boxed into dashboard cards. The fourth cell is still a word, so it is
- * still spelled out rather than forced into the shape of the three counts.
- *
- * The three counts link to the source a hiring reader would check — the
- * résumé, the archive, the repository list — because a number without a
- * receipt is telemetry, and proof is the point of this strip. The fourth
- * cell is a word and links nowhere.
+ * Every figure links straight to the artifact that proves it: the résumé,
+ * the 45,000-test federation case study, the writing archive, and the GitHub
+ * repositories.
  */
 import type { FeaturedProject } from '../../lib/types';
-import { writingHref } from '../../lib/site';
+import { projectHref, writingHref } from '../../lib/site';
 import SiblingMark from '../SiblingMark.astro';
 
 interface Props {
@@ -22,43 +17,54 @@ interface Props {
 
 const { postCount, projects } = Astro.props;
 
-/** Stars across the featured repos, rounded down to a round number. */
 const starTotal = projects.reduce((sum, project) => sum + project.stars, 0);
 const starCount = starTotal >= 100 ? Math.floor(starTotal / 50) * 50 : starTotal;
 const starSuffix = starTotal >= 100 ? '+' : '';
 
 interface Fact {
+	code: string;
 	value: string;
 	label: string;
-	/** Where the figure's receipt lives; absent for the word cell. */
 	href?: string;
-	/** True when the receipt is off-origin (GitHub opens a tab). */
 	external?: boolean;
 }
 
 const facts: Fact[] = [
-	// The start year every dated entry sits after, rather than an elapsed
-	// count the document cannot trace back past May 2018.
 	{
+		code: '01',
 		value: '2018',
-		label: 'professional experience since',
+		label: 'shipping production systems since',
 		href: writingHref('/resume')
 	},
-	{ value: String(postCount), label: 'technical posts', href: writingHref('/posts') },
 	{
+		code: '02',
+		value: '45k+',
+		label: 'automated tests kept green',
+		href: projectHref('/projects/matrix-workers')
+	},
+	{
+		code: '03',
+		value: String(postCount),
+		label: 'technical posts & playbooks',
+		href: writingHref('/posts')
+	},
+	{
+		code: '04',
 		value: `${starCount}${starSuffix}`,
-		label: 'GitHub stars',
+		label: 'GitHub stars across open repos',
 		href: 'https://github.com/codebam?tab=repositories',
 		external: true
-	},
-	{ value: 'Rust', label: '+ TypeScript, Nix' }
+	}
 ];
 ---
 
-<section class="stats" aria-label="By the numbers">
+<section class="stats" aria-label="Verifiable receipts">
 	<div class="shell stats-grid">
 		{facts.map((fact, i) => (
-			<div data-reveal data-reveal-delay={i * 50}>
+			<div class="stat-cell" data-reveal data-reveal-delay={i * 45}>
+				<span class="stat-code" aria-hidden="true">
+					{fact.code}
+				</span>
 				{fact.href ? (
 					<a
 						class="stat-value stat-link"
@@ -80,8 +86,8 @@ const facts: Fact[] = [
 
 <style>
 	.stats {
-		background: var(--surface-alt);
-		border-block: 1px solid var(--line);
+		background: var(--panel);
+		border-bottom: 1px solid var(--line);
 	}
 	.stats-grid {
 		display: grid;
@@ -99,15 +105,25 @@ const facts: Fact[] = [
 			border-left: 1px solid var(--line);
 		}
 	}
+	.stat-code {
+		display: block;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.08em;
+		color: var(--accent);
+	}
 	.stat-value {
 		display: block;
+		margin-top: 0.25rem;
 		font-family: var(--font-display);
-		font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+		font-size: clamp(1.75rem, 2.7vw, 2.3rem);
 		font-weight: 500;
 		font-optical-sizing: auto;
 		font-variant-numeric: tabular-nums;
 		letter-spacing: -0.025em;
-		line-height: 1.1;
+		line-height: 1.08;
 		color: var(--text);
 		transition: color 0.2s ease;
 	}

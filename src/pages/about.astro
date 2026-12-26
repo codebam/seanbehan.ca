@@ -2,49 +2,45 @@
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
 import Availability from '../components/Availability.astro';
+import OrchestrationDiagram from '../components/OrchestrationDiagram.astro';
 import { LinkButton } from '@cloudflare/kumo/components/button';
-import { site, LEGAL_NAME, HANDLE, LINKEDIN_URL, writingHref } from '../lib/site';
+import { site, LEGAL_NAME, HANDLE, LINKEDIN_URL, writingHref, commerceHref } from '../lib/site';
 import SiblingMark from '../components/SiblingMark.astro';
 
 const notes = [
 	{
-		title: 'What I work on',
-		copy: 'My public work sits where application code meets infrastructure: Linux graphics (Wayland, Smithay, Vulkan), distributed edge systems (Cloudflare Workers, Durable Objects, Workflows, D1, R2), and declarative NixOS environments. I prefer small systems with explicit failure modes and source code a reader can inspect.'
+		title: 'What I architect',
+		copy: 'My work sits at the control plane of modern software engineering: declarative NixOS agent fleets, tiered model routing, MCP tool boundaries, Linux display servers (Artery in Blood, Viewport in Rust/Vulkan), and distributed Cloudflare Workers systems. I optimize for explicit specs, named failure modes, and inspectable source.'
 	},
 	{
-		title: 'Writing',
-		copy: 'The articles document things I have built, repaired or had to understand closely enough to explain. Technical posts include commands and examples that worked when published; meaningful later changes are recorded with an updated date.'
+		title: 'Writing & receipts',
+		copy: 'The articles document systems I have architected, broken, and verified closely enough to teach. Technical posts carry working commands and measured outputs; meaningful later changes get an updated date, and every page on this site also answers for agents via /llms.txt and /mcp.'
 	}
 ];
 
-/**
- * How the work is done, in three lines a hiring manager can read in five
- * seconds. Shared copy rather than site data: true on both origins, the way
- * the notes above are — a difference between the front doors belongs in
- * site.data.js, and this is not one.
- */
 const principles = [
 	{
-		title: 'Small systems, named failure modes',
-		copy: 'I prefer systems small enough to inspect end to end, with their failure modes named in the design rather than discovered in production.'
+		title: 'Spend on judgment, save on labor',
+		copy: 'Frontier models own architecture, invariants, and cross-family audits. Fast leaf agents fan out across isolated git worktrees sized to how the work divides — never capped arbitrarily, never trusted without a parent.'
 	},
 	{
-		title: 'Proof ships with the work',
-		copy: 'Tests, live deployments, and federation reports come with the code. A claim on this site has a receipt — the numbers on the home page link to where they are counted.'
+		title: 'Verification gates over hope',
+		copy: 'Agents write diffs quickly; deterministic oracles decide what ships. Every serious repo carries reproducible Nix builds, automated tests, live protocol checks, and Assisted-by provenance.'
 	},
 	{
-		title: 'Reproducible by default',
-		copy: 'Nix flakes and declarative configuration mean the environment builds the same way every time, on my machine and yours.'
+		title: 'Declarative fleets & split memory',
+		copy: 'Workstations, servers, secrets, and local inference live in Nix flakes. Canonical human specifications stay in Obsidian while high-frequency working memory and code indexes run in XERJ.'
 	}
 ];
 
 const destinations = [
 	{
-		label: 'GitHub projects and source code',
+		label: 'GitHub repositories & source code',
 		href: 'https://github.com/codebam',
 		external: true
 	},
-	{ label: 'Technical writing', href: writingHref('/posts'), external: false },
+	{ label: 'Technical writing & playbooks', href: writingHref('/posts'), external: false },
+	{ label: 'Agentic engineering advisory', href: commerceHref('/services'), external: false },
 	...(site.showResume
 		? [
 				{ label: 'Résumé and work history', href: '/resume', external: false },
@@ -54,14 +50,11 @@ const destinations = [
 	{ label: 'Contact', href: '/contact', external: false }
 ];
 
-/** Fixed rather than interpolated: the old line read "the developer behind
- *  ${site.name}", which said the same name twice on the hiring variant. This
- *  copy is true on both origins and names the place and the work. */
-const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stack developer in Ontario, Canada, building Rust, TypeScript, NixOS and Cloudflare Workers projects.`;
+const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — Agentic Systems Architect in Ontario, Canada, orchestrating multi-agent NixOS fleets, Blood/Rust Wayland compositors, and Cloudflare Workers.`;
 ---
 
 <Base title="About" description={ABOUT_DESCRIPTION} ogTitle={`About — ${site.name}`}>
-	<Masthead label={site.about.eyebrow} meta="Ontario / Canada">
+	<Masthead label={site.about.eyebrow} meta="Ontario / Canada · Depth 0">
 		<Fragment slot="title">{site.about.headline}</Fragment>
 		<div class="masthead-profile">
 			<picture>
@@ -70,10 +63,6 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 			</picture>
 			<p>{site.about.intro}</p>
 		</div>
-		{/* The About page is the other door a hiring reader comes through, so
-		    the status follows them here too. `availability` is null on the
-		    code-first variant, and the guard keeps its empty wrapper — and the
-		    margin that goes with it — out of the flow there. */}
 		{site.availability && (
 			<div class="masthead-availability">
 				<Availability availability={site.availability} />
@@ -85,12 +74,12 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 					View the résumé
 				</LinkButton>
 				<LinkButton
-					href={`mailto:${site.email}?subject=${encodeURIComponent('A role for Sean')}`}
+					href="/services"
 					variant="secondary"
 					size="lg"
 					className="flat-control site-secondary"
 				>
-					Email {site.email}
+					Advisory &amp; services
 				</LinkButton>
 				<a class="link-quiet" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
 					LinkedIn
@@ -107,16 +96,16 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 				</a>
 			</p>
 		)}
+		<Fragment slot="figure">
+			<OrchestrationDiagram variant={site.id === 'codebam' ? 'codebam' : 'seanbehan'} />
+		</Fragment>
 	</Masthead>
 
-	{/* The answer to "what is this person like to work with", first among the
-	    page's sections: three habits, not a values wall. It opens the page's
-	    panel/panel-alt alternation the way the notes used to open it. */}
 	<section class="section principles panel-alt">
 		<div class="shell">
 			<div class="section-heading" data-reveal>
-				<h2 class="display display-lg">How I work</h2>
-				<p>Three habits behind the work</p>
+				<h2 class="display display-lg">Operating principles</h2>
+				<p>How the fleet works</p>
 			</div>
 			<ol class="principles-grid">
 				{principles.map((principle, i) => (
@@ -207,6 +196,8 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 		display: grid;
 		gap: 0.75rem;
 		list-style: none;
+		margin: 0;
+		padding: 0;
 	}
 	.destination-list a {
 		display: flex;
@@ -243,9 +234,6 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 	.destination-list a:focus-visible .destination-arrow {
 		transform: translateX(3px);
 	}
-	/* The habits, as the material grid's grammar turned inside out: an index,
-	   a title, one sentence. Square corners and offset numerals keep it in the
-	   same family as the home page's study grid. */
 	.principles-grid {
 		display: grid;
 		gap: 1.25rem;
@@ -257,6 +245,7 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 		padding: 1.5rem;
 		background: var(--panel);
 		border: 1px solid var(--line);
+		border-top: 2px solid var(--line-strong);
 		border-radius: var(--radius);
 		box-shadow: var(--shadow-sm);
 	}
@@ -278,7 +267,7 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — senior full-stac
 	}
 	.principles-grid p {
 		margin-top: 0.5rem;
-		font-size: 1rem;
+		font-size: 0.98rem;
 		line-height: 1.65;
 		color: var(--body);
 	}

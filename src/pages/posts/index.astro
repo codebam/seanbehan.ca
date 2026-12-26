@@ -33,17 +33,17 @@ const tags = tagCounts(posts);
 
 <Base
 	title={searchable ? `Search: ${query}` : 'Writing'}
-	description="Posts on Linux, NixOS, Rust, and Cloudflare Workers."
+	description="Essays and playbooks on multi-agent orchestration, NixOS, Blood, Rust, Wayland, and Cloudflare Workers."
 	ogTitle={`Writing — ${site.name}`}
 	robots={query ? 'noindex, follow' : undefined}
 >
-	<Masthead label="Writing archive" meta={`${posts.length} published`}>
+	<Masthead label="Field dispatches · Writing archive" meta={`${posts.length} published`}>
 		<Fragment slot="title">
-			Writing from <em>underneath the stack.</em>
+			Writing from <em>the control plane.</em>
 		</Fragment>
 		<p>
-			Notes from whatever I am taking apart: Linux and NixOS, containers and systemd, Rust, and the
-			edge.{' '}
+			Architecture notes, multi-agent orchestration playbooks, and systems dissections across Linux,
+			NixOS, Blood, Rust, and Cloudflare Workers.{' '}
 			{tags.length > 0 && (
 				<a class="link-accent" href="/posts/tags">
 					Browse by tag{' '}

@@ -46,20 +46,21 @@ const seo = getSeoMeta(page, {
 >
 	<link slot="head" rel="alternate" type="text/markdown" href={`${Astro.url.pathname}.md`} />
 	<link slot="head" rel="alternate" type="application/json" href={`${Astro.url.pathname}.json`} />
-	<article class="panel pt-14 pb-20 md:pt-16">
-		<div class="shell">
-			<div class="page-shell">
-				<header class="enter border-b border-[var(--line)] pb-10">
-					<h1 class="display page-title" {...page.edit.title}>
+	<article class="panel">
+		<header class="page-head control-grid-bg">
+			<div class="shell">
+				<div class="page-shell">
+					<p class="eyebrow">Page // {site.name}</p>
+					<h1 class="display page-title mt-5" {...page.edit.title}>
 						{page.data.title}
 					</h1>
-				</header>
+				</div>
+			</div>
+		</header>
 
-				<div
-					class="enter prose mt-12 max-w-[68ch] text-[1.05rem]"
-					style="--enter-delay:60ms"
-					data-prose
-				>
+		<div class="shell py-14 md:py-16">
+			<div class="page-shell">
+				<div class="enter prose max-w-[68ch] text-[1.05rem]" style="--enter-delay:60ms" data-prose>
 					<PortableText
 						value={blocks}
 						components={{ block: Block, type: { code: Code, image: Image } }}
@@ -75,6 +76,20 @@ const seo = getSeoMeta(page, {
 </Base>
 
 <style>
+	.page-head {
+		position: relative;
+		padding-block: var(--pad-masthead);
+		border-bottom: 1px solid var(--line);
+	}
+	.page-head::after {
+		content: '';
+		position: absolute;
+		bottom: -1px;
+		left: 0;
+		width: min(12rem, 32vw);
+		height: 2px;
+		background: var(--accent-signal);
+	}
 	.page-shell {
 		max-width: 48rem;
 		margin-inline: auto;

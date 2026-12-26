@@ -26,8 +26,13 @@ const monthYear = (date: string) =>
 <section class="writing section shell">
 	<header class="section-head" data-reveal>
 		<div>
-			<h2 class="display display-lg">Latest writing</h2>
-			<p class="section-sub">Notes from whatever I am taking apart.</p>
+			<p class="eyebrow">Field notes</p>
+			<h2 class="display display-lg writing-heading">
+				Latest <em>writing.</em>
+			</h2>
+			<p class="section-sub">
+				Architecture notes, orchestration playbooks, and systems dissections.
+			</p>
 		</div>
 		<a href={writingHref('/posts')} class="link-accent">
 			All {total} posts{' '}
@@ -79,6 +84,9 @@ const monthYear = (date: string) =>
 </section>
 
 <style>
+	.writing-heading {
+		margin-top: 0.45rem;
+	}
 	.entry-meta {
 		display: flex;
 		flex-wrap: wrap;

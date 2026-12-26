@@ -6,10 +6,14 @@ import { featuredProjects } from '../../lib/projects';
 import { commerceHref } from '../../lib/site';
 import { SITES } from '../../lib/site.data.js';
 
-// The case study moved from the old product name to its descriptive title,
-// and the service itself was retired with no paying customers: both old URLs
-// now land on the portfolio rather than on a 404 or a dead dashboard.
-if (Astro.params.slug === 'codebam-stream' || Astro.params.slug === 'stream')
+// Retired project case studies redirect cleanly to the portfolio index so
+// old bookmarks and backlinks never land on a dead 404.
+if (
+	Astro.params.slug === 'codebam-stream' ||
+	Astro.params.slug === 'stream' ||
+	Astro.params.slug === 'tux-robot' ||
+	Astro.params.slug === 'pastebin-r2'
+)
 	return Astro.redirect('/projects', 301);
 
 const project = featuredProjects.find((candidate) => candidate.slug === Astro.params.slug);
@@ -43,21 +47,23 @@ const schema = JSON.stringify({
 	image={`/og/${project.slug}.png`}
 >
 	<script slot="head" type="application/ld+json" is:inline set:html={schema}></script>
-	<article class="panel pt-14 pb-20 md:pt-16 md:pb-24">
-		<div class="shell case-shell">
-			<p class="enter eyebrow">
-				{project.language} · {project.since}
-			</p>
-			<h1 class="display display-xl mt-5">{project.title}</h1>
-			<p class="enter mt-7 max-w-[58ch] text-[1.15rem] leading-[1.7] text-[var(--body)]">
-				{project.description}
-			</p>
+	<article class="panel">
+		<header class="case-hero control-grid-bg">
+			<div class="shell case-shell">
+				<p class="enter case-kicker">
+					<span class="case-kicker-left">
+						<span class="case-kicker-sq" aria-hidden="true"></span>
+						CASE STUDY // {project.language.toUpperCase()}
+					</span>
+					<span class="case-kicker-meta">SINCE {project.since}</span>
+				</p>
+				<h1 class="display display-xl mt-6">{project.title}</h1>
+				<p class="enter mt-6 max-w-[58ch] text-[1.15rem] leading-[1.7] text-[var(--body)]">
+					{project.description}
+				</p>
 
-			<p class="enter mt-8 flex flex-wrap items-center gap-6" style="--enter-delay:100ms">
-				{
-					// The source is the point of a case study, so it keeps the primary
-					// button; where there is none, the running service is.
-					source ? (
+				<p class="enter mt-8 flex flex-wrap items-center gap-6" style="--enter-delay:100ms">
+					{source ? (
 						<a class="btn" href={source}>
 							View source
 						</a>
@@ -67,19 +73,17 @@ const schema = JSON.stringify({
 								{project.homepageLabel}
 							</a>
 						)
-					)
-				}
-				{source && project.homepage && (
-					<a class="link-quiet" href={project.homepage}>
-						{project.homepageLabel}
-					</a>
-				)}
-			</p>
+					)}
+					{source && project.homepage && (
+						<a class="link-quiet" href={project.homepage}>
+							{project.homepageLabel}
+						</a>
+					)}
+				</p>
+			</div>
+		</header>
 
-			{/* The caption carries the description, so the img is presentational
-			    here: a screen reader gets the figcaption once, not alt plus
-			    caption. The panel is the inner div so the caption sits on the
-			    page ground. */}
+		<div class="shell case-shell case-content">
 			<figure class="project-figure enter" style="--enter-delay:140ms">
 				<div class="project-mockup">
 					<Image
@@ -127,14 +131,17 @@ const schema = JSON.stringify({
 			</p>
 
 			<section class="case-cta" aria-labelledby="case-cta-heading">
-				<p class="eyebrow">Need something like this?</p>
+				<p class="eyebrow">Want this level of leverage?</p>
 				<h2 class="display display-lg" id="case-cta-heading">
-					Let&rsquo;s scope it.
+					Let&rsquo;s architect it.
 				</h2>
-				<p class="case-cta-copy">Custom websites and Telegram bots, quoted by email.</p>
+				<p class="case-cta-copy">
+					Multi-agent orchestration workflows, MCP &amp; memory infrastructure, deterministic
+					verification gates, and production builds — scoped directly by email.
+				</p>
 				<p class="case-cta-actions">
 					<a class="btn" href={commerceHref('/services')}>
-						See services
+						Explore advisory
 						<SiblingMark href={commerceHref('/services')} />
 					</a>
 					<a class="link-quiet" href="/contact">
@@ -150,8 +157,57 @@ const schema = JSON.stringify({
 	.case-shell {
 		max-width: 54rem;
 	}
+	.case-hero {
+		position: relative;
+		padding-block: clamp(2.5rem, 5vw, 4rem);
+		border-bottom: 1px solid var(--line);
+	}
+	.case-hero::after {
+		content: '';
+		position: absolute;
+		bottom: -1px;
+		left: 0;
+		width: min(12rem, 32vw);
+		height: 2px;
+		background: var(--accent-signal);
+	}
+	.case-kicker {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-bottom: 0.85rem;
+		border-bottom: 1px solid var(--line);
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		color: var(--text);
+	}
+	.case-kicker-left {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.case-kicker-sq {
+		width: 0.48em;
+		height: 0.48em;
+		background: var(--accent-signal);
+		border-radius: 1px;
+	}
+	.case-kicker-meta {
+		padding: 0.16rem 0.5rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-xs);
+		background: var(--panel);
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+	.case-content {
+		padding-block: clamp(2rem, 4.5vw, 3.25rem) clamp(4rem, 7vw, 5.5rem);
+	}
 	.project-figure {
-		margin-top: clamp(2.5rem, 6vw, 4rem);
+		margin-top: 0;
 	}
 	/* The caption is what makes it a figure rather than decoration. */
 	.project-figure figcaption {

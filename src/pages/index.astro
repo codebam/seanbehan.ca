@@ -1,20 +1,22 @@
 ---
 /**
- * Home: a clear front door.
+ * Home: Control-Plane Editorial front door.
  *
- * A two-column hero states who this is, what they build and how to reach them,
- * with a material-study grid and availability beside it. On the hiring front
- * door (seanbehan.ca), facts, selected work and work history lead ahead of
- * writing and secondary contract offers; on the handle-first variant
- * (codebam.ca), selected work leads directly into facts and writing.
+ * A two-column hero puts the provocative positioning and dual conversion paths
+ * (hiring + advisory) beside a live-feeling multi-agent topology schematic and
+ * availability bar. Below the fold: verifiable receipts strip, the 3-pillar
+ * orchestration doctrine, selected work (starting with the fleet itself), work
+ * history, latest writing, advisory offer, and newsletter.
  */
 import Base from '../layouts/Base.astro';
 import Facts from '../components/home/Facts.astro';
+import Doctrine from '../components/home/Doctrine.astro';
 import Work from '../components/home/Work.astro';
 import Experience from '../components/home/Experience.astro';
 import Writing from '../components/home/Writing.astro';
 import Newsletter from '../components/Newsletter.astro';
 import Availability from '../components/Availability.astro';
+import OrchestrationDiagram from '../components/OrchestrationDiagram.astro';
 import { LinkButton } from '@cloudflare/kumo/components/button';
 import { getPosts } from '../lib/posts';
 import { withLiveStats } from '../lib/github';
@@ -30,23 +32,10 @@ const [{ posts, cacheHint }, projects] = await Promise.all([
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 
 const intro = site.intro;
-
-/**
- * The home page leads with the newest posts outright — a "Latest writing"
- * section must not show older cards while newer posts exist, however short.
- * Reading length never gates the six cards.
- */
 const HOME_POSTS = 6;
 const latest = posts.slice(0, HOME_POSTS);
-
-/** B1: the services block belongs to the legal-name front door. */
 const commercial = site.id === 'seanbehan';
 
-/**
- * The lead's primary button comes from the variant's own table. Whichever
- * action is not the button stays in the quiet row below it, so "Read the
- * writing" is demoted on the hiring origin rather than lost.
- */
 const primary = site.primaryAction;
 const primaryIsWriting = primary.via === 'writing' && primary.href === '/posts';
 const quietLinks: { label: string; href: string; newTab: boolean }[] = [
@@ -61,86 +50,98 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 
 <Base>
 	<div class="front-page">
-		<section class="hero">
-			<div class="shell hero-inner">
-				<div>
-					<p class="eyebrow hero-eyebrow hero-fade" style="--hero-delay:20ms">
-						{site.eyebrow}
-					</p>
-					<p class="hero-byline hero-fade" style="--hero-delay:50ms">
-						{site.byline}
-					</p>
-					<h1 class="display display-xl hero-title hero-rise">
-						{site.headline.before}
-						<em>{site.headline.emphasis}</em>
-						{site.headline.after}
-					</h1>
-					<p class="hero-lead hero-fade" style="--hero-delay:90ms">
-						{intro}
-					</p>
-
-					<div class="hero-actions hero-fade" style="--hero-delay:140ms">
-						<LinkButton
-							href={linkHref(primary)}
-							variant="primary"
-							size="lg"
-							className="flat-control site-cta"
-						>
-							{primary.label}
-							<SiblingMark href={linkHref(primary)} />
-						</LinkButton>
-						{quietLinks.map((link) => (
-							<a
-								href={link.href}
-								class="link-quiet"
-								target={link.newTab ? '_blank' : undefined}
-								rel={link.newTab ? 'noopener noreferrer' : undefined}
-							>
-								{link.label}
-								{link.href.startsWith('http') && (
-									<SiblingMark href={link.href} newTab={link.newTab} />
-								)}
-							</a>
-						))}
-					</div>
+		<section class="hero control-grid-bg">
+			<div class="shell">
+				<div class="hero-rail hero-fade" style="--hero-delay:10ms">
+					<p class="eyebrow hero-eyebrow">{site.eyebrow}</p>
+					<p class="hero-byline">{site.byline}</p>
 				</div>
 
-				<div class="hero-aside">
-					<div class="material-grid" role="group" aria-label="Materials and systems I work with">
-						{/* One list with the hiring variant's social card
-						    (lib/materials.ts) — the grid and the card cannot
-						    drift apart because there is nothing left to drift. */}
-						{MATERIALS.map((material, i) => (
-							<div>
-								<span>{String(i + 1).padStart(2, '0')}</span>
-								<strong>{material.name}</strong>
-								<small>{material.use}</small>
-							</div>
-						))}
-					</div>
-					{site.availability && (
-						<div class="hero-fade" style="--hero-delay:240ms">
-							<Availability availability={site.availability} />
+				<div class="hero-inner">
+					<div class="hero-copy">
+						<h1 class="display display-xl hero-title hero-rise">
+							{site.headline.before}
+							<em>{site.headline.emphasis}</em>
+							{site.headline.after}
+						</h1>
+						<p class="hero-lead hero-fade" style="--hero-delay:80ms">
+							{intro}
+						</p>
+
+						<div class="hero-actions hero-fade" style="--hero-delay:130ms">
+							<LinkButton
+								href={linkHref(primary)}
+								variant="primary"
+								size="lg"
+								className="flat-control site-cta"
+							>
+								{primary.label}
+								<SiblingMark href={linkHref(primary)} />
+							</LinkButton>
+							{commercial && (
+								<LinkButton
+									href="/services"
+									variant="secondary"
+									size="lg"
+									className="flat-control site-secondary"
+								>
+									Advisory &amp; services
+								</LinkButton>
+							)}
 						</div>
-					)}
+
+						<div class="hero-receipts hero-fade" style="--hero-delay:170ms">
+							{quietLinks.map((link) => (
+								<a
+									href={link.href}
+									class="link-quiet"
+									target={link.newTab ? '_blank' : undefined}
+									rel={link.newTab ? 'noopener noreferrer' : undefined}
+								>
+									{link.label}
+									{link.href.startsWith('http') && (
+										<SiblingMark href={link.href} newTab={link.newTab} />
+									)}
+								</a>
+							))}
+						</div>
+
+						<div
+							class="pillar-strip hero-fade"
+							style="--hero-delay:210ms"
+							role="group"
+							aria-label="Core engineering disciplines"
+						>
+							{MATERIALS.map((material, i) => (
+								<div class="pillar-cell">
+									<span>{String(i + 1).padStart(2, '0')}</span>
+									<strong>{material.name}</strong>
+									<small>{material.use}</small>
+								</div>
+							))}
+						</div>
+					</div>
+
+					<div class="hero-aside hero-fade" style="--hero-delay:150ms">
+						<OrchestrationDiagram variant={site.id === 'codebam' ? 'codebam' : 'seanbehan'} />
+						{site.availability && <Availability availability={site.availability} />}
+					</div>
 				</div>
 			</div>
 		</section>
 
-		{/* The lead block — numbers or work, per the variant — follows the hero
-		    outright, as DESIGN.md §3.3 describes: proof on the first screen, not
-		    a screen of padding. On the hiring variant, work history sits directly
-		    below Selected work, ahead of writing and the secondary services offer. */}
 		{site.leadWith === 'work' ? (
-			<Work projects={projects} />
+			<>
+				<Work projects={projects} />
+				<Facts postCount={posts.length} projects={projects} />
+				<Doctrine />
+			</>
 		) : (
-			<Facts postCount={posts.length} projects={projects} />
-		)}
-
-		{site.leadWith === 'work' ? (
-			<Facts postCount={posts.length} projects={projects} />
-		) : (
-			<Work projects={projects} />
+			<>
+				<Facts postCount={posts.length} projects={projects} />
+				<Doctrine />
+				<Work projects={projects} />
+			</>
 		)}
 
 		{site.experience && <Experience experience={site.experience} />}
@@ -151,34 +152,58 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 			<section class="section shell offers" aria-labelledby="offers-heading">
 				<div class="section-head" data-reveal>
 					<div>
-						<h2 class="display display-lg" id="offers-heading">
-							Contract &amp; independent work
+						<p class="eyebrow">Advisory &amp; engagements</p>
+						<h2 class="display display-lg offer-section-title" id="offers-heading">
+							Agentic engineering, <em>built for production.</em>
 						</h2>
-						<p class="section-sub">Small, scoped engagements.</p>
 					</div>
+					<p>Scoped directly with Sean</p>
 				</div>
 				<div class="offer-grid">
 					<article class="card offer-card" data-reveal>
 						<div class="offer-main">
 							<p class="eyebrow">Services</p>
-							<h3 class="offer-title">Websites and Telegram bots.</h3>
+							<h3 class="offer-title">
+								Multi-agent workflows, MCP infrastructure, and deterministic verification gates.
+							</h3>
 							<p class="offer-copy">
-								Scoped per project and quoted by email — you work directly with the developer.
+								For engineering teams and founders moving past ad-hoc chat prompts: tiered model
+								routing, parallel worktree pipelines, tool/memory guardrails, and high-velocity
+								architecture builds — quoted directly by email.
 							</p>
+							<ul class="offer-tags">
+								<li>
+									<span class="tag tag-lang">Orchestration</span>
+								</li>
+								<li>
+									<span class="tag">MCP &amp; Memory</span>
+								</li>
+								<li>
+									<span class="tag">Nix &amp; Eval Gates</span>
+								</li>
+								<li>
+									<span class="tag">Edge &amp; Systems Builds</span>
+								</li>
+							</ul>
 						</div>
-						<a class="link-accent offer-action" href="/services">
-							See services{' '}
-							<span class="arrow" aria-hidden="true">
-								&rarr;
-							</span>
-						</a>
+						<div class="offer-actions">
+							<LinkButton
+								href="/services"
+								variant="primary"
+								size="lg"
+								className="flat-control site-cta"
+							>
+								Explore advisory
+							</LinkButton>
+							<a class="link-quiet" href="/contact">
+								Start a conversation
+							</a>
+						</div>
 					</article>
 				</div>
 			</section>
 		)}
 
-		{/* The home page's one ask, after the writing has shown what arriving in
-		    the inbox would look like. The footer form is for every other page. */}
 		<Newsletter />
 	</div>
 </Base>
@@ -190,40 +215,68 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 
 	.hero {
 		position: relative;
-		padding-block: var(--pad-hero);
+		padding-block: clamp(1.75rem, 3.8vw, 3.25rem) clamp(2.5rem, 4.5vw, 4rem);
+		border-bottom: 1px solid var(--line);
 	}
+	.hero::after {
+		content: '';
+		position: absolute;
+		bottom: -1px;
+		left: 0;
+		width: min(14rem, 36vw);
+		height: 2px;
+		background: var(--accent-signal);
+	}
+
+	.hero-rail {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem 1.25rem;
+		padding-bottom: 0.95rem;
+		margin-bottom: clamp(1.5rem, 3.2vw, 2.35rem);
+		border-bottom: 1px solid var(--line);
+	}
+	.hero-eyebrow {
+		color: var(--text);
+		text-wrap: balance;
+	}
+	.hero-eyebrow::before {
+		background: var(--accent-signal);
+	}
+	.hero-byline {
+		padding: 0.16rem 0.55rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-xs);
+		background: var(--panel);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 500;
+		color: var(--muted);
+	}
+
 	.hero-inner {
 		display: grid;
-		gap: clamp(2rem, 4.5vw, 3.75rem);
+		gap: clamp(2rem, 4vw, 3.25rem);
 	}
-	@media (width >= 60rem) {
+	@media (width >= 62rem) {
 		.hero-inner {
-			grid-template-columns: minmax(0, 1.56fr) minmax(19rem, 1fr);
+			grid-template-columns: minmax(0, 1.22fr) minmax(22rem, 0.98fr);
 			align-items: start;
 		}
 	}
 
-	.hero-eyebrow {
-		color: var(--accent);
-		text-wrap: balance;
-	}
-	.hero-byline {
-		margin-top: 0.4rem;
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		color: var(--muted);
-	}
 	.hero-title {
-		max-width: 17ch;
-		margin-top: 0.9rem;
-		font-size: clamp(2.25rem, 4.8vw, 4.15rem);
+		max-width: 16ch;
+		font-size: clamp(2.4rem, 4.9vw, 4.3rem);
 		font-weight: 400;
-		line-height: 1.06;
+		line-height: 1.03;
 	}
 	.hero-lead {
-		max-width: 56ch;
-		margin-top: clamp(1.1rem, 2.5vw, 1.5rem);
-		font-size: clamp(1.02rem, 1.3vw, 1.15rem);
+		max-width: 55ch;
+		margin-top: clamp(1.1rem, 2.4vw, 1.55rem);
+		font-size: clamp(1.03rem, 1.3vw, 1.16rem);
 		line-height: 1.65;
 		color: var(--body);
 	}
@@ -231,8 +284,59 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.75rem 1.1rem;
-		margin-top: clamp(1.5rem, 3.2vw, 2.15rem);
+		gap: 0.75rem 0.9rem;
+		margin-top: clamp(1.4rem, 2.8vw, 2rem);
+	}
+	.hero-receipts {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.65rem 1.25rem;
+		margin-top: 1.15rem;
+		font-size: 0.92rem;
+	}
+
+	.pillar-strip {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.65rem;
+		margin-top: clamp(1.65rem, 3vw, 2.25rem);
+	}
+	@media (width >= 40rem) {
+		.pillar-strip {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+	.pillar-cell {
+		display: flex;
+		flex-direction: column;
+		padding: 0.75rem 0.85rem;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-sm);
+		box-shadow: var(--shadow-sm);
+	}
+	.pillar-cell span {
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		color: var(--accent);
+	}
+	.pillar-cell strong {
+		margin-top: 0.3rem;
+		font-family: var(--font-sans);
+		font-size: 0.92rem;
+		font-weight: 600;
+		letter-spacing: -0.015em;
+		color: var(--text);
+	}
+	.pillar-cell small {
+		margin-top: 0.16rem;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		line-height: 1.35;
+		color: var(--muted);
 	}
 
 	.hero-aside {
@@ -240,75 +344,19 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 		flex-direction: column;
 		gap: 0.9rem;
 	}
-	@media (width < 60rem) {
+	@media (width < 62rem) {
 		.hero-aside {
 			width: 100%;
-			max-width: 34rem;
-		}
-	}
-
-	.material-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		grid-auto-rows: 1fr;
-		gap: 0.75rem;
-	}
-	.material-grid > * {
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-		min-height: 7rem;
-		padding: 1rem 1.15rem;
-		background: var(--panel);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		box-shadow: var(--shadow-sm);
-		transition:
-			border-color 0.2s ease,
-			box-shadow 0.2s ease;
-	}
-	@media (hover: hover) {
-		.material-grid > *:hover {
-			border-color: var(--accent-line);
-			box-shadow: var(--shadow-md);
-		}
-	}
-	.material-grid span {
-		display: block;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		font-weight: 600;
-		font-variant-numeric: tabular-nums;
-		color: var(--accent);
-	}
-	.material-grid strong {
-		display: block;
-		margin-top: 0.75rem;
-		font-family: var(--font-display);
-		font-size: 1.3rem;
-		font-weight: 500;
-		font-optical-sizing: auto;
-		line-height: 1.15;
-		letter-spacing: -0.015em;
-		color: var(--text);
-	}
-	.material-grid small {
-		display: block;
-		margin-top: 0.3rem;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		line-height: 1.35;
-		color: var(--muted);
-	}
-	@media (width < 22rem) {
-		.material-grid {
-			grid-template-columns: 1fr;
+			max-width: 38rem;
 		}
 	}
 
 	.offers {
 		scroll-margin-top: 5rem;
 		padding-top: 0;
+	}
+	.offer-section-title {
+		margin-top: 0.45rem;
 	}
 	.offer-grid {
 		display: grid;
@@ -319,22 +367,23 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 1.25rem;
-		padding: clamp(1.5rem, 3vw, 2.25rem);
+		gap: 1.5rem;
+		padding: clamp(1.65rem, 3.2vw, 2.4rem);
 		border-radius: var(--radius-lg);
+		border-left: 3px solid var(--accent-signal);
 	}
-	@media (width >= 48rem) {
+	@media (width >= 52rem) {
 		.offer-card {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) auto;
-			align-items: end;
-			gap: 1rem 2.5rem;
+			align-items: center;
+			gap: 1.5rem 2.75rem;
 		}
 	}
 	.offer-title {
-		margin-top: 0.5rem;
+		margin-top: 0.55rem;
 		font-family: var(--font-display);
-		font-size: clamp(1.35rem, 2vw, 1.65rem);
+		font-size: clamp(1.38rem, 2.1vw, 1.72rem);
 		font-weight: 500;
 		font-optical-sizing: auto;
 		letter-spacing: -0.02em;
@@ -342,29 +391,30 @@ const quietLinks: { label: string; href: string; newTab: boolean }[] = [
 		color: var(--text);
 	}
 	.offer-copy {
-		max-width: 58ch;
-		margin-top: 0.55rem;
+		max-width: 60ch;
+		margin-top: 0.6rem;
 		font-size: 1rem;
-		line-height: 1.62;
+		line-height: 1.65;
 		color: var(--body);
 	}
-	.offer-action {
+	.offer-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		list-style: none;
+		margin: 1.1rem 0 0;
+		padding: 0;
+	}
+	.offer-actions {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.85rem;
 		white-space: nowrap;
 	}
-
-	@media (width < 32rem) {
-		.hero {
-			padding-block: 2rem 2.25rem;
-		}
-		.hero-inner {
-			gap: 1.5rem;
-		}
-		.material-grid {
-			gap: 0.6rem;
-		}
-		.material-grid > * {
-			min-height: 6.5rem;
-			padding: 0.9rem 0.95rem;
+	@media (width >= 52rem) {
+		.offer-actions {
+			align-items: flex-end;
 		}
 	}
 </style>
