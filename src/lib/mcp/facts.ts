@@ -16,16 +16,18 @@ import { HANDLE, LEGAL_NAME, LINKEDIN_URL, SITES, yearsBuilding } from '../site'
 
 /** Mirrors `knowsAbout` in astro.config.mjs; update both together. */
 const SKILLS = [
-	'TypeScript',
-	'Rust',
+	'Multi-Agent Orchestration',
+	'Agentic Systems Architecture',
+	'Model Routing & Verification Gates',
+	'Model Context Protocol (MCP)',
 	'NixOS',
+	'Rust',
+	'Blood',
+	'TypeScript',
 	'Cloudflare Workers',
-	'Durable Objects',
-	'Cloudflare Workflows',
 	'Wayland',
 	'Vulkan',
-	'Linux',
-	'Serverless architecture'
+	'Linux'
 ];
 
 /** The links an agent should quote, not discover by guessing hostnames. */
@@ -37,7 +39,7 @@ export function personFacts() {
 	return {
 		name: LEGAL_NAME,
 		handle: HANDLE,
-		role: 'Senior full-stack developer',
+		role: writing.jobTitle,
 		location: 'Ontario, Canada',
 		description: writing.description,
 		availability: writing.availability,

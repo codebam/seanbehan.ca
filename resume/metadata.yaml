@@ -21,15 +21,15 @@ titleTracking: 2                # % letter-spacing, section titles
 subtitleTracking: 0             # 0 prevents PDF text extractors from splitting small tracked letters
 
 # ---------- colour palette (HTML hex, no leading #) ----------
-# The Zine skin keeps the PDF on white paper so it remains inexpensive to
-# print. The cobalt accent is dark enough for small text on white; ink and
-# muted values are the screen palette's paper counterparts.
+# Control-Plane Editorial keeps the PDF on crisp white paper so it remains
+# inexpensive to print. Signal Vermilion (#C1350E) clears WCAG AA on white;
+# ink and muted values match the screen palette's Architectural Chalk ground.
 # src/styles/app.css is the source of truth; change both together.
-accentcolor: 0B50DC     # cobalt accent: rules, section titles, company names
-inkcolor: 141414
-mutedcolor: 4A463D      # dates, contact line
-rulecolor: CFC7BB
-linkcolor: 315DC5
+accentcolor: "C1350E"   # signal vermilion accent: rules, section titles, company names
+inkcolor: "111216"
+mutedcolor: "4D515E"    # dates, contact line
+rulecolor: "D6D3C9"
+linkcolor: "9E2909"
 
 # ---------- behaviour ----------
 links: true             # clickable, colourised links

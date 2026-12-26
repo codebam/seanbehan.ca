@@ -31,87 +31,74 @@ const seanbehan = {
 	id: 'seanbehan',
 	url: 'https://seanbehan.ca',
 	name: 'Sean Behan',
-	title: 'Sean Behan — Senior full-stack developer',
-	jobTitle: 'Senior full-stack & systems engineer',
-	eyebrow: 'Senior full-stack & systems engineer · Linux',
-	byline: 'Sean Behan · Ontario, Canada',
+	title: 'Sean Behan — Agentic Systems Architect & Principal Engineer',
+	jobTitle: 'Agentic Systems Architect & Principal Engineer',
+	eyebrow: 'Agentic Systems Architect · Principal Engineer',
+	byline: 'Sean Behan · Ontario, Canada · Depth 0',
 	headline: {
-		before: 'I build software that lives ',
-		emphasis: 'close to the metal',
-		after: ' and ships to the edge.'
+		before: "I don't write code anymore. I ",
+		emphasis: 'orchestrate agents',
+		after: ' that orchestrate agents.'
 	},
 	intro:
-		'Full-stack and systems engineer since 2018. I daily-drive NixOS, write Rust and TypeScript, and ship open-source Linux graphics and Cloudflare Workers systems.',
+		'Systems engineer since 2018. I design the specifications, model-routing topologies, declarative NixOS agent fleets, and deterministic verification gates that ship Wayland compositors, federated edge runtimes, and production infrastructure.',
 	writingLinkLabel: 'Read the writing',
 	email: 'sean@seanbehan.ca',
 	newsletter: {
 		...NEWSLETTER,
-		eyebrow: 'Email updates',
-		heading: 'New posts, in your inbox.',
-		blurb: 'Occasional notes on new writing and releases. No spam.',
-		shortBlurb: 'Occasional notes from Sean. Unsubscribe any time.'
+		eyebrow: 'Field dispatches',
+		heading: 'Architecture notes, in your inbox.',
+		blurb:
+			'Dispatches on multi-agent orchestration, verification gates, NixOS, and shipped systems.',
+		shortBlurb: 'Occasional engineering dispatches from Sean. Unsubscribe any time.'
 	},
-	// The two lines below are the ones a hiring reader meets before the page:
-	// Google's snippet, the social card, the footer and /llms.txt all quote
-	// them. Both name the place and the status, because a recruiter filtering
-	// for "Toronto" or "open to work" has nothing else on the first screen to
-	// read — and the stack keywords live in the description rather than the
-	// card, where there is room for them.
+	// The two lines below are the ones a hiring manager or advisory client meets
+	// before the page: Google's snippet, the social card, the footer and
+	// /llms.txt all quote them. Kept strictly within the 160-char snippet budget.
 	description:
-		'Senior full-stack and systems engineer in Ontario. TypeScript, Rust, Cloudflare Workers, Wayland/Vulkan, NixOS. Open to full-time roles, remote or GTA hybrid.',
+		'Agentic systems architect & principal engineer in Ontario. Multi-agent orchestration, NixOS fleets, Rust/Blood Wayland, Cloudflare Workers. Hiring & advisory.',
 	ogTitle: 'Sean Behan',
-	// Kept near the length of the line it replaces: this string is the
-	// social card's tagline, set at 26px beside the host on a 1200px card.
-	ogDescription: 'Senior full-stack developer · Ontario, Canada · Open to work.',
+	// Kept concise for the 1200x630 social card footer bar.
+	ogDescription: 'Agentic Systems Architect · Ontario, Canada · Roles & Advisory.',
 	leadWith: 'facts',
 	showResume: true,
 	availability: {
-		label: 'Open to work',
-		detail: 'Senior Full-Stack or Systems · remote or GTA hybrid',
-		// The status box says what is open; this says what is in flight, so
-		// a reader sees momentum and not only availability. Matrix Workers
-		// is offline now — cost ended the run at 1,000 federated servers —
-		// so the line records what it reached and keeps Viewport as the one
-		// project still in flight. When one ships or is replaced, this line
-		// moves with it.
+		label: 'Open to roles & advisory',
+		detail:
+			'Staff/Principal Agentic Systems roles (remote or GTA) & scoped architecture engagements',
 		currently:
-			'In flight: the Viewport compositor maturing. Matrix Workers reached 1,000 federated servers before cost took it offline.'
+			'In flight: Artery & Vein (Wayland compositor in Blood) and multi-wave NixOS agent fleet tooling.'
 	},
-	// The post closes with the decision a finished article prompts. The
-	// résumé is the ask on this origin; the writing is the ask on the
-	// handle's, where nobody is being hired through the door.
 	postCta: {
-		heading: 'Hiring?',
-		line: 'Open to senior full-stack or systems roles, remote or GTA hybrid — the résumé has the detail.',
+		heading: 'Hiring or building with agents?',
+		line: 'Open to Staff/Principal systems roles and scoped agentic engineering advisory — start with the résumé or services.',
 		action: { label: 'View the résumé', href: '/resume' }
 	},
-	// This origin is the one an employer reads, so its first ask is the résumé
-	// and its header leads with it. "Read the writing" moves to the quiet row
-	// beside GitHub — still one click away, no longer the primary action.
+	// This origin leads with the résumé for hiring readers, with Advisory &
+	// services paired right beside it in the home hero.
 	primaryAction: { label: 'View the résumé', href: '/resume' },
 	nav: [
 		{ label: 'Work', href: '/#work' },
 		{ label: 'Résumé', href: '/resume' },
+		{ label: 'Services', href: '/services' },
 		{ label: 'Writing', href: '/posts', via: 'writing' },
-		{ label: 'About', href: '/about' },
-		{ label: 'Services', href: '/services' }
+		{ label: 'About', href: '/about' }
 	],
 	// The home page's work history, condensed from resume/resume.md — that
-	// file is the source, and this follows it the way projects.ts does: when
-	// a date or a number here stops matching the résumé, this is the copy
-	// that is wrong. Newest first.
+	// file is the source, and this follows it the way projects.ts does: role
+	// and org must match resume/resume.md 1:1 (enforced by site.test.ts).
 	experience: [
 		{
-			role: 'Independent Software Engineer',
+			role: 'Agentic Systems Architect & Independent Engineer',
 			org: 'Open Source',
 			period: '2021 – Present',
-			note: 'Architected @codebam/cf-workers-telegram-bot (214 forks, 120 npm releases, ~1,500 monthly downloads); ships Rust Linux systems (Viewport compositor, viewport-vulkan) and Cloudflare Workers services (Matrix Workers, 45,000-test suite) on NixOS.'
+			note: 'Runs a declarative multi-host NixOS agent fleet (tiered model routing, parallel git-worktree waves, XERJ + Obsidian dual memory) to ship Artery & Vein (Blood Wayland compositor), Viewport & viewport-vulkan (Rust/Vulkan), Matrix Workers (45,000-test suite, 1,000 federated servers), and @codebam/cf-workers-telegram-bot (214 forks, 120 npm releases, ~1,500 monthly downloads).'
 		},
 		{
 			role: 'Systems Administrator and Moderator',
 			org: 'mstdn.ca',
 			period: 'Jan. 2024 – Present',
-			note: 'Operates a production Mastodon instance serving 36,000+ users: upgrades, federation troubleshooting, and moderation across the Fediverse.'
+			note: 'Operates a production Mastodon instance serving 36,000+ users: upgrades, ActivityPub federation troubleshooting, and moderation across the Fediverse.'
 		},
 		{
 			role: 'Frontend Web Developer',
@@ -139,60 +126,56 @@ const seanbehan = {
 		}
 	],
 	about: {
-		eyebrow: 'Sean Behan · codebam',
-		headline: 'I build systems from the database to the display server.',
+		eyebrow: 'Sean Behan · @codebam',
+		headline: 'I architect systems from the agent harness to the display server.',
 		intro:
-			'I am a senior full-stack and systems engineer in Ontario, Canada. I have worked across web applications, Linux infrastructure, and open source since my first dated professional role in 2018, focusing on TypeScript, Rust, Cloudflare Workers, Wayland/Vulkan, and NixOS.'
+			'I am an agentic systems architect and engineer in Ontario, Canada (professional experience since 2018). Instead of hand-writing boilerplate line by line, I build hierarchical agent fleets, model-routing policies, declarative NixOS substrates, and automated verification gates that ship real systems in Blood, Rust, and TypeScript.'
 	}
 };
 
 /**
- * The handle-first variant. The public projects lead through a front door
- * under the handle people find the code under; the résumé and the commercial
- * pages stay on the legal-name origin and are linked across, not duplicated.
+ * The handle-first variant. The public repositories and shipped architecture
+ * receipts lead under @codebam; the résumé and advisory pages stay on the
+ * legal-name origin and are linked across, not duplicated.
  */
 /** @type {SiteConfig} */
 const codebam = {
 	id: 'codebam',
 	url: 'https://codebam.ca',
 	name: 'codebam',
-	title: 'codebam — Rust, TypeScript, NixOS',
-	jobTitle: 'Open-source developer',
-	eyebrow: 'Open source · Linux',
-	byline: '@codebam · Ontario, Canada',
+	title: 'codebam — Agent Fleets, Wayland & Edge Systems',
+	jobTitle: 'Agentic Systems Architect & Open-Source Engineer',
+	eyebrow: 'Open-Source Lab · Multi-Agent Systems',
+	byline: '@codebam · Ontario, Canada · Fleet Lab',
 	headline: {
-		before: 'Most of what I build ships ',
-		emphasis: 'in the open',
-		after: ' — compositors, workers, and the odd bot.'
+		before: 'Shipped in the open by ',
+		emphasis: 'orchestrated agents',
+		after: ' — compositors, edge runtimes, and the fleet behind them.'
 	},
 	intro:
-		'Building open-source software since 2018 on NixOS in Rust and TypeScript — Wayland compositors, Cloudflare Workers, and bots.',
+		'Public systems built since 2018 on NixOS via multi-agent orchestration — Wayland compositors in Blood and Rust, federated Cloudflare Workers runtimes, and the control plane that ships them.',
 	writingLinkLabel: 'Writing',
 	email: 'codebam@codebam.ca',
 	newsletter: {
 		...NEWSLETTER,
-		eyebrow: 'Email updates',
-		heading: 'Follow the build by email.',
-		blurb: 'Occasional notes on new projects, releases, and writing. No spam.',
-		shortBlurb: 'Occasional notes from Sean. Unsubscribe any time.'
+		eyebrow: 'Field dispatches',
+		heading: 'Follow the fleet by email.',
+		blurb: 'Notes on new releases, multi-agent pipelines, compositors, and technical writing.',
+		shortBlurb: 'Occasional engineering dispatches from Sean. Unsubscribe any time.'
 	},
 	description:
-		'codebam — open source in Rust, TypeScript and NixOS. A Wayland compositor, Cloudflare Workers, and writing about Linux.',
+		'codebam — multi-agent orchestration, NixOS fleets, Blood/Rust Wayland compositors, and Cloudflare Workers built in the open.',
 	ogTitle: 'codebam',
-	ogDescription: 'Open source in Rust, TypeScript and NixOS.',
+	ogDescription: 'Agent fleets, Wayland compositors & Cloudflare Workers.',
 	leadWith: 'work',
 	showResume: false,
-	// Nobody is being hired through the handle's front door, so there is no
-	// status to declare and nothing to point at but the work and the writing.
 	availability: null,
-	// No hiring ask on this origin — the close points at the code and the
-	// writing that explains it, which is what the handle's readers came for.
 	postCta: {
-		heading: 'Building something similar?',
-		line: 'The code ships in the open — read the source, or the writing behind it.',
+		heading: 'Building agentic systems?',
+		line: 'Read the open-source receipts or explore architecture advisory on seanbehan.ca.',
 		action: { label: 'Read the writing', href: '/posts', via: 'writing' }
 	},
-	primaryAction: { label: 'Work with me', href: '/services', via: 'commerce' },
+	primaryAction: { label: 'Advisory & services', href: '/services', via: 'commerce' },
 	nav: [
 		{ label: 'Work', href: '/#work' },
 		{ label: 'Projects', href: '/projects' },
@@ -200,14 +183,12 @@ const codebam = {
 		{ label: 'About', href: '/about' },
 		{ label: 'Services', href: '/services', via: 'commerce' }
 	],
-	// No résumé on this origin, so there is no history to shorten into a
-	// section; it renders nothing rather than an empty heading.
 	experience: null,
 	about: {
 		eyebrow: '@codebam · Ontario, Canada',
-		headline: 'The handle behind the repositories.',
+		headline: 'The handle behind the agent fleet and repositories.',
 		intro:
-			'codebam is Sean Behan: a developer building open-source software in Rust and TypeScript. The work ranges from a Wayland compositor to small services designed around Cloudflare Workers, D1 and R2.'
+			'codebam is Sean Behan: an engineer shipping open-source systems by orchestrating hierarchical AI agents on NixOS — from Blood and Rust Wayland compositors to Cloudflare Workers services backed by deterministic test suites.'
 	}
 };
 
@@ -235,14 +216,14 @@ export const SITES = { seanbehan, codebam };
 /** @type {{ seanbehan: CommerceFacts }} */
 export const COMMERCE = {
 	seanbehan: {
-		// OPERATOR: an honest starting price or band, e.g. 'Projects start at $2,000 CAD'.
+		// OPERATOR: an honest starting price or band, e.g. 'Engagements start at $3,500 CAD'.
 		startingPrice: null,
-		// OPERATOR: a typical timeline, e.g. 'Typically 2–4 weeks from an approved scope'.
+		// OPERATOR: a typical timeline, e.g. 'Typically 1–4 weeks from an approved scope'.
 		timeline: null,
 		// OPERATOR: a reply window, e.g. 'Replies within 1–2 business days'.
 		replyWindow: null,
 		// OPERATOR: project availability for the services page, e.g.
-		// 'Taking new projects from October'. Null renders the ask-by-email
+		// 'Taking new advisory engagements next month'. Null renders the ask-by-email
 		// fallback rather than borrowing the hiring status.
 		availability: null
 	}

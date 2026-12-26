@@ -140,14 +140,15 @@ without a prior initialize:
 curl -s ${WRITING}/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ask","arguments":{"question":"What has Sean written about NixOS?"}}}'
 \`\`\`
 
-## Hiring & Résumé
+## Hiring, Advisory & Résumé
 
-${LEGAL_NAME} (@codebam) is open to full-time Senior Full-Stack or Systems Engineer roles — remote, or hybrid in the Greater Toronto Area (Ontario, Canada). Core stack: TypeScript, Rust, Cloudflare Workers (Durable Objects, Workflows, D1, R2), Linux/Wayland/Vulkan, and NixOS.
+${LEGAL_NAME} (@codebam) is an Agentic Systems Architect & Principal Engineer in Ontario, Canada — open to Staff/Principal Agentic Systems or Systems Engineering roles (remote or Greater Toronto Area hybrid) and scoped agentic architecture / advisory engagements. Core discipline: hierarchical multi-agent orchestration, tiered model routing, deterministic verification gates, NixOS fleets, Rust/Blood Wayland compositors, and Cloudflare Workers/MCP systems.
 
-- [Résumé (HTML)](${WRITING}/resume): inline résumé, stack summary, and download links.
+- [Résumé (HTML)](${WRITING}/resume): inline résumé, operating profile, and download links.
 - [Résumé (Markdown)](${WRITING}/resume.md): source document the HTML page, PDF, and plain text are generated from.
 - [Résumé (PDF)](${WRITING}/resume.pdf): print-ready résumé.
 - [Résumé (Plain text)](${WRITING}/resume.txt): ATS-friendly plain-text résumé.
+- [Advisory & Services](${WRITING}/services): multi-agent orchestration, MCP/tool infrastructure, verification gates, and architectural builds.
 - [Contact](${site.url}/contact): email (${SITES.seanbehan.email}), LinkedIn, GitHub, and public channels.
 
 ## Writing
@@ -159,8 +160,8 @@ ${LEGAL_NAME} (@codebam) is open to full-time Senior Full-Stack or Systems Engin
 
 ${pagesSection}## Work
 
-- [Projects](${CODE}/projects): case studies of shipped open-source systems — including Viewport (Rust Wayland compositor across 6 browser-engine backends with a custom Vulkan renderer, HDR, real-time blur, cross-GPU shadow buffers, and desktop portals), Matrix Workers (Cloudflare Workers homeserver with v1.20 protocol work, Sliding Sync, Durable Objects, Workflows, verified two-way matrix.org federation across room versions 1–12, and a 45,000-test suite), and @codebam/cf-workers-telegram-bot (330 GitHub stars, 214 forks, 120 npm releases, ~1,500 monthly downloads).
-- [Services](${WRITING}/services): scoped contract work (websites and Telegram bots).
+- [Projects](${CODE}/projects): case studies of the control plane and the shipped open-source systems it produces — including the Declarative Agent Fleet (multi-host NixOS fleet, tiered model routing, parallel git-worktree waves, XERJ + Obsidian dual memory), Artery & Vein (zero-Rust Blood Wayland compositor and native compositor library), Viewport & viewport-vulkan (Rust Wayland compositor across 6 browser engines with custom HDR/blur Vulkan renderer), Matrix Workers (Cloudflare Workers homeserver with v1.20 protocol work, Sliding Sync, verified matrix.org federation across room versions 1–12, and a 45,000-test suite), and @codebam/cf-workers-telegram-bot (214 forks, 120 npm releases, ~1,500 monthly downloads).
+- [Advisory & Services](${WRITING}/services): multi-agent orchestration workflows, MCP & memory infrastructure, verification gates, and custom production builds.
 - [Legal](${WRITING}/legal): the privacy policy.
 
 ## Recent writing

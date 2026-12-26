@@ -176,7 +176,7 @@ describe('the hiring variant', () => {
 			expect(variant.intro).not.toContain('2014');
 		}
 		expect(SITES.seanbehan.about.intro).not.toContain('2014');
-		expect(SITES.codebam.headline.before).toContain('Most of what I build');
+		expect(SITES.codebam.headline.emphasis).toBe('orchestrated agents');
 	});
 
 	it('keeps the home work history role titles in step with the résumé', () => {

@@ -8,14 +8,14 @@ describe('siteFor', () => {
 		expect(site.id).toBe('seanbehan');
 		expect(site.url).toBe('https://seanbehan.ca');
 		expect(site.name).toBe('Sean Behan');
-		expect(site.title).toBe('Sean Behan — Senior full-stack developer');
+		expect(site.title).toBe('Sean Behan — Agentic Systems Architect & Principal Engineer');
 		expect(site.ogTitle).toBe('Sean Behan');
 		expect(site.ogDescription).toBe(
-			'Senior full-stack developer · Ontario, Canada · Open to work.'
+			'Agentic Systems Architect · Ontario, Canada · Roles & Advisory.'
 		);
 		expect(site.leadWith).toBe('facts');
 		expect(site.showResume).toBe(true);
-		expect(site.availability?.label).toBe('Open to work');
+		expect(site.availability?.label).toBe('Open to roles & advisory');
 		expect(site.primaryAction).toEqual({ label: 'View the résumé', href: '/resume' });
 	});
 
@@ -25,14 +25,14 @@ describe('siteFor', () => {
 		expect(site.id).toBe('codebam');
 		expect(site.url).toBe('https://codebam.ca');
 		expect(site.name).toBe('codebam');
-		expect(site.title).toBe('codebam — Rust, TypeScript, NixOS');
+		expect(site.title).toBe('codebam — Agent Fleets, Wayland & Edge Systems');
 		expect(site.ogTitle).toBe('codebam');
-		expect(site.ogDescription).toBe('Open source in Rust, TypeScript and NixOS.');
+		expect(site.ogDescription).toBe('Agent fleets, Wayland compositors & Cloudflare Workers.');
 		expect(site.leadWith).toBe('work');
 		expect(site.showResume).toBe(false);
 		expect(site.availability).toBeNull();
 		expect(site.primaryAction).toEqual({
-			label: 'Work with me',
+			label: 'Advisory & services',
 			href: '/services',
 			via: 'commerce'
 		});

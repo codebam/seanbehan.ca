@@ -1,50 +1,49 @@
 ---
 title: "SEAN BEHAN"
 author: "Sean Behan"
-subtitle: "Senior Full-Stack & Systems Engineer | TypeScript & Rust"
+subtitle: "Agentic Systems Architect & Principal Engineer | Multi-Agent Orchestration, Systems & Edge"
 location: "Toronto, ON, Canada"
 email: "sean@seanbehan.ca"
 website: "https://seanbehan.ca"
 linkedin: "sean-behan"
 github: "codebam"
 keywords:
+  - Agentic Systems
+  - Multi-Agent Orchestration
+  - Model Context Protocol (MCP)
+  - LLM Routing
+  - Systems Architect
   - TypeScript
-  - JavaScript
   - Rust
-  - Full-Stack Engineer
-  - Systems Engineer
+  - Blood
   - Cloudflare Workers
   - Distributed Systems
   - Wayland
   - Vulkan
   - Linux
   - NixOS
-  - React
-  - Next.js
-  - Node.js
-  - SQL
   - CI/CD
-abstract: "Senior Full-Stack and Systems Engineer shipping production software in TypeScript and Rust, from distributed Cloudflare Workers edge services (a federated Matrix homeserver and a Telegram bot framework with ~1,500 monthly npm downloads) to a Rust Wayland compositor with a custom Vulkan renderer. Open to full-time Senior Full-Stack or Systems roles (remote or Toronto, ON)."
+abstract: "Agentic Systems Architect and systems engineer (since 2018) shipping production software by orchestrating hierarchical multi-agent fleets backed by explicit specs, tiered model routing, reproducible NixOS environments, and automated verification gates — from Blood and Rust Wayland compositors (Artery/Vein, Viewport) to federated Cloudflare Workers services (Matrix Workers, 45,000 tests; npm framework, ~1,500 monthly downloads). Open to Staff/Principal Agentic Systems roles (remote or Toronto, ON) and scoped advisory."
 ---
 
 # EXPERIENCE
 
-### Independent Software Engineer · Open Source
+### Agentic Systems Architect & Independent Engineer · Open Source
 *2021 – Present*
 
-- Architected and maintain @codebam/cf-workers-telegram-bot, a zero-dependency TypeScript framework for Cloudflare Workers (214 forks, 120 npm releases, ~1,500 monthly downloads)
-- Build and ship distributed TypeScript services on Cloudflare Workers, Durable Objects, Cloudflare Workflows, D1 (SQLite), and R2, including Matrix Workers with verified two-way matrix.org federation and a 45,000-test Vitest suite
-- Develop Linux userspace systems in Rust on NixOS across 8+ open-source repositories, including Viewport (Wayland compositor supporting 6 browser engines) and viewport-vulkan (standalone Vulkan renderer)
+- Operate a declarative multi-host NixOS agent fleet (workstation, Hetzner cx53 server, Tailscale local llama-server router) with tiered model routing, monotonic delegation, parallel git-worktree waves, and dual memory (XERJ + Obsidian LiveSync)
+- Orchestrated multi-wave agent build, audit, and optimization passes to ship Artery & Vein (zero-Rust Wayland compositor in Blood) and Viewport & viewport-vulkan (Rust/Smithay compositor with custom Vulkan renderer across 6 browser engines)
+- Shipped distributed Cloudflare Workers services (Durable Objects, Workflows, D1, R2): Matrix Workers (two-way matrix.org federation across 1,000 servers, 45,000-test suite) and @codebam/cf-workers-telegram-bot (214 forks, 120 releases, ~1,500 monthly downloads)
 
 ### Systems Administrator and Moderator · mstdn.ca
 *Jan 2024 – Present*
 
-- Operate and maintain a production Mastodon instance serving 36,000+ users, managing version upgrades, ActivityPub federation troubleshooting, and moderation across the Fediverse
+- Operate a production Mastodon instance for 36,000+ users: upgrades, ActivityPub federation troubleshooting, and moderation
 
 ### Frontend Web Developer · AssetDash
 *Apr 2021 – Oct 2021*
 
-- Rebuilt the company web application with Next.js, TypeScript, React, and Firebase, reducing bounce rate by 15% and increasing user engagement by 20%
+- Rebuilt the company web app in Next.js, TypeScript, React, and Firebase; bounce rate down 15%, user engagement up 20%
 
 ### Software Development Intern · AVROD
 *Sep 2019 – Apr 2020*
@@ -54,93 +53,87 @@ abstract: "Senior Full-Stack and Systems Engineer shipping production software i
 ### Assistant Automation Coordinator · Elections Canada
 *Oct 2019*
 
-- Maintained polling-station computer systems and technical operations through the 2019 Canadian federal election alongside a team of 10+
+- Maintained polling-station computer systems through the 2019 Canadian federal election alongside a team of 10+
 
 ### IT Student Advisor · Trent University IT
 *May 2018 – Apr 2020*
 
-- Diagnosed and repaired hardware and software issues on student and faculty systems across Windows and macOS
+- Diagnosed and repaired hardware and software issues on student and faculty Windows and macOS systems
 
 # PROJECTS
 
-### Viewport & viewport-vulkan · Wayland Compositor & Vulkan Renderer
+### Declarative Agent Fleet & Orchestration Harness · NixOS Control Plane
+*[github.com/codebam/nixos](https://github.com/codebam/nixos)*
+
+- Architected a multi-host NixOS fleet (`nixos-desktop`, Hetzner `cx53`, Tailscale GPU inference router) for persistent specialist agent profiles and parallel git-worktree kanban waves
+- Implemented tiered model routing (frontier judgment, workhorse fan-out, security audit, zero-egress local `llama.cpp`) with monotonic delegation, cross-family review, `Assisted-by:` trailers, and Nix/test merge gates
+- Split memory across XERJ (working recall and code indexing across 30+ repos) and Obsidian LiveSync (human-curated specs)
+
+### Artery & Vein · Zero-Rust Wayland Compositor in Blood
+*[github.com/codebam/artery](https://github.com/codebam/artery)*
+
+- Architected Artery, a zero-Rust Wayland compositor in Blood on [Vein](https://github.com/codebam/vein) (native Blood Wayland library with protocol XML bindings, DRM/KMS, PipeWire, and seat integration), compositing an out-of-process web desktop shell alongside Wayland and XWayland clients
+
+### Viewport & viewport-vulkan · Rust Wayland Compositor & Vulkan Renderer
 *[github.com/codebam/viewport](https://github.com/codebam/viewport)*
 
-- Engineered a Rust and Smithay Wayland compositor rendering a web-based desktop shell across six interchangeable browser backends (Chromium, WebKitGTK, WPE, ServoShell, CEF, Servo), with CSS flexbox tiling and a Nix flake building WPE WebKit from source
-- Authored [viewport-vulkan](https://github.com/codebam/viewport-vulkan), a standalone Vulkan graphics renderer for Smithay featuring zero-copy DMA-BUF import, drm_syncobj explicit sync fences, vblank pacing, HDR and color management (wp-color-management-v1, wp-color-representation-v1, ICC LUTs), real-time background blur, and cross-GPU shadow buffers
-- Implemented XDG Desktop Portals for RemoteDesktop, InputCapture, and Clipboard (libei with per-session consent), plus an in-tree lock screen, live settings panel, and screen magnifier
+- Engineered a Rust/Smithay Wayland compositor with a web desktop shell across 6 browser backends (Chromium, WebKitGTK, WPE, ServoShell, CEF, Servo) and [viewport-vulkan](https://github.com/codebam/viewport-vulkan) (zero-copy DMA-BUF, HDR/ICC LUTs, real-time blur, cross-GPU shadow buffers, XDG Desktop Portals)
+- Executed multi-wave parallel agent optimization, bugfix, and dependency sweeps across isolated git worktrees gated by automated tests and clippy
 
 ### Matrix Workers · Federated Matrix Homeserver
 *[github.com/codebam/matrix-workers](https://github.com/codebam/matrix-workers)*
 
-- Engineered a federated Matrix homeserver on Cloudflare Workers (TypeScript, Hono, D1, R2, Durable Objects, Cloudflare Workflows) from a failing proof-of-concept to verified two-way matrix.org federation (invites, joins, backfill, end-to-end encryption (E2EE), remote media) across room versions 1–12; federated to 1,000 servers before being retired on cost
-- Implemented Matrix v1.19 and v1.20 specifications (delayed and sticky events, header-only Bearer authentication), Sliding Sync (MSC3575, MSC4186), room v12 IDs (MSC4291, MSC4289), per-version event redaction and signing, and an HTTP/1.1 TLS client over cloudflare:sockets for port-8448 federation peers
-- Hardened authentication and federation security (removed credential-free login, closed unauthenticated v2 join path, gated registration behind single-use hashed invite tokens) while maintaining a passing 45,000-test Vitest suite
+- Engineered a Cloudflare Workers Matrix homeserver (Hono, D1, R2, Durable Objects, Workflows) to verified two-way matrix.org federation across room versions 1–12, v1.19/v1.20 specs, Sliding Sync, E2EE, port-8448 TLS sockets, and a 45,000-test Vitest suite (1,000 federated servers before retirement on cost)
 
-### seanbehan.ca · Personal Site
-*[seanbehan.ca](https://seanbehan.ca)*
+### @codebam/cf-workers-telegram-bot · Serverless Bot Framework
+*[github.com/codebam/cf-workers-telegram-bot](https://github.com/codebam/cf-workers-telegram-bot)*
 
-- Built a server-rendered personal site and technical blog with Astro, TypeScript, EmDash CMS, Cloudflare Workers, D1, and R2, serving two site identities from one codebase with automated GitHub Actions CI/CD migrations
-
-### Tux Robot · Telegram Bot on Cloudflare Workers
-*[github.com/codebam/tux-robot](https://github.com/codebam/tux-robot)*
-
-- Developed an AI-powered Telegram bot in a single Cloudflare Worker using TypeScript, grammY, Svelte 5, Cloudflare AI, and Tavily web search and document retrieval; live at t.me/TuxRobot
-
-### Pastebin-R2 · Serverless Snippet Service
-*[github.com/codebam/pastebin-r2](https://github.com/codebam/pastebin-r2)*
-
-- Created a serverless snippet service with TypeScript, Hono, and Cloudflare R2 exposing a REST API, read-enforced and hourly-cron TTL expiry, and syntax-highlighted views; live at paste.codebam.ca
+- Maintain a zero-dependency TypeScript Telegram bot framework for Cloudflare Workers (214 forks, 120 npm releases, ~1,500 monthly downloads)
 
 # TECHNICAL SKILLS
 
+**Agentic & AI Infrastructure:**
+- Multi-Agent Orchestration
+- Model Routing & Evals
+- Model Context Protocol (MCP)
+- Git Worktree Workflows
+- Local Inference (llama.cpp)
+- XERJ Search & Memory
+- Verification Gates
+
 **Languages:**
 - TypeScript
-- JavaScript
 - Rust
-- Python
+- Blood
 - Nix
+- Python
 - Bash / Shell
 - SQL
 - C
 - Lua
-- Java
-- HTML
-- CSS
+- HTML / CSS
 
-**Frontend & Web:**
-- React
-- Next.js
-- Svelte 5
-- Astro
-- Hono
-- Django
-- REST APIs
-- Web Extension API
-- Node.js
-
-**Cloud & Infrastructure:**
+**Cloud & Web:**
 - Cloudflare Workers
-- Cloudflare Pages
 - Durable Objects
 - Cloudflare Workflows
-- Cloudflare D1 (SQLite)
-- Cloudflare R2
-- Cloudflare KV
-- Firebase
-- MySQL
-- GitHub Actions
-- CI/CD
+- D1 (SQLite)
+- R2
+- Astro
+- Hono
+- React / Next.js
+- Svelte 5
+- Node.js
+- CI/CD & GitHub Actions
 
-**Systems & DevOps:**
-- Linux
+**Systems & Linux:**
 - NixOS
+- Linux
 - Wayland
 - Smithay
 - Vulkan
-- Docker
-- Podman
-- Git
+- PipeWire
+- Docker / Podman
 - Vitest
 - Automated Testing
 
@@ -151,21 +144,14 @@ abstract: "Senior Full-Stack and Systems Engineer shipping production software i
 
 - Coursework toward an Honours B.Sc. in Computer Science
 
-# AWARDS
+# AWARDS & LEADERSHIP
 
-- Overleaf Most Interesting Talk, Trent Mathematics and Statistics Conference 2019
-- Project Management Award, Electric City Hacks Hackathon 2016
-
-# LEADERSHIP
-
-### Student Leadership · Trent University
-*2016 – 2020*
-
-- President, Computer Science Society; Founder, Trent Innovate; Director, Electric City Hacks
+- Overleaf Most Interesting Talk, Trent Mathematics & Statistics Conference 2019; Project Management Award, Electric City Hacks 2016
+- President, Computer Science Society; Founder, Trent Innovate; Director, Electric City Hacks (Trent University, 2016 – 2020)
 
 # INTERESTS
 
-- Serverless and edge runtimes
-- Compositors and windowing
-- Declarative builds with Nix
-- Applied AI
+- Multi-agent orchestration & verification oracles
+- Compositors & graphics runtimes
+- Declarative infrastructure with Nix
+- Serverless & edge systems

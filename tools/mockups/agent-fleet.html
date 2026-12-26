@@ -1,0 +1,477 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>Declarative Agent Fleet — NixOS Control Plane</title>
+		<link rel="stylesheet" href="frame.css" />
+		<style>
+			:root {
+				--bg: #0c0e12;
+				--surface: #141821;
+				--panel: #191e29;
+				--line: #283042;
+				--ink: #f4f3ef;
+				--muted: #98a2b5;
+				--accent: #ff6b3d;
+				--cyan: #38d6e0;
+				--emerald: #34d399;
+			}
+
+			body {
+				color: var(--ink);
+				background:
+					linear-gradient(to right, rgba(244, 243, 239, 0.035) 1px, transparent 1px),
+					linear-gradient(to bottom, rgba(244, 243, 239, 0.035) 1px, transparent 1px),
+					radial-gradient(circle at 86% 12%, rgba(255, 107, 61, 0.16), transparent 34%),
+					radial-gradient(circle at 10% 90%, rgba(56, 214, 224, 0.12), transparent 32%), var(--bg);
+				background-size:
+					32px 32px,
+					32px 32px,
+					100% 100%,
+					100% 100%,
+					100% 100%;
+			}
+
+			.frame {
+				position: absolute;
+				inset: 44px 48px;
+				display: flex;
+				flex-direction: column;
+				background: var(--surface);
+				border: 1px solid var(--line);
+				border-top: 3px solid var(--accent);
+				border-radius: 14px;
+				box-shadow: 0 34px 90px rgba(0, 0, 0, 0.55);
+				overflow: hidden;
+			}
+
+			.topbar {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				height: 66px;
+				padding: 0 28px;
+				background: #10131a;
+				border-bottom: 1px solid var(--line);
+			}
+
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				font-size: 16px;
+				font-weight: 700;
+				letter-spacing: 0.04em;
+				text-transform: uppercase;
+			}
+
+			.sq {
+				width: 12px;
+				height: 12px;
+				background: var(--accent);
+				border-radius: 2px;
+			}
+
+			.chips {
+				display: flex;
+				gap: 12px;
+			}
+
+			.chip {
+				padding: 6px 12px;
+				border: 1px solid var(--line);
+				border-radius: 4px;
+				background: var(--panel);
+				color: var(--muted);
+				font-size: 12px;
+				font-weight: 600;
+			}
+
+			.chip.ok {
+				color: var(--emerald);
+				border-color: rgba(52, 211, 153, 0.35);
+				background: rgba(52, 211, 153, 0.09);
+			}
+
+			.grid {
+				display: grid;
+				grid-template-columns: 1.08fr 0.92fr;
+				flex: 1;
+				min-height: 0;
+			}
+
+			.left {
+				display: flex;
+				flex-direction: column;
+				padding: 36px 38px;
+				border-right: 1px solid var(--line);
+			}
+
+			.kicker {
+				color: var(--accent);
+				font-size: 12px;
+				font-weight: 700;
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+			}
+
+			h1 {
+				margin-top: 12px;
+				font-size: 46px;
+				line-height: 1.04;
+				letter-spacing: -0.04em;
+			}
+
+			.lede {
+				margin-top: 14px;
+				max-width: 52ch;
+				color: var(--muted);
+				font-size: 16px;
+				line-height: 1.6;
+			}
+
+			.dag {
+				margin-top: 28px;
+				padding: 24px;
+				background: #10141d;
+				border: 1px solid var(--line);
+				border-radius: 10px;
+			}
+
+			.tier-label {
+				display: flex;
+				justify-content: space-between;
+				color: var(--muted);
+				font-size: 11px;
+				letter-spacing: 0.12em;
+				text-transform: uppercase;
+				margin-bottom: 10px;
+			}
+
+			.nodes {
+				display: grid;
+				gap: 12px;
+			}
+
+			.nodes.two {
+				grid-template-columns: 1fr 1fr;
+			}
+
+			.nodes.three {
+				grid-template-columns: repeat(3, 1fr);
+			}
+
+			.node {
+				padding: 14px 16px;
+				background: var(--panel);
+				border: 1px solid var(--line);
+				border-left: 3px solid var(--accent);
+				border-radius: 6px;
+			}
+
+			.node.cyan {
+				border-left-color: var(--cyan);
+			}
+
+			.node.emerald {
+				border-left-color: var(--emerald);
+			}
+
+			.node b {
+				display: block;
+				font-size: 15px;
+			}
+
+			.node small {
+				display: block;
+				margin-top: 4px;
+				color: var(--muted);
+				font-size: 12px;
+			}
+
+			.connector {
+				height: 22px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: var(--cyan);
+				font-size: 13px;
+				letter-spacing: 0.25em;
+			}
+
+			.memory {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 14px;
+				margin-top: auto;
+				padding-top: 22px;
+			}
+
+			.mem-box {
+				padding: 16px 18px;
+				background: rgba(56, 214, 224, 0.06);
+				border: 1px solid rgba(56, 214, 224, 0.24);
+				border-radius: 8px;
+			}
+
+			.mem-box span {
+				display: block;
+				color: var(--cyan);
+				font-size: 11px;
+				font-weight: 700;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+			}
+
+			.mem-box b {
+				display: block;
+				margin-top: 6px;
+				font-size: 16px;
+			}
+
+			.mem-box p {
+				margin-top: 4px;
+				color: var(--muted);
+				font-size: 12px;
+			}
+
+			.right {
+				display: flex;
+				flex-direction: column;
+				padding: 36px 34px;
+				background: #10131a;
+			}
+
+			.section-hdr {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding-bottom: 14px;
+				border-bottom: 1px solid var(--line);
+				font-size: 12px;
+				color: var(--muted);
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+			}
+
+			.routes {
+				display: grid;
+				gap: 10px;
+				margin-top: 18px;
+			}
+
+			.route {
+				display: grid;
+				grid-template-columns: 118px 1fr auto;
+				align-items: center;
+				gap: 14px;
+				padding: 12px 14px;
+				background: var(--panel);
+				border: 1px solid var(--line);
+				border-radius: 7px;
+				font-size: 13px;
+			}
+
+			.route .tier {
+				color: var(--accent);
+				font-weight: 700;
+			}
+
+			.route .tier.c {
+				color: var(--cyan);
+			}
+
+			.route .tier.g {
+				color: var(--emerald);
+			}
+
+			.route small {
+				color: var(--muted);
+				font-size: 11px;
+			}
+
+			.hosts {
+				margin-top: 24px;
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 12px;
+			}
+
+			.host {
+				padding: 15px 16px;
+				background: var(--panel);
+				border: 1px solid var(--line);
+				border-radius: 8px;
+			}
+
+			.host span {
+				display: block;
+				color: var(--emerald);
+				font-size: 11px;
+				font-weight: 700;
+			}
+
+			.host b {
+				display: block;
+				margin-top: 4px;
+				font-size: 15px;
+			}
+
+			.host p {
+				margin-top: 4px;
+				color: var(--muted);
+				font-size: 12px;
+				line-height: 1.45;
+			}
+
+			.receipt {
+				margin-top: auto;
+				padding: 18px 20px;
+				background: rgba(255, 107, 61, 0.09);
+				border: 1px solid rgba(255, 107, 61, 0.34);
+				border-radius: 8px;
+			}
+
+			.receipt span {
+				color: var(--accent);
+				font-size: 11px;
+				font-weight: 700;
+				letter-spacing: 0.12em;
+				text-transform: uppercase;
+			}
+
+			.receipt p {
+				margin-top: 6px;
+				font-size: 14px;
+				color: var(--ink);
+			}
+		</style>
+	</head>
+	<body>
+		<div class="frame">
+			<header class="topbar">
+				<div class="brand mono"><span class="sq"></span>codebam/nixos · agent control plane</div>
+				<div class="chips mono">
+					<span class="chip">4 NixOS hosts</span>
+					<span class="chip">Tailscale inference</span>
+					<span class="chip ok">● ORACLES GREEN</span>
+				</div>
+			</header>
+
+			<main class="grid">
+				<section class="left">
+					<p class="kicker mono">Declarative Multi-Agent Infrastructure</p>
+					<h1>Agents orchestrating agents.</h1>
+					<p class="lede">
+						Every harness, model route, specialist profile, worktree wave, and memory substrate
+						declared in Nix flakes and verified before merge.
+					</p>
+
+					<div class="dag">
+						<div class="tier-label mono">
+							<span>Depth 0 → Depth 1 → Depth 2</span>
+							<span>Monotonic Delegation</span>
+						</div>
+						<div class="nodes">
+							<div class="node">
+								<b>Depth 0 · Architect (Sean Behan)</b>
+								<small class="mono">Specs · invariants · acceptance criteria · final merge</small>
+							</div>
+						</div>
+						<div class="connector mono">▼ &nbsp; ▼</div>
+						<div class="nodes two">
+							<div class="node">
+								<b>Judgment Orchestrator</b>
+								<small class="mono">Frontier architecture &amp; review</small>
+							</div>
+							<div class="node cyan">
+								<b>Wave Coordinator</b>
+								<small class="mono">Kanban · parallel git worktrees</small>
+							</div>
+						</div>
+						<div class="connector mono">▼ &nbsp; ▼ &nbsp; ▼</div>
+						<div class="nodes three">
+							<div class="node cyan">
+								<b>Workhorse</b>
+								<small class="mono">wt/wave-a</small>
+							</div>
+							<div class="node cyan">
+								<b>Security Audit</b>
+								<small class="mono">wt/wave-b</small>
+							</div>
+							<div class="node emerald">
+								<b>Verify Gate</b>
+								<small class="mono">nix · test · smoke</small>
+							</div>
+						</div>
+					</div>
+
+					<div class="memory">
+						<div class="mem-box">
+							<span class="mono">Working Memory</span>
+							<b>XERJ Local Daemon</b>
+							<p class="mono">BM25 + vector recall · 30+ indexed repos</p>
+						</div>
+						<div class="mem-box">
+							<span class="mono">Canonical Specs</span>
+							<b>Obsidian LiveSync Vault</b>
+							<p class="mono">Human-curated docs · 15m archiver sync</p>
+						</div>
+					</div>
+				</section>
+
+				<section class="right">
+					<div class="section-hdr mono">
+						<span>Model Routing Policy</span>
+						<span>Spend on judgment · save on labor</span>
+					</div>
+					<div class="routes mono">
+						<div class="route">
+							<span class="tier">frontier</span>
+							<span>Architecture &amp; stubborn bugs</span>
+							<small>gated</small>
+						</div>
+						<div class="route">
+							<span class="tier">intelligent</span>
+							<span>Long-context synthesis &amp; review</span>
+							<small>gated</small>
+						</div>
+						<div class="route">
+							<span class="tier c">security</span>
+							<span>Vulnerability audit &amp; hardening</span>
+							<small>specialist</small>
+						</div>
+						<div class="route">
+							<span class="tier c">workhorse</span>
+							<span>Parallel coding &amp; tool loops</span>
+							<small>fan-out</small>
+						</div>
+						<div class="route">
+							<span class="tier g">local</span>
+							<span>Private llama.cpp over Tailscale</span>
+							<small>zero egress</small>
+						</div>
+					</div>
+
+					<div class="hosts">
+						<div class="host">
+							<span class="mono">● nixos-desktop</span>
+							<b>Workstation + GPU Router</b>
+							<p class="mono">llama-server · XERJ · Viewport · PTT dictation</p>
+						</div>
+						<div class="host">
+							<span class="mono">● nixos-server</span>
+							<b>Persistent Hetzner cx53</b>
+							<p class="mono">16 vCPU · 32 GiB · LiveSync · autonomous crons</p>
+						</div>
+					</div>
+
+					<div class="receipt mono">
+						<span>Merge Discipline</span>
+						<p>Assisted-by: &lt;model&gt; · nix flake check · vitest · smoke PASS</p>
+					</div>
+				</section>
+			</main>
+		</div>
+	</body>
+</html>

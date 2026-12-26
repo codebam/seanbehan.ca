@@ -79,7 +79,7 @@ export default defineConfig({
 					githubUrl: 'https://github.com/codebam',
 					mastodonUrl: 'https://mstdn.ca/@codebam',
 					linkedinUrl: 'https://www.linkedin.com/in/sean-behan',
-					jobTitle: 'Senior full-stack developer',
+					jobTitle: 'Agentic Systems Architect & Principal Engineer',
 					homeLocation: {
 						'@type': 'PostalAddress',
 						addressRegion: 'Ontario',
@@ -92,16 +92,18 @@ export default defineConfig({
 					// trade is that a change to the skills list has to be made
 					// here too.
 					knowsAbout: [
-						'TypeScript',
-						'Rust',
+						'Multi-Agent Orchestration',
+						'Agentic Systems Architecture',
+						'Model Routing & Verification Gates',
+						'Model Context Protocol (MCP)',
 						'NixOS',
+						'Rust',
+						'Blood',
+						'TypeScript',
 						'Cloudflare Workers',
-						'Durable Objects',
-						'Cloudflare Workflows',
 						'Wayland',
 						'Vulkan',
-						'Linux',
-						'Serverless architecture'
+						'Linux'
 					]
 				}),
 				formsPlugin(),
