@@ -18,10 +18,10 @@ const { label, meta } = Astro.props;
 const hasFigure = Astro.slots.has('figure');
 ---
 
-<section class="page-hero panel">
+<section class="page-hero panel control-grid-bg">
 	<div class="shell">
 		<p class="eyebrow page-hero-kicker">
-			<span>{label}</span>
+			<span class="page-hero-label">{label}</span>
 			<span class="page-hero-meta">{meta}</span>
 		</p>
 
@@ -45,44 +45,60 @@ const hasFigure = Astro.slots.has('figure');
 
 <style>
 	.page-hero {
+		position: relative;
 		padding-block: var(--pad-masthead);
 		border-bottom: 1px solid var(--line);
 	}
-	/* .eyebrow carries the type; this is only the row it sits in. The accent
-	   square belongs to the left label span, not the flex container itself —
-	   otherwise justify-content: space-between strands the square on the left
-	   and floats the label into the middle of the row. */
+	.page-hero::after {
+		content: '';
+		position: absolute;
+		bottom: -1px;
+		left: 0;
+		width: min(12rem, 32vw);
+		height: 2px;
+		background: var(--accent-signal);
+	}
+	/* Structured telemetry header rail at the top of every non-home route. */
 	.page-hero-kicker {
 		display: flex;
-		align-items: baseline;
+		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
+		padding-bottom: 0.9rem;
+		border-bottom: 1px solid var(--line);
 	}
 	.page-hero-kicker::before {
 		content: none;
 	}
-	.page-hero-kicker > :first-child::before {
+	.page-hero-label {
+		color: var(--text);
+	}
+	.page-hero-label::before {
 		content: '';
 		display: inline-block;
-		width: 0.42em;
-		height: 0.42em;
-		margin-right: 0.55em;
+		width: 0.48em;
+		height: 0.48em;
+		margin-right: 0.6em;
 		border-radius: 1px;
-		background: var(--accent);
-		vertical-align: 0.08em;
+		background: var(--accent-signal);
+		vertical-align: 0.05em;
 	}
-	/* The meta half is a count or a place — breaking it across two lines makes
-	   the folio line read as two facts instead of one line of them. */
+	/* The meta half is a count or coordinate — framed as a crisp mono readout. */
 	.page-hero-meta {
+		padding: 0.18rem 0.55rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-xs);
+		background: var(--panel);
+		color: var(--muted);
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
 	.page-hero-title {
-		max-width: 18ch;
-		margin-top: clamp(1rem, 2.5vw, 1.5rem);
-		font-size: clamp(2.1rem, 4.2vw, 3.5rem);
+		max-width: 19ch;
+		margin-top: clamp(1.25rem, 2.8vw, 1.85rem);
+		font-size: clamp(2.15rem, 4.4vw, 3.65rem);
 		font-weight: 400;
-		line-height: 1.08;
+		line-height: 1.06;
 	}
 	.page-hero-copy {
 		max-width: 60ch;
@@ -134,14 +150,14 @@ const hasFigure = Astro.slots.has('figure');
 	@media (width >= 64rem) {
 		.page-hero-body.has-figure {
 			display: grid;
-			grid-template-columns: minmax(0, 1fr) 22rem;
-			column-gap: clamp(2rem, 4vw, 3.5rem);
+			grid-template-columns: minmax(0, 1fr) minmax(22rem, 26rem);
+			column-gap: clamp(2rem, 4vw, 3.25rem);
 			align-items: start;
 		}
 	}
 	.page-hero-figure {
 		margin-top: clamp(1.5rem, 3.5vw, 2.25rem);
-		max-width: 22rem;
+		max-width: 28rem;
 	}
 	/* The figure fills its column rather than sizing itself: the crop is
 	   centred on the mark, so a fixed box keeps the mark on the column's

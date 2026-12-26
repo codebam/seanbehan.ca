@@ -82,11 +82,12 @@
 /* ═══════════════════════════════════════════════════════════
    Design tokens
 
-   Quiet technical editorial over the established warm-paper light
-   and warm-umber dark palette: restrained elevation via borders and
-   tonal separation, Newsreader + Inter + local monospace metadata,
-   and one cobalt/azure accent family. The system preference selects
-   the screen palette without JavaScript; print owns its white paper.
+   Control-Plane Editorial — Architectural Chalk light and
+   Graphite Obsidian dark with Signal Vermilion as the primary
+   accent, telemetry cyan for routing structure, and emerald for
+   verified gates. Every foreground/background pair clears WCAG AA
+   (4.5:1 text, 3:1 UI boundaries). System preference selects the
+   screen palette without JavaScript; print pins crisp white paper.
    ═══════════════════════════════════════════════════════════ */
 @theme {
 	--font-sans:
@@ -104,21 +105,21 @@
 }
 
 /* Unlayered radii and elevation shadows so Tailwind's unlayered theme tokens
-   never override the site's geometry in either color scheme. */
+   never override the site's sharp architectural geometry in either scheme. */
 :root {
-	--radius-xs: 3px;
-	--radius-sm: 5px;
-	--radius: 8px;
-	--radius-lg: 10px;
-	--shadow-sm: 0 1px 2px rgb(20 20 20 / 0.04);
-	--shadow-md: 0 6px 18px -6px rgb(20 20 20 / 0.09), 0 1px 3px rgb(20 20 20 / 0.05);
-	--shadow-lg: 0 12px 28px -8px rgb(20 20 20 / 0.12), 0 2px 6px rgb(20 20 20 / 0.05);
+	--radius-xs: 2px;
+	--radius-sm: 4px;
+	--radius: 6px;
+	--radius-lg: 8px;
+	--shadow-sm: 0 1px 2px rgb(17 18 22 / 0.05);
+	--shadow-md: 0 8px 22px -8px rgb(17 18 22 / 0.12), 0 1px 3px rgb(17 18 22 / 0.06);
+	--shadow-lg: 0 16px 36px -10px rgb(17 18 22 / 0.16), 0 2px 6px rgb(17 18 22 / 0.07);
 }
 @media (prefers-color-scheme: dark) {
 	:root {
-		--shadow-sm: 0 1px 2px rgb(0 0 0 / 0.24);
-		--shadow-md: 0 8px 22px -6px rgb(0 0 0 / 0.44), 0 1px 3px rgb(0 0 0 / 0.28);
-		--shadow-lg: 0 14px 32px -8px rgb(0 0 0 / 0.52), 0 2px 6px rgb(0 0 0 / 0.32);
+		--shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+		--shadow-md: 0 10px 26px -8px rgb(0 0 0 / 0.58), 0 1px 3px rgb(0 0 0 / 0.35);
+		--shadow-lg: 0 18px 40px -10px rgb(0 0 0 / 0.68), 0 2px 8px rgb(0 0 0 / 0.4);
 	}
 }
 
@@ -129,81 +130,106 @@
 		--kumo-button-emphasis-bg: var(--accent);
 		--kumo-button-emphasis-ring: var(--accent-hover);
 
-		/* Surfaces — warm paper canvas, distinct alternating band, elevated card panel */
-		--bg: #f4f1e8;
-		--surface-alt: #ece8dc;
-		--panel: #fffdf7;
-		--panel-hover: #ffffff;
-		--wash: #ebe6da;
-		--line: #d6cfc0;
-		--line-strong: #787164;
+		/* Surfaces — Architectural Chalk ground, bone band, crisp white panels */
+		--bg: #f7f6f2;
+		--surface-alt: #eeece6;
+		--panel: #ffffff;
+		--panel-hover: #fcfbf8;
+		--wash: #e8e5dd;
+		--grid-line: rgb(17 18 22 / 0.055);
+		--line: #d6d3c9;
+		--line-strong: #6f7480;
 
-		/* Text — toner black ink, AA-compliant body, muted, and dim steps */
-		--text: #141414;
-		--body: #26231e;
-		--muted: #4a463d;
-		--dim: #5c564b;
+		/* Text — razor-sharp graphite ink, AA-compliant body, muted, and dim steps */
+		--text: #111216;
+		--body: #262932;
+		--muted: #4d515e;
+		--dim: #5d6270;
 
-		/* Accent — single purposeful cobalt accent family */
-		--accent: #0b50dc;
-		--accent-hover: #083ba8;
+		/* Accent — Signal Vermilion (AA-verified text/fill + bright graphical rail) */
+		--accent: #c1350e;
+		--accent-signal: #e5481f;
+		--accent-hover: #9e2909;
 		--accent-on: #ffffff;
-		--accent-warm: #0b50dc;
-		--accent-wash: color-mix(in srgb, var(--accent) 8%, var(--panel));
-		--accent-line: color-mix(in srgb, var(--accent) 32%, var(--line));
-		--positive: #1f6f3d;
-		--focus-ring: #0b50dc;
+		--accent-warm: #c1350e;
+		--accent-wash: color-mix(in srgb, #e5481f 8%, var(--panel));
+		--accent-line: color-mix(in srgb, #e5481f 38%, var(--line));
 
-		/* Footer matches the alternating tonal band */
-		--footer-bg: #ece8dc;
-		--footer-text: #141414;
-		--footer-muted: #4a463d;
-		--footer-line: #d6cfc0;
-		--footer-accent: #0b50dc;
+		/* Telemetry & verification status signals */
+		--signal-cyan: #0a6c74;
+		--signal-cyan-wash: color-mix(in srgb, #0a6c74 9%, var(--panel));
+		--signal-cyan-line: color-mix(in srgb, #0a6c74 34%, var(--line));
+		--positive: #0f6b47;
+		--positive-wash: color-mix(in srgb, #0f6b47 9%, var(--panel));
+		--positive-line: color-mix(in srgb, #0f6b47 34%, var(--line));
+		--focus-ring: #c1350e;
+
+		/* Inverted graphite colophon anchors the foot of every page */
+		--footer-bg: #111216;
+		--footer-panel: #191c24;
+		--footer-text: #f4f3ef;
+		--footer-muted: #a6acb9;
+		--footer-line: #272c38;
+		--footer-line-strong: #6d7485;
+		--footer-accent: #ff6b3d;
+		--footer-accent-hover: #ff855e;
+		--footer-accent-on: #0c0e12;
 
 		/* Shared vertical rhythm */
 		--pad-section: clamp(3.25rem, 6vw, 5rem);
-		--pad-hero: clamp(2.75rem, 5.5vw, 4.75rem);
+		--pad-hero: clamp(2.75rem, 5.2vw, 4.5rem);
 		--pad-after-hero: clamp(2.5rem, 4.5vw, 3.5rem);
-		--pad-masthead: clamp(2.5rem, 4.5vw, 3.75rem);
+		--pad-masthead: clamp(2.5rem, 4.5vw, 3.85rem);
 		--pad-post-masthead: clamp(2.5rem, 5vw, 3.75rem) clamp(2rem, 4vw, 2.75rem);
 		--pad-post-body: clamp(2.25rem, 5vw, 3.5rem) clamp(3.5rem, 7vw, 5.5rem);
 		--pad-footer-grid: clamp(2.75rem, 5vw, 4rem) 2.25rem;
-		--pad-stats-grid: clamp(1.5rem, 2.5vw, 2.1rem);
+		--pad-stats-grid: clamp(1.5rem, 2.5vw, 2.15rem);
 	}
 
 	@media (prefers-color-scheme: dark) {
 		:root {
 			color-scheme: dark;
 
-			/* Warm umber-black canvas, distinct alternating band, elevated charcoal panel */
-			--bg: #17130f;
-			--surface-alt: #1d1813;
-			--panel: #231d17;
-			--panel-hover: #29221b;
-			--wash: #2b241d;
-			--line: #362f28;
-			--line-strong: #7e756a;
+			/* Graphite Obsidian ground, deep slate band, elevated instrument panel */
+			--bg: #0c0e12;
+			--surface-alt: #12151b;
+			--panel: #161920;
+			--panel-hover: #1c2029;
+			--wash: #1d212b;
+			--grid-line: rgb(244 243 239 / 0.045);
+			--line: #272c38;
+			--line-strong: #747b8c;
 
-			--text: #f2efe6;
-			--body: #ddd8cd;
-			--muted: #b3ada1;
-			--dim: #9e9688;
+			--text: #f4f3ef;
+			--body: #d8dae0;
+			--muted: #9ea4b0;
+			--dim: #8a919e;
 
-			--accent: #7ab8ff;
-			--accent-hover: #a1ceff;
-			--accent-on: #10131a;
-			--accent-warm: #7ab8ff;
-			--accent-wash: color-mix(in srgb, var(--accent) 12%, var(--panel));
-			--accent-line: color-mix(in srgb, var(--accent) 42%, var(--line));
-			--positive: #5fd694;
-			--focus-ring: #7ab8ff;
+			--accent: #ff6b3d;
+			--accent-signal: #ff6b3d;
+			--accent-hover: #ff855e;
+			--accent-on: #0c0e12;
+			--accent-warm: #ff6b3d;
+			--accent-wash: color-mix(in srgb, #ff6b3d 13%, var(--panel));
+			--accent-line: color-mix(in srgb, #ff6b3d 44%, var(--line));
 
-			--footer-bg: #1d1813;
-			--footer-text: #f2efe6;
-			--footer-muted: #b3ada1;
-			--footer-line: #362f28;
-			--footer-accent: #7ab8ff;
+			--signal-cyan: #38d6e0;
+			--signal-cyan-wash: color-mix(in srgb, #38d6e0 11%, var(--panel));
+			--signal-cyan-line: color-mix(in srgb, #38d6e0 38%, var(--line));
+			--positive: #34d399;
+			--positive-wash: color-mix(in srgb, #34d399 11%, var(--panel));
+			--positive-line: color-mix(in srgb, #34d399 38%, var(--line));
+			--focus-ring: #ff6b3d;
+
+			--footer-bg: #07080b;
+			--footer-panel: #11141a;
+			--footer-text: #f4f3ef;
+			--footer-muted: #9ea4b0;
+			--footer-line: #232834;
+			--footer-line-strong: #6b7280;
+			--footer-accent: #ff6b3d;
+			--footer-accent-hover: #ff855e;
+			--footer-accent-on: #0c0e12;
 		}
 	}
 
@@ -305,29 +331,55 @@
 		font-family: var(--font-display);
 		font-weight: 400;
 		font-optical-sizing: auto;
-		letter-spacing: -0.025em;
-		line-height: 1.08;
+		letter-spacing: -0.028em;
+		line-height: 1.05;
 		text-wrap: balance;
 	}
 	.display-xl {
-		font-size: clamp(2.25rem, 4.8vw, 4.1rem);
+		font-size: clamp(2.35rem, 5vw, 4.3rem);
 		font-weight: 400;
-		line-height: 1.06;
+		line-height: 1.04;
 	}
 	.display-lg {
-		font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+		font-size: clamp(1.65rem, 2.8vw, 2.4rem);
 		font-weight: 500;
-		letter-spacing: -0.02em;
+		letter-spacing: -0.022em;
 		line-height: 1.12;
 	}
 
-	/* Italic accent phrase in Newsreader: the one decorative move a headline gets.
-	   A hair of trailing margin keeps the italic overhang from colliding with the
-	   following upright word. */
+	/* Italic accent phrase in Newsreader: the signature editorial hook. */
 	.display em {
 		font-style: italic;
 		color: var(--accent);
 		margin-right: 0.04em;
+	}
+
+	/* Architectural drafting grid backdrop shared across every route opener so
+	   landing on any page immediately reads as the same control-plane system. */
+	.control-grid-bg {
+		position: relative;
+		isolation: isolate;
+		overflow-x: clip;
+	}
+	.control-grid-bg::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+		background-image:
+			linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+			linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+			radial-gradient(
+				circle at 88% 12%,
+				color-mix(in srgb, var(--accent-signal) 10%, transparent),
+				transparent 44%
+			);
+		background-size:
+			28px 28px,
+			28px 28px,
+			100% 100%;
+		mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.45) 72%, transparent);
 	}
 
 	/* Section label: small, uppercase, tracked monospace. Kept at 12px floor. */
@@ -437,9 +489,9 @@
 		position: absolute;
 		bottom: -1px;
 		left: 0;
-		width: 3rem;
+		width: 3.5rem;
 		height: 2px;
-		background: var(--accent);
+		background: var(--accent-signal);
 		transform-origin: left;
 		content: '';
 	}
@@ -1165,6 +1217,15 @@
 	}
 }
 
+@keyframes signalFlow {
+	from {
+		stroke-dashoffset: 24;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
 .enter {
 	animation: fadeInUp 0.38s var(--ease-out-soft) both;
 	animation-delay: var(--enter-delay, 0ms);
@@ -1282,29 +1343,40 @@
 		--surface-alt: #ffffff;
 		--panel: #ffffff;
 		--panel-hover: #ffffff;
-		--wash: #f4f1e8;
-		--line: #d6cfc0;
-		--line-strong: #787164;
+		--wash: #f7f6f2;
+		--grid-line: transparent;
+		--line: #d6d3c9;
+		--line-strong: #6f7480;
 
-		--text: #141414;
-		--body: #26231e;
-		--muted: #4a463d;
-		--dim: #5c564b;
+		--text: #111216;
+		--body: #262932;
+		--muted: #4d515e;
+		--dim: #5d6270;
 
-		--accent: #083ba8;
-		--accent-hover: #062f7e;
-		--accent-warm: #083ba8;
+		--accent: #9e2909;
+		--accent-signal: #9e2909;
+		--accent-hover: #7d1f06;
+		--accent-warm: #9e2909;
 		--accent-on: #ffffff;
 		--accent-wash: transparent;
-		--accent-line: #d6cfc0;
-		--positive: #1f6f3d;
-		--focus-ring: #083ba8;
+		--accent-line: #d6d3c9;
+		--signal-cyan: #0a6c74;
+		--signal-cyan-wash: transparent;
+		--signal-cyan-line: #d6d3c9;
+		--positive: #0f6b47;
+		--positive-wash: transparent;
+		--positive-line: #d6d3c9;
+		--focus-ring: #9e2909;
 
 		--footer-bg: #ffffff;
-		--footer-text: #141414;
-		--footer-muted: #4a463d;
-		--footer-line: #d6cfc0;
-		--footer-accent: #083ba8;
+		--footer-panel: #ffffff;
+		--footer-text: #111216;
+		--footer-muted: #4d515e;
+		--footer-line: #d6d3c9;
+		--footer-line-strong: #6f7480;
+		--footer-accent: #9e2909;
+		--footer-accent-hover: #7d1f06;
+		--footer-accent-on: #ffffff;
 
 		--shadow-sm: none;
 		--shadow-md: none;

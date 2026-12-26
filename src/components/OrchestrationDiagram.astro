@@ -1,0 +1,398 @@
+---
+/**
+ * CONTROL-PLANE TOPOLOGY
+ *
+ * The hero's visual centerpiece: a crisp static-first schematic of how work
+ * actually flows from Depth 0 (human architect) through tiered orchestrators
+ * and parallel worktree leaf agents into deterministic verification gates and
+ * dual-layer memory.
+ *
+ * Zero JavaScript, pure CSS tokens (adapts automatically across Architectural
+ * Chalk light, Graphite Obsidian dark, and print), with restrained CSS edge
+ * flow animation gated behind prefers-reduced-motion: no-preference.
+ */
+interface Props {
+	variant?: 'seanbehan' | 'codebam';
+}
+
+const { variant = 'seanbehan' } = Astro.props;
+const rootTitle = variant === 'codebam' ? '@codebam' : 'Sean Behan';
+---
+
+<figure
+	class="topology-card"
+	aria-label="Multi-agent orchestration topology: human architect to orchestrator tier to parallel worktree workers and deterministic verification gates"
+>
+	<div class="topology-head">
+		<span class="topology-title">
+			<span class="topology-square" aria-hidden="true"></span>
+			CONTROL PLANE // TOPOLOGY
+		</span>
+		<span class="topology-status">
+			<span class="topology-dot" aria-hidden="true"></span>
+			GATES: GREEN
+		</span>
+	</div>
+
+	<div class="topology-body">
+		<!-- Depth 0: Human Architect -->
+		<div class="tier-row tier-root">
+			<div class="dag-node node-root">
+				<div class="node-kicker">
+					<span>D0 · ARCHITECT</span>
+					<span class="node-badge badge-accent">HUMAN</span>
+				</div>
+				<strong class="node-title">{rootTitle}</strong>
+				<p class="node-meta">Specs · invariants · merge gate</p>
+			</div>
+		</div>
+
+		<!-- Connector SVG: Depth 0 -> Depth 1 -->
+		<svg class="dag-edges" viewBox="0 0 360 32" aria-hidden="true" preserveAspectRatio="none">
+			<path class="edge-base" d="M 180 0 V 14 H 90 V 32" />
+			<path class="edge-base" d="M 180 0 V 14 H 270 V 32" />
+			<path class="edge-flow edge-accent" d="M 180 0 V 14 H 90 V 32" />
+			<path class="edge-flow edge-cyan" d="M 180 0 V 14 H 270 V 32" />
+			<circle class="edge-pin pin-accent" cx="180" cy="2" r="2.5" />
+			<circle class="edge-pin pin-accent" cx="90" cy="30" r="2.5" />
+			<circle class="edge-pin pin-cyan" cx="270" cy="30" r="2.5" />
+		</svg>
+
+		<!-- Depth 1: Orchestrators -->
+		<div class="tier-row tier-mid">
+			<div class="dag-node node-orchestrator">
+				<div class="node-kicker">
+					<span>D1 · JUDGMENT</span>
+					<span class="node-badge badge-accent">TIER-UP</span>
+				</div>
+				<strong class="node-title">Frontier Review</strong>
+				<p class="node-meta">Architecture &amp; cross-family audit</p>
+			</div>
+			<div class="dag-node node-orchestrator node-cyan">
+				<div class="node-kicker">
+					<span>D1 · DISPATCH</span>
+					<span class="node-badge badge-cyan">FAN-OUT</span>
+				</div>
+				<strong class="node-title">Wave Coordinator</strong>
+				<p class="node-meta">Kanban · isolated git worktrees</p>
+			</div>
+		</div>
+
+		<!-- Connector SVG: Depth 1 -> Depth 2 -->
+		<svg class="dag-edges" viewBox="0 0 360 32" aria-hidden="true" preserveAspectRatio="none">
+			<path class="edge-base" d="M 90 0 V 14 H 60 V 32" />
+			<path class="edge-base" d="M 270 0 V 14 H 180 V 32" />
+			<path class="edge-base" d="M 270 0 V 14 H 300 V 32" />
+			<path class="edge-flow edge-cyan" d="M 90 0 V 14 H 60 V 32" />
+			<path class="edge-flow edge-cyan" d="M 270 0 V 14 H 180 V 32" />
+			<path class="edge-flow edge-positive" d="M 270 0 V 14 H 300 V 32" />
+			<circle class="edge-pin pin-cyan" cx="60" cy="30" r="2.5" />
+			<circle class="edge-pin pin-cyan" cx="180" cy="30" r="2.5" />
+			<circle class="edge-pin pin-positive" cx="300" cy="30" r="2.5" />
+		</svg>
+
+		<!-- Depth 2: Leaf Swarm + Oracle Gate -->
+		<div class="tier-row tier-leaves">
+			<div class="dag-node node-leaf">
+				<span class="leaf-tag">WT-A</span>
+				<strong>Build &amp; Refactor</strong>
+				<small>Workhorse leaves</small>
+			</div>
+			<div class="dag-node node-leaf">
+				<span class="leaf-tag">WT-B</span>
+				<strong>Audit &amp; Fix</strong>
+				<small>Specialist pass</small>
+			</div>
+			<div class="dag-node node-leaf node-oracle">
+				<span class="leaf-tag leaf-pass">ORACLE</span>
+				<strong>Merge Gate</strong>
+				<small>nix · vitest · smoke</small>
+			</div>
+		</div>
+	</div>
+
+	<figcaption class="topology-substrate">
+		<span class="substrate-label">MEMORY</span>
+		<span class="substrate-item">
+			<strong>XERJ</strong> working index
+		</span>
+		<span class="substrate-sep" aria-hidden="true">
+			&harr;
+		</span>
+		<span class="substrate-item">
+			<strong>Obsidian</strong> specs
+		</span>
+	</figcaption>
+</figure>
+
+<style>
+	.topology-card {
+		margin: 0;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-top: 2px solid var(--accent-signal);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow-md);
+		overflow: hidden;
+	}
+
+	.topology-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.7rem 1rem;
+		background: var(--surface-alt);
+		border-bottom: 1px solid var(--line);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.07em;
+		color: var(--muted);
+	}
+	.topology-title {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--text);
+	}
+	.topology-square {
+		width: 0.45rem;
+		height: 0.45rem;
+		background: var(--accent-signal);
+		border-radius: 1px;
+	}
+	.topology-status {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.14rem 0.48rem;
+		border: 1px solid var(--positive-line);
+		border-radius: var(--radius-xs);
+		background: var(--positive-wash);
+		color: var(--positive);
+		font-size: 0.68rem;
+		white-space: nowrap;
+	}
+	.topology-dot {
+		width: 0.38rem;
+		height: 0.38rem;
+		border-radius: 50%;
+		background: var(--positive);
+	}
+
+	.topology-body {
+		padding: 1rem;
+		background:
+			linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+			linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px), var(--panel);
+		background-size: 20px 20px;
+	}
+
+	.tier-row {
+		display: grid;
+		gap: 0.6rem;
+	}
+	.tier-root {
+		grid-template-columns: minmax(0, 1fr);
+		max-width: 19rem;
+		margin-inline: auto;
+	}
+	.tier-mid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.tier-leaves {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.dag-node {
+		padding: 0.68rem 0.78rem;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-sm);
+		box-shadow: var(--shadow-sm);
+	}
+	.node-root {
+		border-color: var(--accent-line);
+		border-left: 3px solid var(--accent-signal);
+		background: var(--accent-wash);
+	}
+	.node-orchestrator {
+		border-left: 2px solid var(--accent);
+	}
+	.node-cyan {
+		border-left-color: var(--signal-cyan);
+	}
+	.node-oracle {
+		border-color: var(--positive-line);
+		background: var(--positive-wash);
+	}
+
+	.node-kicker {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.35rem;
+		font-family: var(--font-mono);
+		font-size: 0.64rem;
+		font-weight: 600;
+		letter-spacing: 0.05em;
+		color: var(--muted);
+	}
+	.node-badge {
+		padding: 0.08rem 0.32rem;
+		border-radius: var(--radius-xs);
+		font-size: 0.62rem;
+		font-weight: 600;
+		letter-spacing: 0.05em;
+		white-space: nowrap;
+	}
+	.badge-accent {
+		color: var(--accent);
+		background: var(--panel);
+		border: 1px solid var(--accent-line);
+	}
+	.badge-cyan {
+		color: var(--signal-cyan);
+		background: var(--signal-cyan-wash);
+		border: 1px solid var(--signal-cyan-line);
+	}
+
+	.node-title {
+		display: block;
+		margin-top: 0.28rem;
+		font-family: var(--font-sans);
+		font-size: 0.92rem;
+		font-weight: 600;
+		letter-spacing: -0.015em;
+		line-height: 1.2;
+		color: var(--text);
+	}
+	.node-meta {
+		margin-top: 0.18rem;
+		font-family: var(--font-mono);
+		font-size: 0.69rem;
+		line-height: 1.35;
+		color: var(--muted);
+	}
+
+	.node-leaf {
+		display: flex;
+		flex-direction: column;
+		gap: 0.14rem;
+		padding: 0.58rem 0.65rem;
+	}
+	.leaf-tag {
+		font-family: var(--font-mono);
+		font-size: 0.64rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		color: var(--signal-cyan);
+	}
+	.leaf-pass {
+		color: var(--positive);
+	}
+	.node-leaf strong {
+		font-size: 0.8rem;
+		font-weight: 600;
+		line-height: 1.2;
+		color: var(--text);
+	}
+	.node-leaf small {
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		line-height: 1.3;
+		color: var(--muted);
+	}
+
+	.dag-edges {
+		display: block;
+		width: 100%;
+		height: 1.85rem;
+		overflow: visible;
+	}
+	.edge-base {
+		fill: none;
+		stroke: var(--line);
+		stroke-width: 1.5;
+		vector-effect: non-scaling-stroke;
+	}
+	.edge-flow {
+		fill: none;
+		stroke-width: 1.75;
+		stroke-dasharray: 4 8;
+		vector-effect: non-scaling-stroke;
+		opacity: 0.85;
+	}
+	.edge-accent {
+		stroke: var(--accent-signal);
+	}
+	.edge-cyan {
+		stroke: var(--signal-cyan);
+	}
+	.edge-positive {
+		stroke: var(--positive);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.edge-flow {
+			animation: signalFlow 2.6s linear infinite;
+		}
+	}
+	.edge-pin {
+		stroke: var(--panel);
+		stroke-width: 1;
+	}
+	.pin-accent {
+		fill: var(--accent-signal);
+	}
+	.pin-cyan {
+		fill: var(--signal-cyan);
+	}
+	.pin-positive {
+		fill: var(--positive);
+	}
+
+	.topology-substrate {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem 0.5rem;
+		padding: 0.6rem 0.9rem;
+		background: var(--surface-alt);
+		border-top: 1px solid var(--line);
+		font-family: var(--font-mono);
+		font-size: 0.69rem;
+		color: var(--muted);
+	}
+	.substrate-label {
+		padding: 0.1rem 0.4rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-xs);
+		background: var(--panel);
+		color: var(--accent);
+		font-size: 0.66rem;
+		font-weight: 600;
+		letter-spacing: 0.07em;
+	}
+	.substrate-item strong {
+		color: var(--text);
+		font-weight: 600;
+	}
+	.substrate-sep {
+		color: var(--signal-cyan);
+	}
+
+	@media (width < 28rem) {
+		.tier-mid,
+		.tier-leaves {
+			grid-template-columns: 1fr;
+		}
+		.dag-edges {
+			display: none;
+		}
+		.tier-row + .tier-row,
+		.dag-edges + .tier-row {
+			margin-top: 0.6rem;
+		}
+	}
+</style>

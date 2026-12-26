@@ -1,0 +1,136 @@
+---
+/**
+ * ORCHESTRATION DOCTRINE
+ *
+ * Backs up the provocative hero claim ("I orchestrate agents that orchestrate
+ * agents") with the three engineering disciplines that keep high-velocity
+ * agent output rigorous, reproducible, and safe to ship.
+ */
+const pillars = [
+	{
+		index: '01',
+		tag: 'ROUTING',
+		title: 'Spend on judgment, save on labor.',
+		copy: 'Tiered model routing with monotonic delegation: frontier models own architecture, invariants, and cross-family review while fast leaf agents fan out across isolated git worktrees sized to how the problem divides.'
+	},
+	{
+		index: '02',
+		tag: 'VERIFICATION',
+		title: 'Deterministic oracles are the product.',
+		copy: 'Agents generate the diff; deterministic gates decide what lands. Reproducible Nix flakes, strict typecheckers, integration suites, and live protocol or browser smoke checks verify every wave before merge.'
+	},
+	{
+		index: '03',
+		tag: 'SUBSTRATE',
+		title: 'Declarative fleet, dual-layer memory.',
+		copy: 'Persistent multi-host NixOS infrastructure pairs local inference over Tailscale with split memory: a local XERJ daemon for high-frequency working recall and an Obsidian vault for canonical human architecture specs.'
+	}
+];
+---
+
+<section class="section doctrine panel-alt" aria-labelledby="doctrine-heading">
+	<div class="shell">
+		<header class="section-head" data-reveal>
+			<div>
+				<p class="eyebrow">Operating model</p>
+				<h2 class="display display-lg doctrine-title" id="doctrine-heading">
+					How the fleet <em>actually ships.</em>
+				</h2>
+			</div>
+			<p>3 invariants · zero guesswork</p>
+		</header>
+
+		<ol class="doctrine-grid">
+			{pillars.map((pillar, i) => (
+				<li class="doctrine-card" data-reveal data-reveal-delay={i * 55}>
+					<p class="doctrine-meta">
+						<span class="doctrine-index">{pillar.index}</span>
+						<span class="doctrine-tag">{pillar.tag}</span>
+					</p>
+					<h3>{pillar.title}</h3>
+					<p class="doctrine-copy">{pillar.copy}</p>
+				</li>
+			))}
+		</ol>
+	</div>
+</section>
+
+<style>
+	.doctrine {
+		border-bottom: 1px solid var(--line);
+	}
+	.doctrine-title {
+		margin-top: 0.5rem;
+	}
+	.doctrine-grid {
+		display: grid;
+		gap: 1.25rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	@media (width >= 56rem) {
+		.doctrine-grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+	.doctrine-card {
+		display: flex;
+		flex-direction: column;
+		padding: 1.5rem 1.6rem;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-top: 2px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow-sm);
+		transition:
+			border-color 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+	@media (hover: hover) {
+		.doctrine-card:hover {
+			border-top-color: var(--accent-signal);
+			border-color: var(--accent-line);
+			box-shadow: var(--shadow-md);
+		}
+	}
+	.doctrine-meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+	.doctrine-index {
+		color: var(--accent);
+	}
+	.doctrine-tag {
+		padding: 0.12rem 0.45rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-xs);
+		background: var(--wash);
+		color: var(--muted);
+		letter-spacing: 0.07em;
+	}
+	.doctrine-card h3 {
+		margin-top: 0.9rem;
+		font-family: var(--font-display);
+		font-size: 1.38rem;
+		font-weight: 500;
+		font-optical-sizing: auto;
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+		color: var(--text);
+		text-wrap: balance;
+	}
+	.doctrine-copy {
+		margin-top: 0.65rem;
+		font-size: 0.96rem;
+		line-height: 1.65;
+		color: var(--body);
+		text-wrap: pretty;
+	}
+</style>

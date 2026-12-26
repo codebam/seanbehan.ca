@@ -52,15 +52,15 @@ import { displayTag } from '../../lib/tags';
 const WIDTH = 1200;
 const HEIGHT = 630;
 
-// Open Studio Index is a fixed paper surface — a social preview has no reader
-// theme to follow. The warm grey ground, ivory footer panel and blue rule are
-// the same brand tokens the page uses; the card has nothing to click.
-const BG = '#f4f1e8';
-const SURFACE = '#fffdf7';
-const TEXT = '#141414';
-const MUTED = '#4a463d';
-const ACCENT = '#0b50dc';
-const LINE = '#d9d2c4';
+// Control-Plane Editorial social card palette — Architectural Chalk ground,
+// crisp white panel, graphite ink, and Signal Vermilion marks.
+const BG = '#f7f6f2';
+const SURFACE = '#ffffff';
+const TEXT = '#111216';
+const MUTED = '#4d515e';
+const ACCENT = '#c1350e';
+const SIGNAL = '#e5481f';
+const LINE = '#d6d3c9';
 
 /**
  * Long titles step down a size rather than wrapping into a fourth line, which
@@ -94,31 +94,33 @@ const materialChips = (materials: ReadonlyArray<{ name: string; use: string }>) 
 	props: {
 		style: {
 			display: 'flex',
-			gap: 14,
+			gap: 12,
 			fontFamily: 'Inter'
 		},
-		children: materials.map((material) => ({
+		children: materials.map((material, idx) => ({
 			type: 'div',
 			props: {
 				style: {
 					display: 'flex',
 					flexDirection: 'column',
+					flex: 1,
 					background: SURFACE,
 					border: `1px solid ${LINE}`,
-					padding: '14px 20px'
+					borderTop: `3px solid ${idx === 0 ? SIGNAL : LINE}`,
+					padding: '12px 16px'
 				},
 				children: [
 					{
 						type: 'div',
 						props: {
-							style: { display: 'flex', fontSize: 24, color: TEXT },
+							style: { display: 'flex', fontSize: 21, color: TEXT },
 							children: material.name
 						}
 					},
 					{
 						type: 'div',
 						props: {
-							style: { display: 'flex', fontSize: 17, color: MUTED },
+							style: { display: 'flex', fontSize: 15, color: MUTED, marginTop: 4 },
 							children: material.use
 						}
 					}
@@ -138,8 +140,8 @@ const card = (post: Card) => ({
 			flexDirection: 'column',
 			justifyContent: 'space-between',
 			background: BG,
-			padding: '68px 76px',
-			borderTop: `14px solid ${ACCENT}`
+			padding: '64px 72px',
+			borderTop: `14px solid ${SIGNAL}`
 		},
 		children: [
 			{
@@ -266,7 +268,10 @@ export const GET: APIRoute = async ({ params, url, cache }) => {
 		payload = staticCard;
 	} else if (slug === 'site') {
 		payload = {
-			title: site.ogTitle,
+			title:
+				site.id === 'seanbehan'
+					? 'I orchestrate agents that orchestrate agents.'
+					: 'Shipped in the open by orchestrated agents.',
 			tagLine: site.ogDescription,
 			host,
 			...(site.id === 'seanbehan' ? { materials: MATERIALS } : {})

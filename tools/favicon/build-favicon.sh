@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Renders the favicon (white serif SB on the blue accent) at every size we ship.
+# Renders the favicon (white serif SB on Signal Vermilion) at every size we ship.
 #
-# The two colours are the site's own: #0b50dc is --accent and #ffffff is
+# The two colours are the site's own: #c1350e is --accent and #ffffff is
 # --accent-on, the same pair the primary controls draw from.
 # Re-ink them here and in public/favicon.svg together, or the tab and the
 # manifest start disagreeing with the page.
@@ -30,7 +30,7 @@ html,body{margin:0;padding:0;background:transparent}
 svg{display:block;width:100vw;height:100vw}
 </style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="$5" fill="#0b50dc"/>
+  <rect width="64" height="64" rx="$5" fill="#c1350e"/>
   <text x="32" y="$6" text-anchor="middle" font-family="Newsreader" font-weight="$3"
     font-size="$2" fill="#ffffff" letter-spacing="$4">SB</text>
 </svg></body></html>

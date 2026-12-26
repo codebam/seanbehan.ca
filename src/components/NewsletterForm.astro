@@ -129,17 +129,43 @@ const action = new URL(site.newsletter.submitPath, site.newsletter.url).toString
 		color: var(--dim);
 	}
 
-	/* Keep footer compact submit visually consistent with the primary button. */
+	/* Compact form sits inside the inverted dark architectural colophon on
+	   every non-home route; bind it to the footer palette so contrast holds in
+	   both light and dark schemes. */
+	.newsletter-form-compact .newsletter-field {
+		color: var(--footer-text);
+		background: var(--footer-panel);
+		border-color: var(--footer-line-strong);
+	}
+	.newsletter-form-compact .newsletter-field::placeholder {
+		color: var(--footer-muted);
+	}
+	.newsletter-form-compact .newsletter-field:focus-visible {
+		outline-color: var(--footer-accent);
+	}
 	.newsletter-form-compact .newsletter-submit {
-		background: var(--accent);
-		color: var(--accent-on);
-		border-color: color-mix(in srgb, var(--accent) 82%, var(--text));
+		background: var(--footer-accent);
+		color: var(--footer-accent-on);
+		border-color: var(--footer-accent);
 		box-shadow: var(--shadow-sm);
 	}
 	.newsletter-form-compact .newsletter-submit:hover {
-		background: var(--accent-hover);
-		color: var(--accent-on);
+		background: var(--footer-accent-hover);
+		border-color: var(--footer-accent-hover);
+		color: var(--footer-accent-on);
 		box-shadow: var(--shadow-md);
+	}
+	.newsletter-form-compact .newsletter-submit:focus-visible {
+		outline-color: var(--footer-accent);
+	}
+	.newsletter-form-compact .newsletter-note {
+		color: var(--footer-muted);
+	}
+	.newsletter-form-compact .newsletter-banner {
+		background: var(--footer-panel);
+		color: var(--footer-text);
+		border-color: var(--footer-line);
+		border-left-color: var(--footer-accent);
 	}
 
 	.newsletter-banner {
