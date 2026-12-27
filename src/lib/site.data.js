@@ -36,9 +36,9 @@ const seanbehan = {
 	eyebrow: 'Senior full-stack & systems engineer · Linux',
 	byline: 'Sean Behan · Ontario, Canada',
 	headline: {
-		before: 'I build software that lives ',
-		emphasis: 'close to the metal',
-		after: ' and ships to the edge.'
+		before: 'I design systems and ',
+		emphasis: 'direct the agents',
+		after: ' that build them.'
 	},
 	intro:
 		'Full-stack and systems engineer since 2018. I daily-drive NixOS, write Rust and TypeScript, and ship open-source Linux graphics and Cloudflare Workers systems.',
