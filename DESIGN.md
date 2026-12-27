@@ -129,11 +129,11 @@ an inverted dark graphite colophon footer topped by a `2px` Signal Vermilion
 rule so both ends of every route feel anchored and deliberate.
 
 **2. Control-Plane hero and live topology.** The hero leads with the direct
-statement (_"I don't write code anymore. I orchestrate agents that orchestrate
-agents."_) backed immediately by dual hiring + advisory CTAs, a 4-pillar
-discipline strip, and `OrchestrationDiagram.astro` — a pure HTML+SVG Depth-0 to
-Depth-2 DAG illustrating frontier judgment, parallel worktree fan-out,
-deterministic verification gates, and XERJ/Obsidian dual memory.
+statement (_"I design systems and direct the agents that build them."_) backed
+immediately by dual hiring + advisory CTAs, a 4-pillar discipline strip, and
+`OrchestrationDiagram.astro` — a pure HTML+SVG Depth-0 to Depth-2 DAG
+illustrating frontier judgment, parallel worktree fan-out, deterministic
+verification gates, and XERJ/Obsidian dual memory.
 
 **3. Universal landing-page punch.** Blog posts (`/posts/[slug]`), case studies
 (`/projects/[slug]`), `/about`, `/services`, `/resume`, `/contact`, `/links`,

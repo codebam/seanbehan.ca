@@ -270,7 +270,7 @@ export const GET: APIRoute = async ({ params, url, cache }) => {
 		payload = {
 			title:
 				site.id === 'seanbehan'
-					? 'I orchestrate agents that orchestrate agents.'
+					? 'I design systems and direct the agents that build them.'
 					: 'Shipped in the open by orchestrated agents.',
 			tagLine: site.ogDescription,
 			host,

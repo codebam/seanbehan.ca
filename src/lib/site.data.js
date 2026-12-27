@@ -36,9 +36,9 @@ const seanbehan = {
 	eyebrow: 'Agentic Systems Architect · Principal Engineer',
 	byline: 'Sean Behan · Ontario, Canada · Depth 0',
 	headline: {
-		before: "I don't write code anymore. I ",
-		emphasis: 'orchestrate agents',
-		after: ' that orchestrate agents.'
+		before: 'I design systems and ',
+		emphasis: 'direct the agents',
+		after: ' that build them.'
 	},
 	intro:
 		'Systems engineer since 2018. I design the specifications, model-routing topologies, declarative NixOS agent fleets, and deterministic verification gates that ship Wayland compositors, federated edge runtimes, and production infrastructure.',
