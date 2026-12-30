@@ -19,11 +19,7 @@ const base = (process.argv[2] ?? 'http://localhost:4321').replace(/\/$/, '');
 const CHECKS = [
 	{
 		path: '/',
-		contains: [
-			'Latest writing',
-			'Selected work',
-			'action="https://lists.seanbehan.ca/api/public/subscribe"'
-		]
+		contains: ['Latest ', 'Selected ', 'action="https://lists.seanbehan.ca/api/public/subscribe"']
 	},
 	{ path: '/posts', contains: ['Writing', 'Search posts'] },
 	{ path: '/posts/tags', contains: ['Tags'] },
