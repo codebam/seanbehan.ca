@@ -24,7 +24,7 @@ jobs:
           # the checkout leaves a token in .git/config for that code to read.
           persist-credentials: false
 
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # One source of truth, shared with the deploy workflow, so the checks
           # gating a deploy run on the runtime that serves it.
