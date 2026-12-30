@@ -19,7 +19,7 @@
  *   npx wrangler d1 execute seanbehan-ca --remote --file scripts/out/content.sql
  */
 
-import Database from 'better-sqlite3';
+import { DatabaseSync } from 'node:sqlite';
 import { readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -31,12 +31,12 @@ if (files.length !== 1) {
 	throw new Error(`expected one D1 sqlite file in ${D1_DIR}, found ${files.length}`);
 }
 
-const db = new Database(join(D1_DIR, files[0]), { readonly: true });
+const db = new DatabaseSync(join(D1_DIR, files[0]), { readOnly: true });
 
 const literal = (value) => {
 	if (value === null || value === undefined) return 'NULL';
 	if (typeof value === 'number') return String(value);
-	if (Buffer.isBuffer(value)) return `X'${value.toString('hex')}'`;
+	if (value instanceof Uint8Array) return `X'${Buffer.from(value).toString('hex')}'`;
 	return `'${String(value).replace(/'/g, "''")}'`;
 };
 

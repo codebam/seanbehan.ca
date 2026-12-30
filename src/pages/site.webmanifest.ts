@@ -13,18 +13,28 @@ export const GET: APIRoute = async () => {
 		description: site.description,
 		start_url: '/',
 		icons: [
-			{ src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
-			{ src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
+			{ src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+			{ src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+			{
+				src: '/android-chrome-192x192.png',
+				sizes: '192x192',
+				type: 'image/png',
+				purpose: 'maskable'
+			},
+			{
+				src: '/android-chrome-512x512.png',
+				sizes: '512x512',
+				type: 'image/png',
+				purpose: 'maskable'
+			},
 			{ src: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }
 		],
 		// Control-Plane Editorial follows the system: Architectural Chalk in light
-		// mode and Graphite Obsidian in dark. app.css remains the source of truth.
+		// mode and Graphite Obsidian in dark. app.css remains the source of truth;
+		// the manifest spec only has one static theme_color, so the light value is
+		// the declared one and the dark palette is applied by the page itself.
 		theme_color: '#f7f6f2',
 		background_color: '#f7f6f2',
-		theme_colors: [
-			{ color: '#f7f6f2', media: '(prefers-color-scheme: light)' },
-			{ color: '#0c0e12', media: '(prefers-color-scheme: dark)' }
-		],
 		display: 'standalone',
 		scope: '/'
 	};

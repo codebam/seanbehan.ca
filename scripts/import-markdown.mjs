@@ -26,7 +26,7 @@ import { join, resolve, basename } from 'node:path';
 import { unwrapSoftBreaks } from './repair-post-paragraphs.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
-const POSTS_DIR = resolve(ROOT, '../src/routes/posts');
+const POSTS_DIR = resolve(ROOT, 'src/routes/posts');
 const OUT_DIR = join(ROOT, 'scripts/out');
 const DRY = process.argv.includes('--dry-run');
 

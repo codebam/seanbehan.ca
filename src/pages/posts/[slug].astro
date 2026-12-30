@@ -7,7 +7,7 @@
  * 404s). They are absent from every list, the feed and the sitemap, and
  * the layout marks them noindex.
  */
-import { getContentSeo, getEmDashEntry, getEntryTerms, getSeoMeta } from 'emdash';
+import { decodeSlug, getContentSeo, getEmDashEntry, getEntryTerms, getSeoMeta } from 'emdash';
 import { PortableText } from 'emdash/ui';
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
@@ -30,7 +30,8 @@ const RELATED_LIMIT = 2;
  */
 const TOC_MIN_SECTIONS = 4;
 
-const slug = Astro.params.slug!;
+const slug = decodeSlug(Astro.params.slug ?? '');
+if (!slug) return Astro.rewrite('/404');
 const { entry, cacheHint } = await getEmDashEntry('posts', slug);
 // Set before the miss rewrites: a cache hint is not only for a render. A
 // missing entry now carries its collection's tag, and publishing it purges
@@ -492,6 +493,10 @@ const updated = post.meta.updated
 		box-shadow: var(--shadow-sm);
 	}
 	.toc details summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 2.75rem;
 		list-style: none;
 		cursor: pointer;
 	}
@@ -518,30 +523,21 @@ const updated = post.meta.updated
 	.toc a:focus-visible {
 		color: var(--accent);
 	}
-	/* Folded on small screens from first paint (html.js is set in <head> before
-	   the body parses, so no post-JS layout shift). Without JS the list stays
-	   open as the server rendered it. Tapping the summary toggles .expanded
-	   (see scripts/toc.ts), which shows the list again. */
+	/* The native details state is the source of truth: the list shows whenever
+	   the element is open, so a blocked or failed script cannot make the summary
+	   toggle nothing. The script only closes it on small screens and keeps the
+	   +/- marker in step. */
 	@media (max-width: 47.99rem) {
-		html.js details[data-toc] > summary {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.5rem;
-			min-height: 2.75rem;
-		}
 		html.js details[data-toc] > summary::after {
 			content: '+';
 			color: var(--accent);
 			font-size: 1rem;
 			line-height: 1;
 		}
-		html.js details[data-toc].expanded > summary::after {
+		html.js details[data-toc][open] > summary::after {
 			content: '−';
 		}
-		html.js details[data-toc] > ol {
-			display: none;
-		}
-		html.js details[data-toc].expanded > ol {
+		html.js details[data-toc][open] > ol {
 			display: flex;
 		}
 	}

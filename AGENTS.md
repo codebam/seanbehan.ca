@@ -10,7 +10,7 @@ npm run check        # tsc + Astro content mapper (types across .astro and .ts)
 npm run test:run     # vitest over src/lib
 npm run smoke        # ask a running site for one of everything
 npm run build        # seanbehan.ca (writing + services); build:codebam for the handle portfolio
-npm run resume       # nix: the résumé PDF and HTML fragment into resume/out/
+npm run resume       # nix: the résumé PDF, HTML fragment and plain text into resume/out/
 npm run resume:seed  # …and into the local bucket, which is what /resume reads
 ```
 

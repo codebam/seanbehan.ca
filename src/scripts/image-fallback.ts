@@ -36,9 +36,7 @@ export function fallbackSrcFor(src: string): string | null {
 	}
 }
 
-function swapToOriginal(event: Event) {
-	const target = event.target;
-	if (!(target instanceof HTMLImageElement)) return;
+function swapToOriginal(target: HTMLImageElement) {
 	// One swap per element: if the original fails too, the alt text is the
 	// honest end of the line and retrying would just spin.
 	if (target.dataset.fallback === '1') return;
@@ -57,9 +55,19 @@ function swapToOriginal(event: Event) {
 	target.src = original;
 }
 
+function onImageError(event: Event) {
+	const target = event.target;
+	if (target instanceof HTMLImageElement) swapToOriginal(target);
+}
+
 // The listener registration is the module's only DOM touch, and the unit
 // tests import it under vitest's node environment, where there is no document
 // to listen on. The browser path is unaffected.
 if (typeof document !== 'undefined') {
-	document.addEventListener('error', swapToOriginal, true);
+	document.addEventListener('error', onImageError, true);
+	// An image that failed while the document was still parsing fired its error
+	// event before this deferred module ran; sweep for that state once.
+	for (const image of Array.from(document.images)) {
+		if (image.complete && image.naturalWidth === 0) swapToOriginal(image);
+	}
 }

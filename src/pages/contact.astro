@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
 import Availability from '../components/Availability.astro';
-import { site, LINKEDIN_URL } from '../lib/site';
+import { site, LEGAL_NAME, LINKEDIN_URL } from '../lib/site';
 import { COMMERCE } from '../lib/site.data.js';
 import SiblingMark from '../components/SiblingMark.astro';
 
@@ -102,7 +102,7 @@ const askingFor = site.showResume
 		<div class="masthead-profile">
 			<picture>
 				<source media="(prefers-color-scheme: dark)" srcset="/profile-dark.webp" />
-				<img src="/profile.webp" alt={site.name} width="180" height="180" />
+				<img src="/profile.webp" alt={LEGAL_NAME} width="180" height="180" />
 			</picture>
 			<p>
 				{site.showResume
@@ -119,7 +119,7 @@ const askingFor = site.showResume
 			<a class="link-accent" href={`mailto:${site.email}`}>
 				{site.email}
 			</a>
-			{/* Left empty on purpose: scripts/copy-address.ts fills it with a
+			{/* Left empty on purpose: src/scripts/copy-address.ts fills it with a
 			    button, so a reader without JS gets no control that cannot work
 			    and the mailto link beside it is still the whole story. */}
 			<span data-copy-text={site.email}></span>

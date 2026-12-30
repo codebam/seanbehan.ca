@@ -4,6 +4,7 @@
 	"main": "./src/worker.ts",
 	"compatibility_date": "2026-02-24",
 	"compatibility_flags": ["nodejs_compat"],
+	"vars": { "WORKER_ROLE": "primary" },
 
 	// Production traffic must arrive on the custom domains below (or their
 	// www aliases) so the zone WAF, cache rules and redirects apply to every
@@ -92,6 +93,7 @@
 	"env": {
 		"codebam": {
 			"name": "codebam-ca",
+			"vars": { "WORKER_ROLE": "mirror" },
 			"d1_databases": [
 				{
 					"binding": "DB",

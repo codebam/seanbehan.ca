@@ -1,7 +1,7 @@
 ---
 title: "SEAN BEHAN"
 author: "Sean Behan"
-subtitle: "Staff/Principal Software Engineer | Multi-Agent Systems, Distributed Systems & Edge"
+subtitle: "Staff/Principal Software Engineer & Agentic Systems Architect | Multi-Agent Systems, Distributed Systems & Edge"
 location: "Toronto, ON, Canada"
 email: "sean@seanbehan.ca"
 website: "https://seanbehan.ca"
@@ -23,7 +23,7 @@ keywords:
   - Linux
   - NixOS
   - CI/CD
-abstract: "Software engineer since 2018 and open-source maintainer in Toronto, Ontario (remote). I ship production software with fleets of coding agents under automated verification: Artery/Vein (a Wayland compositor written in Blood), Viewport (a Rust/Smithay compositor with a custom Vulkan renderer), Matrix Workers (a Cloudflare Workers Matrix homeserver federated with 1,000 servers), and @codebam/cf-workers-telegram-bot (an npm framework with ~1,500 monthly downloads). Open to Staff/Principal Software Engineer roles and scoped advisory."
+abstract: "Software engineer since 2018 and open-source maintainer in Toronto, Ontario (remote). I ship production software with fleets of coding agents under automated verification: Artery/Vein (a Wayland compositor written in Blood), Viewport (a Rust/Smithay compositor with a custom Vulkan renderer), Matrix Workers (a Cloudflare Workers Matrix homeserver federated with 1,000 servers), and @codebam/cf-workers-telegram-bot (an npm framework with ~3,300 monthly downloads). Open to Staff/Principal Software Engineer roles and scoped advisory."
 ---
 
 # EXPERIENCE
@@ -90,7 +90,7 @@ abstract: "Software engineer since 2018 and open-source maintainer in Toronto, O
 ### @codebam/cf-workers-telegram-bot · Bot Framework
 *[github.com/codebam/cf-workers-telegram-bot](https://github.com/codebam/cf-workers-telegram-bot) · 2022 – Present*
 
-- Maintain a zero-dependency TypeScript Telegram bot framework for Cloudflare Workers (214 forks, 120 npm releases, ~1,500 monthly downloads)
+- Maintain a zero-dependency TypeScript Telegram bot framework for Cloudflare Workers (214 forks, 120 npm releases, ~3,300 monthly downloads)
 
 # TECHNICAL SKILLS
 

@@ -9,7 +9,7 @@
  */
 
 /** Newest first; the first entry is what an unknown request is answered with. */
-export const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'] as const;
+export const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'] as const;
 export const LATEST_PROTOCOL_VERSION: string = PROTOCOL_VERSIONS[0];
 
 export interface JsonRpcRequest {

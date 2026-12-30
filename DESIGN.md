@@ -86,6 +86,9 @@ together:
   `public/`
 - `resume/metadata.yaml` — the PDF palette (`#C1350E` accent, `#111216` ink)
 - `tools/mockups/*.html` — project case-study illustrations
+- `public/img/seanbehan-ad-*.svg`, `seanbehan-billboard-dark-*.svg`,
+  `codebam-*-500.svg` and `tools/ads/build-ads.mjs` — display ads and
+  billboards, rasterised by `npm run ads`
 - the `@media print` block in `src/styles/app.css`
 - the light/dark `theme-color` metas in `src/layouts/Base.astro`
 

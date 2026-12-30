@@ -8,7 +8,7 @@ description: How Sean Behan collects, uses, shares, and protects information fro
 
 **Effective December 15, 2026**
 
-This policy explains how Sean Behan ("I", "me", or "the seller") handles personal information when you visit seanbehan.ca or contact me.
+This policy explains how Sean Behan ("I", "me", or "the seller") handles personal information when you visit seanbehan.ca or codebam.ca, or contact me.
 
 ## Information collected
 

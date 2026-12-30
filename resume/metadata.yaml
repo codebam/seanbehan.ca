@@ -1,7 +1,6 @@
 # Pandoc metadata defaults for templates/resume.latex
-# Consumed by build.sh (`pandoc -d defaults.yaml`).  Anything here can be
-# overridden per-build with -V key=value, or edited in place.  Front matter in
-# resume.md always wins over this file for keys it defines.
+# Consumed by build.sh (pandoc --metadata-file=metadata.yaml). Edit in place;
+# front matter in resume.md always wins over this file for keys it defines.
 
 # ---------- page ----------
 papersize: letter

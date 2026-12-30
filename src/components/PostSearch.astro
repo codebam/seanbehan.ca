@@ -27,9 +27,11 @@ interface Props {
 	 * enforces the same floor as /search.json instead of keeping its own copy.
 	 */
 	minQueryLength?: number;
+	/** Server-computed empty state for a no-JS zero-match render. */
+	emptyMessage?: string;
 }
 
-const { query = '', minQueryLength = 1 } = Astro.props;
+const { query = '', minQueryLength = 1, emptyMessage } = Astro.props;
 ---
 
 <form
@@ -59,6 +61,7 @@ const { query = '', minQueryLength = 1 } = Astro.props;
 			type="search"
 			id="post-search"
 			name="q"
+			aria-label="Search posts"
 			value={query}
 			placeholder="Search titles, tags and full text…"
 			size="lg"
@@ -78,7 +81,15 @@ const { query = '', minQueryLength = 1 } = Astro.props;
      accessibility tree and nothing would be announced at all. -->
 <p class="sr-only" role="status" aria-live="polite" id="post-search-status"></p>
 
-<p class="search-empty" role="status" aria-live="polite" id="post-search-empty" hidden></p>
+<p
+	class="search-empty"
+	role="status"
+	aria-live="polite"
+	id="post-search-empty"
+	hidden={!emptyMessage}
+>
+	{emptyMessage ?? ''}
+</p>
 
 <style>
 	/* No cap: the field spans the same column as the rows below it, so the
@@ -120,6 +131,8 @@ const { query = '', minQueryLength = 1 } = Astro.props;
 	interface Row {
 		el: HTMLElement;
 		slug: string;
+		/** Publication order from the server, independent of the rendered rank order. */
+		order: number;
 	}
 
 	const input = document.querySelector<HTMLInputElement>('#post-search');
@@ -133,22 +146,26 @@ const { query = '', minQueryLength = 1 } = Astro.props;
 		// The server writes its floor onto the form, so there is one rule, not a
 		// browser copy that drifts from /search.json.
 		const minQueryLength = Number(frame?.dataset.minQueryLength ?? 1);
-		const rows: Row[] = [...list.querySelectorAll<HTMLElement>('[data-post]')].map((el) => ({
-			el,
-			slug: el.dataset.slug ?? ''
-		}));
+		const rows: Row[] = [...list.querySelectorAll<HTMLElement>('[data-post]')]
+			.map((el) => ({
+				el,
+				slug: el.dataset.slug ?? '',
+				order: Number(el.dataset.order ?? 0)
+			}))
+			.sort((a, b) => a.order - b.order);
 		const bySlug = new Map(rows.map((row) => [row.slug, row]));
 
-		/** The unsearched list: everything visible, in the order the server drew it. */
-		function showAll() {
+		/** The unsearched list: everything visible, in publication order. */
+		function showAll(message = '') {
 			// A previous result set moved matches to the front. Restore the
-			// server's order before showing every row again.
+			// publication order (carried by data-order) before showing every row.
 			for (const row of rows) {
 				row.el.hidden = false;
 				list!.append(row.el);
 			}
-			empty!.hidden = true;
-			status!.textContent = '';
+			empty!.hidden = !message;
+			empty!.textContent = message;
+			status!.textContent = message;
 			if (count) count.textContent = `${rows.length} entries, newest first`;
 		}
 
@@ -187,10 +204,7 @@ const { query = '', minQueryLength = 1 } = Astro.props;
 
 		function commit(query: string, slugs: string[] | null) {
 			if (slugs === null) {
-				showAll();
-				if (query) {
-					status!.textContent = `Search is not reachable right now; showing all ${rows.length} posts.`;
-				}
+				showAll(`Search is not reachable right now; showing all ${rows.length} posts.`);
 				return;
 			}
 
@@ -270,12 +284,8 @@ const { query = '', minQueryLength = 1 } = Astro.props;
 			}, 300);
 		});
 
-		// A query in the URL is a search the reader arrived with, so run it
-		// immediately rather than waiting for a keystroke that may never come.
-		const initial = new URL(location.href).searchParams.get('q') ?? '';
-		if (initial) {
-			input.value = initial;
-			search(initial);
-		}
+		// The server already rendered a ?q= arrival in rank order, so there is
+		// nothing to fetch on load: the script only acts when the reader edits
+		// the field. Clearing it restores publication order via data-order.
 	}
 </script>

@@ -5,12 +5,13 @@ import { describe, expect, it, vi } from 'vitest';
 // exercised under plain Node.
 vi.mock('cloudflare:workers', () => ({ env: {} }));
 
-import { resumePdfFilename, resumeTxtFilename } from './resume';
+import { resumeMdFilename, resumePdfFilename, resumeTxtFilename } from './resume';
 
 describe('resume filename helpers', () => {
 	it('names the default résumé after the site identity', () => {
 		expect(resumePdfFilename()).toBe('Sean-Behan-Resume.pdf');
 		expect(resumeTxtFilename()).toBe('Sean-Behan-Resume.txt');
+		expect(resumeMdFilename()).toBe('Sean-Behan-Resume.md');
 	});
 
 	it('uses an explicit name when one is given', () => {

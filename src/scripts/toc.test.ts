@@ -77,4 +77,28 @@ describe('table of contents', () => {
 		expect(ui.details.open).toBe(true);
 		expect(ui.isExpanded()).toBe(true);
 	});
+
+	it('closes the contents again when the viewport becomes mobile-sized', async () => {
+		const ui = setup(true);
+		await loadToc();
+
+		ui.changeViewport(false);
+
+		expect(ui.details.open).toBe(false);
+		expect(ui.isExpanded()).toBe(false);
+	});
+
+	it('still syncs the expanded marker without matchMedia', async () => {
+		const ui = setup(false);
+		vi.stubGlobal('window', {});
+		await loadToc();
+
+		ui.details.open = false;
+		ui.toggle();
+		expect(ui.isExpanded()).toBe(false);
+
+		ui.details.open = true;
+		ui.toggle();
+		expect(ui.isExpanded()).toBe(true);
+	});
 });

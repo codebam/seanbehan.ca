@@ -106,3 +106,7 @@ export function resumePdfFilename(name: string = site.name): string {
 export function resumeTxtFilename(name: string = site.name): string {
 	return resumeFilename('txt', name);
 }
+
+export function resumeMdFilename(name: string = site.name): string {
+	return resumeFilename('md', name);
+}

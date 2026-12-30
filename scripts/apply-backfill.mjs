@@ -7,7 +7,7 @@
  * hardcoded — there is exactly one D1 database in this project.
  */
 
-import Database from 'better-sqlite3';
+import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -19,7 +19,7 @@ if (files.length !== 1) {
 	throw new Error(`expected one D1 sqlite file in ${D1_DIR}, found ${files.length}`);
 }
 
-const db = new Database(join(D1_DIR, files[0]));
+const db = new DatabaseSync(join(D1_DIR, files[0]));
 const sql = readFileSync(join(ROOT, 'scripts/out/backfill.sql'), 'utf8');
 db.exec(sql);
 console.log(`applied backfill to ${files[0]}`);

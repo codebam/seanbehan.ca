@@ -275,6 +275,15 @@ describe('handleMcp — dispatch and response encoding', () => {
 		});
 	});
 
+	it('rejects an unsupported MCP-Protocol-Version with 400', async () => {
+		const res = await handleMcp(
+			post(message(8, 'tools/list'), { 'MCP-Protocol-Version': '1900-01-01' }),
+			env
+		);
+		expect(res.status).toBe(400);
+		expect((await envelope(res)).error).toMatchObject({ code: -32600 });
+	});
+
 	it('reports an unknown method as methodNotFound', async () => {
 		const res = await handleMcp(post(message(2, 'no/such')), env);
 		expect((await envelope(res)).error).toMatchObject({

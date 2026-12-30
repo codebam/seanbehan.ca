@@ -3,7 +3,7 @@ import { LATEST_PROTOCOL_VERSION, PROTOCOL_VERSIONS, RPC_ERRORS } from './protoc
 
 describe('protocol constants', () => {
 	it('advertises the supported MCP versions newest first', () => {
-		expect(PROTOCOL_VERSIONS).toEqual(['2025-06-18', '2025-03-26', '2024-11-05']);
+		expect(PROTOCOL_VERSIONS).toEqual(['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']);
 		expect(LATEST_PROTOCOL_VERSION).toBe(PROTOCOL_VERSIONS[0]);
 	});
 

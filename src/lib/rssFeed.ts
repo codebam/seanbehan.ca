@@ -48,7 +48,7 @@ const RSS_PATH = '/rss.xml';
  * Protocol-relative (`//host/x`) is left alone: it is already absolute enough,
  * and prefixing the origin would corrupt it.
  */
-export function absolutizeUrls(html: string, origin: string): string {
+function absolutizeMarkup(html: string, origin: string): string {
 	// Single-URL attributes.
 	let out = html.replace(/\b(src|href|poster)="\/(?!\/)/g, `$1="${origin}/`);
 	// srcset is a comma-separated list of `URL [descriptor]` pairs, so each
@@ -58,6 +58,16 @@ export function absolutizeUrls(html: string, origin: string): string {
 		(_attr, list: string) => `srcset="${list.replace(/(^|,\s*)\/(?!\/)/g, `$1${origin}/`)}"`
 	);
 	return out;
+}
+
+export function absolutizeUrls(html: string, origin: string): string {
+	// Code samples are shown verbatim: a snippet containing src="/img/a.png"
+	// must stay exactly that, not become a live URL. Split on <pre> and <code>
+	// blocks and only rewrite the markup between them.
+	return html
+		.split(/(<pre\b[\s\S]*?<\/pre>|<code\b[\s\S]*?<\/code>)/gi)
+		.map((part, index) => (index % 2 === 1 ? part : absolutizeMarkup(part, origin)))
+		.join('');
 }
 
 const SITE_URL = site.url;

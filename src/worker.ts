@@ -30,6 +30,29 @@ export { PluginBridge } from '@emdash-cms/cloudflare/worker';
  */
 const RESERVED_ASSET_PATHS = new Set(['/_headers', '/_redirects', '/_routes.json', '/_worker.js']);
 
+/** Local Astro or Wrangler development hosts, which have no public TLS listener. */
+const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+
+/**
+ * /mcp is answered before Astro's middleware runs, so the canonical-host rules
+ * that apply to every page (https, apex rather than www) have to be applied
+ * here too. Returns the URL to redirect to, or null when already canonical.
+ */
+function canonicalMcpUrl(url: URL): string | null {
+	if (import.meta.env.DEV || LOOPBACK_HOSTS.includes(url.hostname)) return null;
+	const target = new URL(url);
+	let redirect = false;
+	if (target.protocol !== 'https:') {
+		target.protocol = 'https:';
+		redirect = true;
+	}
+	if (target.hostname === 'www.seanbehan.ca' || target.hostname === 'www.codebam.ca') {
+		target.hostname = target.hostname.slice(4);
+		redirect = true;
+	}
+	return redirect ? target.toString() : null;
+}
+
 const NOT_FOUND_HEADERS: Record<string, string> = {
 	'Content-Type': 'text/plain; charset=utf-8',
 	'Cache-Control': 'private, no-store',
@@ -46,11 +69,24 @@ const NOT_FOUND_HEADERS: Record<string, string> = {
 
 export default class extends EmDashWorker {
 	async fetch(request: Request): Promise<Response> {
-		const { pathname } = new URL(request.url);
+		const url = new URL(request.url);
+		const { pathname } = url;
 		if (RESERVED_ASSET_PATHS.has(pathname)) {
 			return new Response('Not Found', { status: 404, headers: NOT_FOUND_HEADERS });
 		}
 		if (pathname === '/mcp') {
+			const canonical = canonicalMcpUrl(url);
+			if (canonical) {
+				return new Response(null, {
+					status: 301,
+					headers: {
+						...NOT_FOUND_HEADERS,
+						Location: canonical,
+						'Cache-Control': 'private, no-store',
+						'Referrer-Policy': 'no-referrer'
+					}
+				});
+			}
 			// `this.env` holds the bindings at runtime — WorkerEntrypoint's
 			// constructor receives them — but not in the types: src/env.d.ts
 			// declares `cloudflare:workers` by hand to keep the full Workers
@@ -87,15 +123,18 @@ export default class extends EmDashWorker {
 
 	async scheduled(controller: Parameters<EmDashWorker['scheduled']>[0]): Promise<void> {
 		const { env, ctx } = this as unknown as {
-			env: { DB: RateLimitDatabase };
+			env: { DB: RateLimitDatabase; WORKER_ROLE?: string };
 			ctx: { waitUntil(promise: Promise<unknown>): void };
 		};
 		// Deterministic cleanup on the once-a-minute Cron Trigger: old rate-limit
 		// windows are deleted every run instead of on a 1% roll inside a
 		// request, so a quiet period cannot leave old hashed buckets in D1.
-		ctx.waitUntil(
-			pruneRateLimits(env.DB).catch((error) => console.error('rate limit cleanup failed', error))
-		);
+		// Both Workers share one D1 database, so only the primary runs it.
+		if (env.WORKER_ROLE !== 'mirror') {
+			ctx.waitUntil(
+				pruneRateLimits(env.DB).catch((error) => console.error('rate limit cleanup failed', error))
+			);
+		}
 		return super.scheduled(controller);
 	}
 }

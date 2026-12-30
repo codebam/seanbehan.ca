@@ -28,7 +28,7 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		seoDescription:
 			'Declarative NixOS agent fleet with tiered model routing, parallel git-worktree waves, XERJ memory, and verification gates.',
 		language: 'Nix',
-		stars: 6,
+		stars: 3,
 		outcome:
 			'Reproducible multi-host orchestration across workstation and Hetzner cx53 server, with monotonic model routing, uncapped worktree fan-out, and Assisted-by provenance on every commit.',
 		mockup: agentFleetMockup,
@@ -60,7 +60,7 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		seoDescription:
 			'Zero-Rust Linux Wayland compositor written in Blood on Vein, pairing a web-engine desktop shell with native compositing.',
 		language: 'Blood',
-		stars: 0,
+		stars: 1,
 		outcome:
 			'Full Wayland + XWayland compositor and native compositor library (Vein) architected in Blood with zero Rust dependencies and an out-of-process web desktop shell.',
 		mockup: arteryMockup,
@@ -91,7 +91,7 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		seoDescription:
 			'Rust Wayland compositor with a web shell across six browser engines, custom Vulkan renderer with HDR/blur, and agent-driven perf waves.',
 		language: 'Rust',
-		stars: 4,
+		stars: 12,
 		outcome:
 			'Zero-copy web desktop shell across six browser engines, custom HDR/blur Vulkan renderer, desktop portals, and multi-wave agent optimization & bugfix passes verified on main.',
 		mockup: viewportMockup,
@@ -124,7 +124,7 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		language: 'TypeScript',
 		stars: 0,
 		outcome:
-			'FederationOK against matrix.org across room versions 1–12 and 1,000 federated peers, backed by a 45,000-test verification suite kept green on every change.',
+			'FederationOK against matrix.org across room versions 1–12 and 1,000 federated peers, backed by a 45,000-test verification suite.',
 		mockup: matrixMockup,
 		mockupBackground: '#eeeaf7',
 		mockupAlt:
@@ -140,7 +140,7 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		highlights: [
 			'Verified two-way federation with matrix.org: invites, joins with participating-server fallback, timeline backfill, messages, E2EE key exchange, and remote media across room versions 1–12',
 			'Matrix v1.20 protocol work (MSC4140 delayed events, MSC4354 sticky events, header-only Bearer auth) and Sliding Sync (MSC3575/MSC4186) for Element X, Element Web, and FluffyChat',
-			'Passes the Matrix Federation Tester (FederationOK: true), guarded by a 45,000-test Vitest oracle kept green on every change',
+			'Passes the Matrix Federation Tester (FederationOK: true), guarded by a 45,000-test Vitest oracle',
 			'Hardened authentication and federation security: closed unauthenticated v2 join paths, gated registration behind single-use hashed invite tokens, and enforced server ACLs'
 		]
 	},
@@ -150,7 +150,7 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		since: '2022',
 		title: 'Telegram Bot for Cloudflare Workers',
 		description:
-			'A zero-dependency, type-safe Telegram bot framework for Cloudflare Workers: handlers chain off the incoming Request, middleware runs before them, and one URL registers the webhook. 214 forks, 120 releases on npm, and ~1,500 monthly npm downloads.',
+			'A zero-dependency, type-safe Telegram bot framework for Cloudflare Workers: handlers chain off the incoming Request, middleware runs before them, and one URL registers the webhook. 214 forks, 120 releases on npm, and ~3,300 monthly npm downloads.',
 		seoDescription:
 			'Zero-dependency TypeScript Telegram bot framework for Cloudflare Workers with chained handlers and one-URL webhook setup.',
 		language: 'TypeScript',
@@ -158,7 +158,7 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		homepage: 'https://cf-workers-telegram-bot.codebam.ca',
 		homepageLabel: 'Read the docs',
 		outcome:
-			'214 forks, 120 npm releases, and ~1,500 monthly downloads with zero runtime dependencies beyond type definitions.',
+			'214 forks, 120 npm releases, and ~3,300 monthly downloads with zero runtime dependencies beyond type definitions.',
 		mockup: telegramMockup,
 		mockupBackground: '#f3e7d8',
 		mockupAlt: 'The package page and a Worker that hands its fetch handler to the bot',
@@ -171,7 +171,7 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 			'Visiting /<token>/setWebhook registers the Worker directly with Telegram with no extra deploy-time CLI orchestration.'
 		],
 		highlights: [
-			'214 forks, 120 releases on npm, and ~1,500 monthly downloads under Apache-2.0',
+			'214 forks, 120 releases on npm, and ~3,300 monthly downloads under Apache-2.0',
 			'Zero runtime dependencies beyond TypeScript type definitions',
 			'Separate development and production Worker bindings with a ready-to-deploy consumer template'
 		]

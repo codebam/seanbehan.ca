@@ -64,7 +64,7 @@ proposed, roughly ordered by value within each section.
       The cheap half of the problem is now done without it: `/contact` leads
       with Email and LinkedIn instead of burying them behind Mastodon, Matrix
       and PGP, and the address carries a copy button
-      (`scripts/copy-address.ts`) for the readers `mailto:` silently fails —
+      (`src/scripts/copy-address.ts`) for the readers `mailto:` silently fails —
       webmail, a shared inbox, no mail handler. The form would replace the
       mailto, not the ordering.
 - [x] Cross-origin jumps have no affordance. Chrome links that leave for the

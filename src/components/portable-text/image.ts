@@ -74,7 +74,10 @@ export function imageAttributes(
 
 	// The repair writes `variants` beside width/height; accepting it under
 	// `asset` too keeps the renderer working if the block layout lands there.
-	const source = node?.variants ?? node?.asset?.variants;
+	const source =
+		Array.isArray(node?.variants) && node.variants.length > 0
+			? node.variants
+			: node?.asset?.variants;
 	const variants = (Array.isArray(source) ? source : [])
 		.map((variant) => ({
 			url: typeof variant?.url === 'string' ? variant.url : '',

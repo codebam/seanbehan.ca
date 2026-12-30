@@ -44,6 +44,27 @@ export function createPlugin(options: SiteSeoOptions) {
 					await purgeEntryCacheFromWorkers(content.id);
 				}
 			},
+			'content:afterSave': {
+				// Editing an already-published entry goes through save, not publish;
+				// draft saves are not live and are left alone.
+				errorPolicy: 'continue',
+				handler: async ({ content }) => {
+					const status = (content as { status?: unknown }).status;
+					if (status === 'published') await purgeEntryCacheFromWorkers(content.id);
+				}
+			},
+			'content:afterUnpublish': {
+				errorPolicy: 'continue',
+				handler: async ({ content }) => {
+					await purgeEntryCacheFromWorkers(content.id);
+				}
+			},
+			'content:afterRestore': {
+				errorPolicy: 'continue',
+				handler: async ({ content }) => {
+					await purgeEntryCacheFromWorkers(content.id);
+				}
+			},
 			'page:metadata': async ({ page }) => {
 				const personId = `${options.authorUrl}/#person`;
 				const person = {

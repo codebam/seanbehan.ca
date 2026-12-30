@@ -56,6 +56,8 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
 
 const matchedSet = matched ? new Set(matched) : null;
 const bySlug = new Map(posts.map((post) => [post.slug, post]));
+/** Publication order, so the search script can restore it after a ranked view. */
+const order = new Map(posts.map((post, index) => [post.slug, index]));
 /** Matches in rank order, then everything else — hidden, but still shipped. */
 const rows = matchedSet
 	? [
@@ -96,7 +98,13 @@ const monthYear = (date: string) =>
 			) : null;
 		const hidden = matchedSet ? !matchedSet.has(post.slug) : undefined;
 		return variant === 'rows' ? (
-			<article class="post-row" data-post data-slug={post.slug} hidden={hidden}>
+			<article
+				class="post-row"
+				data-post
+				data-slug={post.slug}
+				data-order={order.get(post.slug)}
+				hidden={hidden}
+			>
 				<a class="post-row-link" href={writingHref(post.path)}>
 					<p class="post-row-meta">
 						<time datetime={post.meta.date}>{monthYear(post.meta.date)}</time>
@@ -110,7 +118,13 @@ const monthYear = (date: string) =>
 				{tagList('post-row-tags')}
 			</article>
 		) : (
-			<article class="post-card card" data-post data-slug={post.slug} hidden={hidden}>
+			<article
+				class="post-card card"
+				data-post
+				data-slug={post.slug}
+				data-order={order.get(post.slug)}
+				hidden={hidden}
+			>
 				<a class="post-card-link" href={writingHref(post.path)}>
 					<p class="post-card-meta">
 						<time datetime={post.meta.date}>{monthYear(post.meta.date)}</time>
@@ -207,7 +221,7 @@ const monthYear = (date: string) =>
 	}
 	.post-row:hover .post-row-title,
 	.post-row:focus-within .post-row-title {
-		color: var(--accent);
+		color: var(--accent-hover);
 	}
 	.post-row-desc {
 		margin-top: 0.35rem;
@@ -269,7 +283,7 @@ const monthYear = (date: string) =>
 	}
 	.post-card:hover .post-card-title,
 	.post-card:focus-within .post-card-title {
-		color: var(--accent);
+		color: var(--accent-hover);
 	}
 	.post-card-desc {
 		margin-top: 0.5rem;

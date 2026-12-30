@@ -54,7 +54,10 @@ export default defineConfig({
 		csp: {
 			directives: CSP_DIRECTIVES,
 			styleDirective: {
-				resources: ["'self'", { resource: "'unsafe-inline'", kind: 'attribute' }]
+				resources: [
+					{ resource: "'self'", kind: 'element' },
+					{ resource: "'unsafe-inline'", kind: 'attribute' }
+				]
 			},
 			// Cloudflare injects its Web Analytics beacon into pages proxied by the
 			// zone. Allow the script origin here; csp.js allows the data endpoint in
@@ -79,7 +82,7 @@ export default defineConfig({
 					githubUrl: 'https://github.com/codebam',
 					mastodonUrl: 'https://mstdn.ca/@codebam',
 					linkedinUrl: 'https://www.linkedin.com/in/sean-behan',
-					jobTitle: 'Agentic Systems Architect & Principal Engineer',
+					jobTitle: buildSite.jobTitle,
 					homeLocation: {
 						'@type': 'PostalAddress',
 						addressRegion: 'Ontario',

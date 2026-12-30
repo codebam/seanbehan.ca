@@ -4,7 +4,7 @@ name: Publish the résumé
 # formats. It builds the PDF, the inline-HTML fragment and the plain text with
 # the toolchain the flake pins, puts all three alongside the markdown source in
 # the private bucket, and purges the edge so the page picks the new fragment up
-# now rather than in ten minutes.
+# now rather than waiting out the cache window.
 #
 # Nothing here deploys a Worker: /resume reads the fragment out of R2 per
 # request, so a résumé edit is an upload, not a release. See docs/resume.md.
@@ -46,6 +46,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # The workflow runs the repo's own build script on PRs; keep the
+          # checkout token out of .git/config.
+          persist-credentials: false
 
       # pandoc and tectonic come from the flake rather than from apt or a
       # download: it is the same pinned nixpkgs the repo's own dev shell uses,
@@ -250,8 +254,8 @@ jobs:
             ${{ env.OUT }}/resume.txt
           retention-days: 14
 
-      # /resume is held at the edge for ten minutes and the PDF for an hour, so
-      # without this the new résumé appears on its own schedule. Whole-zone
+      # /resume is held in the Worker cache for 60 seconds and the PDF for an
+      # hour, so without this the new résumé appears on its own schedule. Whole-zone
       # purge, as on a deploy: the site is small and a file list would drift.
       - name: Purge seanbehan.ca
         # Same production token and same master-only publish.

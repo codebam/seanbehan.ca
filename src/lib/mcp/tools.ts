@@ -278,20 +278,18 @@ async function askTool(
 
 	// The WAF cannot see inside a JSON-RPC body, so the application owns this
 	// bound: one model call per ask, twenty asks per IP per hour.
-	const ip = getClientIp(request);
-	if (ip) {
-		const rate = await consumeRateLimit(env.DB, {
-			key: `mcp-ask:${ip}`,
-			limit: 20,
-			windowSeconds: 3600,
-			salt: rateLimitSalt(env)
-		});
-		if (!rate.allowed) {
-			return {
-				text: `Rate limited: too many model-backed questions from this address. Try again in ${rate.retryAfterSeconds} seconds, or use search_content and get_entry, which are not limited.`,
-				isError: true
-			};
-		}
+	const ip = getClientIp(request) ?? 'unknown';
+	const rate = await consumeRateLimit(env.DB, {
+		key: `mcp-ask:${ip}`,
+		limit: 20,
+		windowSeconds: 3600,
+		salt: rateLimitSalt(env)
+	});
+	if (!rate.allowed) {
+		return {
+			text: `Rate limited: too many model-backed questions from this address. Try again in ${rate.retryAfterSeconds} seconds, or use search_content and get_entry, which are not limited.`,
+			isError: true
+		};
 	}
 
 	const result = await answerQuestion(question, (messages: ChatMessage[]) =>

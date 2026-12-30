@@ -66,7 +66,7 @@ text should never disagree about what 2021 looked like.
 
 ```bash
 npm run resume        # nix run .#resume → resume/out/{resume.pdf,resume.html,resume.txt}
-npm run resume:seed   # …and put all three in the local dev bucket
+npm run resume:seed   # …and put the three renderings and resume.md in the local dev bucket
 ```
 
 `resume/out/` is ignored: the copy that matters is in R2, and a second one in
@@ -90,10 +90,11 @@ already on `PATH`.
 ## Publishing
 
 `.github/workflows/resume.yml` runs on a push to `master` that touches
-`resume/**`, `flake.nix` or `flake.lock`. It builds all three outputs, checks
-them, writes them to bucket `private` under the keys the Worker reads, and
-purges `seanbehan.ca` so the new fragment is what readers get next request
-rather than in ten minutes. The same build on a pull request stops before the
+`resume/**`, `flake.nix` or `flake.lock`. It builds all three renderings, plus
+the markdown source, checks them, writes all four to bucket `private` under the
+keys the Worker reads, and purges `seanbehan.ca` so the new fragment is what
+readers get next request rather than waiting out the cache window. The same
+build on a pull request stops before the
 upload: a résumé that no longer typesets should be caught by whoever broke it.
 Upload and purge also require `github.ref == 'refs/heads/master'`, so a
 `workflow_dispatch` on another branch builds and checks without touching the

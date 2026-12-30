@@ -86,8 +86,9 @@ The current posture is:
   under a longer TTL. The www 301 still comes from the Worker because the
   Worker cache key is host-scoped and the zone holds no Worker HTML to
   answer www first. Personalised renders are excluded by never getting a
-  cache key, or by carrying `no-store`. The middleware no longer emits
-  `CDN-Cache-Control: public` on this branch (it contradicted `private`), and
+  cache key, or by carrying `no-store`. The middleware deletes
+  `CDN-Cache-Control` and `Cloudflare-CDN-Cache-Control` after the Astro cache
+  provider runs (it emitted `public`, which contradicted `private`), and
   text-like renders carry a content-hash `ETag` so a repeat navigation with
   `If-None-Match` gets an empty `304` instead of the full page.
 - **Public post media is not admin response.** `/_emdash/api/media/file/*`
@@ -130,12 +131,16 @@ the reader-facing half.
 
 Two rules in the middleware exist for DDoS reasons, not cache tidiness: the
 cache key drops the query string on every route except `search.json` and
-`/posts`, where it keeps only a normalised `q` — trimmed, whitespace-collapsed,
-lowercased and capped — and `_image`, where it keeps only the transform
+`/posts`, where it keeps only a normalised `q` — trimmed, whitespace-collapsed
+and capped, with case preserved because the archive echoes the query — and
+`_image`, where it keeps only the transform
 parameters the endpoint reads. A `?nonce=1..N` flood therefore cannot
 manufacture unlimited fresh anonymous keys; and a request leaves the cache only
 when a **real** session is attached to it, never on the mere presence of a
-cookie, so `Cookie: emdash=fake` does not buy an uncached render per request. EmDash
+cookie, so `Cookie: ***` does not buy an uncached render per request. An
+`Authorization` header does not bypass the cache either, and the newsletter
+result parameters (`subscribed`, `subscribe_error`) only opt an HTML page out
+— feeds, JSON, markdown, cards and the résumé documents ignore them. EmDash
 1.8 renames the production session cookie to `__Host-astro-session` (keeping
 `astro-session` for `astro dev` and the carry-over); the middleware recognises
 both names before it reads the session store.
@@ -235,9 +240,12 @@ from a machine without the token still works and says so.
 
 ## Content changes are not deploys
 
-Publishing a post does not run a deploy, so nothing purges automatically. A
-repeat visit within 60 seconds reads the Worker cache, so a published edit can
-take up to its minute to appear. That is the window, not a bug.
+Publishing, editing a published entry, unpublishing or restoring an entry
+fires the `site-seo` plugin hook (`src/plugins/site-seo.ts`), which purges
+the entry's cache tags when the Worker secrets are configured. A repeat visit
+within 60 seconds still reads the Worker cache, so an edit can take up to its
+minute to appear when a purge is not configured or fails. That is the window,
+not a bug.
 
 That is the intended behaviour: a short window is how the site "catches up"
 without purging the whole zone every time a typo is fixed. The targeted purge
@@ -272,8 +280,9 @@ save. Check it against a local `wrangler dev` on a real build, where nothing
 sits in front of the Worker, or against the build itself: the provider is
 bundled as `dist/server/chunks/_virtual_astro_cache-provider_*.mjs`.
 
-Nothing calls `invalidate` automatically yet; the window is still the trade
-this site makes. For a change made outside EmDash, or when the minute is too
+The `site-seo` plugin calls `purgeEntryCacheFromWorkers` on publish, on saving
+a published entry, and on unpublish/restore. For a change made outside EmDash,
+or when the minute is too
 long, EmDash 1.8's manual invalidation (`POST /_emdash/api/settings/cache/invalidate`
 and `EmDashClient.invalidateCache()`) drives the same route and object caches:
 
@@ -300,7 +309,7 @@ shipped with `max-age=0, must-revalidate` while the middleware's own
 the year-long immutable rule for content-hashed `/_astro/*` at build time.
 
 One shape worth knowing: a `*` in `_headers` matches across `/`, so
-`/*.webp` already covers `/img/project-tux.webp`. Adding `/img/*` as well makes
+`/*.webp` already covers `/img/seanbehan-ad-800x360.svg`. Adding `/img/*` as well makes
 both rules match and emits `Cache-Control` twice with the same value — legal
 but confusing, and easy to read as a bug. One rule per extension.
 
@@ -312,8 +321,10 @@ Reproduced live on 2026-09-13. A warm Worker HIT for HTML returned
 `no-store`. The Worker was doing its job; the zone's
 Browser Cache TTL rewrote the browser-facing `max-age` to a day on the way out.
 The route files were correct; changing their TTLs would not fix that. The
-operator step is the zone setting, and it is deliberately not attempted from
-this repo.
+operator step is the zone setting; `tools/cloudflare/zone-posture.sh --apply`
+sets it to `0` (Respect Existing Headers), and `.github/workflows/zone-posture.yml`
+exposes that with `apply=true`. The dashboard steps below remain the manual
+equivalent.
 
 **Operator step, both zones (`seanbehan.ca` and `codebam.ca`):**
 
@@ -358,11 +369,16 @@ default), then the zone setting. Both origins have to be changed independently.
 
 ## Required tokens
 
-| Secret          | Used by                  | Scopes                                                                   |
-| --------------- | ------------------------ | ------------------------------------------------------------------------ |
-| `CF_API_TOKEN`  | the deploy and the purge | Zone → Cache Purge, Zone → Zone → Read, Account → Workers Scripts → Edit |
-| `CF_ACCOUNT_ID` | the deploy               | —                                                                        |
+| Secret                         | Used by                                         | Scopes                                                                   |
+| ------------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------ |
+| `CF_API_TOKEN`                 | the deploy and the purge                        | Zone → Cache Purge, Zone → Zone → Read, Account → Workers Scripts → Edit |
+| `CF_ACCOUNT_ID`                | the deploy                                      | —                                                                        |
+| `CF_API_TOKEN` (Worker secret) | the runtime tag purge in `src/lib/edgeCache.ts` | Zone → Cache Purge                                                       |
+| `CF_ZONE_ID` (Worker secret)   | the runtime tag purge in `src/lib/edgeCache.ts` | —                                                                        |
 
 The Cache Rule scripts need **Zone → Cache Rules → Edit** in addition; the
 workflows that call them use the same `CF_API_TOKEN`, so it has to carry both
-sets of scopes.
+sets of scopes. Set the two Worker secrets on both environments with
+`npx wrangler secret put CF_API_TOKEN` and `npx wrangler secret put CF_ZONE_ID`
+(plus `--env codebam`). Without them the publish hook logs the purge warning
+and the TTL remains the fallback.

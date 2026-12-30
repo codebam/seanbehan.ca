@@ -81,6 +81,20 @@ describe('imageAttributes', () => {
 		expect(imageAttributes({ asset: { url: '' }, src: '' })).toBeNull();
 	});
 
+	it('falls back to asset variants when the top-level list is empty', () => {
+		const attrs = imageAttributes({
+			asset: {
+				url: '/img/original.webp',
+				variants: [{ url: '/img/a-800.webp', width: 800 }]
+			},
+			width: 1600,
+			height: 900,
+			variants: []
+		});
+
+		expect(attrs?.srcset).toBe('/img/a-800.webp 800w');
+	});
+
 	it('leaves out variants that are missing a URL or width', () => {
 		const attrs = imageAttributes({
 			asset: { url: '/img/a.webp' },

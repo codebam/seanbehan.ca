@@ -6,6 +6,13 @@ protocol surface rather than a rendered page: it has its own no-store policy,
 JSON-RPC errors and CORS rules. `src/lib/mcp/handler.ts` owns the transport and
 `src/lib/mcp/tools.ts` owns the tool registry.
 
+## Protocol versions
+
+The server speaks MCP `2025-11-25`, `2025-06-18`, `2025-03-26` and
+`2024-11-05` (`src/lib/mcp/protocol.ts`). A POST whose
+`MCP-Protocol-Version` header names anything else is rejected with a 400
+JSON-RPC error.
+
 ## Origin and security policy
 
 - **Browser origins are allowlisted.** `seanbehan.ca`, `codebam.ca`, their
@@ -20,7 +27,8 @@ JSON-RPC errors and CORS rules. `src/lib/mcp/handler.ts` owns the transport and
   `Referrer-Policy: strict-origin-when-cross-origin`, HSTS,
   `X-Frame-Options: DENY`, the site `Permissions-Policy`,
   `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`,
-  `Cross-Origin-Opener-Policy: same-origin` and `Cache-Control: no-store`.
+  `Cross-Origin-Opener-Policy: same-origin`,
+  `Cross-Origin-Resource-Policy: same-origin` and `Cache-Control: no-store`.
   These are kept in step with `SECURITY_HEADERS` in `src/middleware.ts`.
 - **`ask` is token-gated.** Retrieval tools (`search_content`, `get_entry`,
   `list_posts`, `get_resume`, `get_facts`) remain public. The Workers AI-backed
@@ -49,13 +57,15 @@ npx wrangler secret put RATE_LIMIT_SALT --env codebam
 
 Old windows are pruned deterministically on the once-a-minute Cron Trigger
 (`* * * * *`) by `pruneRateLimits`, deleting rows older than
-`RATE_LIMIT_RETENTION_SECONDS` (one hour, matching the longest window). No
-request-time random sweep is used. The privacy policy discloses this
-short-lived rate-limit table and its retention.
+`RATE_LIMIT_RETENTION_SECONDS` (one hour, matching the longest window). Both
+Workers share the database, so only the primary (`WORKER_ROLE=primary`) runs the
+prune; the codebam mirror (`WORKER_ROLE=mirror`) skips it. No request-time
+random sweep is used. The privacy policy discloses this short-lived rate-limit
+table and its retention.
 
 ## Reserved asset paths
 
 `/_headers`, `/_redirects`, `/_routes.json` and `/_worker.js` are reserved by
-Cloudflare and excluded from `public/.assetsignore`; `src/worker.ts` returns a
-404 with the baseline security headers for them instead of letting them reach
-the page renderer.
+Cloudflare and listed in `public/.assetsignore` so Workers Assets does not serve
+them; `src/worker.ts` returns a 404 with the baseline security headers for them
+instead of letting them reach the page renderer.

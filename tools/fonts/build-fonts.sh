@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the three webfont files the site serves, from the Fontsource variable
 # packages. The CSS that declares them is the @font-face block in
-# src/styles/app.css, and src/layouts/Base.astro preloads the two roman files.
+# src/styles/app.css.
 #
 # Fontsource is not a dependency of this repo: it is a build input a maintainer
 # fetches only when re-cutting the fonts. Point FONT_SOURCE_DIR at an unpacked
@@ -23,9 +23,9 @@
 #                   still does its job from body-copy size upward. Only the
 #                   6–18 end, which nothing on the site renders at, is dropped.
 #
-# Inter is already a single-axis file, so it is copied through as-is and only
-# gains the stable filename Base.astro can preload. Keep its wght range and the
-# Newsreader ranges in step with the @font-face declarations in app.css.
+# Inter is instanced to wght 400:700 and gains a stable filename. Keep its wght
+# range and the Newsreader ranges in step with the @font-face declarations in
+# app.css.
 #
 # Latin only, deliberately: the non-latin subsets Fontsource declares were
 # never downloaded by a reader of this site, and the CSS that declares them is

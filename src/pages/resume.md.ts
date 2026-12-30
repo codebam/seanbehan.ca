@@ -13,7 +13,7 @@
  * nothing, and R2's etag so a re-check of an unchanged résumé costs a 304.
  */
 import type { APIRoute } from 'astro';
-import { getResumeMarkdown } from '../lib/resume';
+import { getResumeMarkdown, resumeMdFilename } from '../lib/resume';
 import { site } from '../lib/site';
 
 /** The source sits at the same edge hour as the PDF: it changes when they do. */
@@ -47,6 +47,7 @@ export const GET: APIRoute = async ({ request }) => {
 		headers: {
 			...base,
 			'Content-Type': 'text/markdown; charset=utf-8',
+			'Content-Disposition': `inline; filename="${resumeMdFilename()}"`,
 			'Content-Length': String(source.size)
 		}
 	});

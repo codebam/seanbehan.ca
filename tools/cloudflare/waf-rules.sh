@@ -9,13 +9,8 @@
 #     to an attacker of exactly this site, and the one the free plan's
 #     one-slot budget should be spent on.
 #
-#   * `commerce: rate-limit checkout POST` — 10 req / min / IP, block. One
-#     session creation per purchase, so the bound is deliberately low.
-#
-#   * `commerce: rate-limit checkout GETs` — 30 req / min / IP, managed
-#     challenge. One shared bucket for /checkout/download and
-#     /checkout/success because the success page links straight into the
-#     download and a refresh must not spend two budgets.
+#   * `commerce` mode is retired: the /checkout routes it rate-limited were
+#     removed, so the script rejects RATE_LIMIT_MODE=commerce with an error.
 #
 #   * `zone: per-IP rate floor` — 100 req / 10 s / IP (FLOOR_RATE) over,
 #     Managed challenge. The backstop for the surfaces the code cannot
@@ -43,13 +38,9 @@
 #   * RATE_LIMIT_MODE=floor: delete whatever holds the slot and install the
 #     floor only. /_emdash keeps working (authentication still guards it),
 #     it just loses its rate limit. Choose this only deliberately.
-#   * RATE_LIMIT_MODE=commerce: install both checkout rules. That needs a
-#     plan/API that allows more than one rate rule. If the slot is already
-#     occupied, the script warns about the trade and exits non-zero rather
-#     than delete the occupant; on free the operator has to choose between
-#     the /_emdash guard and the commerce rules.
+#   * RATE_LIMIT_MODE=commerce is retired and exits 2; use admin or floor.
 #
-# ALLOW_OCCUPIED=1 is the explicit override for admin and commerce modes: on a
+# ALLOW_OCCUPIED=1 is the explicit override for admin mode: on a
 # plan with more than one rate-limit slot it merges/installs the requested
 # rules alongside the retained one instead of exiting. Floor mode deliberately
 # always replaces the occupant, so it does not consult the flag. It is
@@ -59,10 +50,8 @@
 # Usage:
 #   CF_API_TOKEN=… bash tools/cloudflare/waf-rules.sh                 # both zones, admin mode
 #   CF_API_TOKEN=… bash tools/cloudflare/waf-rules.sh seanbehan.ca    # one zone
-#   RATE_LIMIT_MODE=commerce CF_API_TOKEN=… bash tools/cloudflare/waf-rules.sh
 #   RATE_LIMIT_MODE=floor CF_API_TOKEN=… bash tools/cloudflare/waf-rules.sh
 #   ALLOWED_IPS="1.2.3.4, 5.6.7.0/24" CF_API_TOKEN=… bash tools/cloudflare/waf-rules.sh
-#   ALLOW_OCCUPIED=1 RATE_LIMIT_MODE=commerce CF_API_TOKEN=… bash tools/cloudflare/waf-rules.sh
 #   DRY_RUN=1 CF_API_TOKEN=… bash tools/cloudflare/waf-rules.sh       # read/report only
 #
 # DRY_RUN=1 still performs the reads the report depends on; every write
@@ -73,13 +62,10 @@
 # Rate Limit Rules delete for floor mode), WAF → Custom Rules (Edit),
 # Zone → Read (name lookup), Settings (Bot Fight Mode). The bot-fight flip
 # is best-effort; a refusal there warns, it does not fail the run. The same
-# permissions cover admin, floor and commerce; commerce does not need any
-# scope beyond Rate Limiting Edit.
+# permissions cover admin and floor.
 #
 # Idempotent: custom rules with the same description are replaced in place;
-# rate-limit slots are measured before anything is written. Commerce mode
-# recognises its own rules by expression and leaves an already-complete set
-# alone.
+# rate-limit slots are measured before anything is written.
 set -euo pipefail
 
 ZONES=("$@")
@@ -91,9 +77,13 @@ DRY_RUN="${DRY_RUN:-0}"
 ALLOW_OCCUPIED="${ALLOW_OCCUPIED:-0}"
 
 case "$RATE_LIMIT_MODE" in
-admin | floor | commerce) ;;
+admin | floor) ;;
+commerce)
+	echo "RATE_LIMIT_MODE=commerce is retired: the checkout routes were removed. Use admin or floor." >&2
+	exit 2
+	;;
 *)
-	echo "unknown RATE_LIMIT_MODE '$RATE_LIMIT_MODE' — expected admin, floor, or commerce." >&2
+	echo "unknown RATE_LIMIT_MODE '$RATE_LIMIT_MODE' — expected admin or floor." >&2
 	exit 2
 	;;
 esac
@@ -314,18 +304,7 @@ elif mode == 'floor':
         floor, '10s', 'managed_challenge',
     )]
 elif mode == 'commerce':
-    rules = [
-        rule(
-            'commerce: rate-limit checkout POST',
-            'http.host eq "%s" and http.request.method eq "POST" and http.request.uri.path eq "/checkout/cloudflare-workers-production-kit"' % zone,
-            10, '1m', 'block',
-        ),
-        rule(
-            'commerce: rate-limit checkout GETs',
-            'http.host eq "%s" and http.request.method eq "GET" and (http.request.uri.path eq "/checkout/download" or http.request.uri.path eq "/checkout/success")' % zone,
-            30, '1m', 'managed_challenge',
-        ),
-    ]
+    raise SystemExit('RATE_LIMIT_MODE=commerce is retired: the checkout routes were removed.')
 else:
     raise SystemExit('unknown RATE_LIMIT_MODE: %s' % mode)
 
@@ -408,26 +387,8 @@ for zone in "${ZONES[@]}"; do
 		echo "  installing the zone floor — deliberate choice: /_emdash keeps working (authentication still guards it) but loses its rate limit"
 		apply_phase "$zone_id" "http_ratelimit_rules" "$(ratelimit_rule_py floor "$zone")"
 	else
-		# commerce: two rules, so it only fully fits on a plan/API that allows
-		# more than the free single slot. Never delete the occupant to make room.
-		commerce_post_needle='http.request.method eq "POST" and http.request.uri.path eq "/checkout/cloudflare-workers-production-kit"'
-		commerce_get_needle='http.request.uri.path eq "/checkout/download" or http.request.uri.path eq "/checkout/success"'
-		echo "  commerce mode wants two rate rules: POST /checkout/cloudflare-workers-production-kit 10/min/IP (block) and GET /checkout/download + /checkout/success 30/min/IP (managed challenge)"
-		if [ "$ex_count" -eq 0 ]; then
-			echo "  the slot is free — installing both commerce rules (this needs a plan/API that allows more than one rate rule; the write is refused on the free single-slot plan)"
-			apply_phase "$zone_id" "http_ratelimit_rules" "$(ratelimit_rule_py commerce "$zone")"
-		elif has_expression "$ex_json" "$commerce_post_needle" && has_expression "$ex_json" "$commerce_get_needle"; then
-			echo "  both commerce rules are already installed (first id $ex_id); keeping them. Nothing is written."
-		else
-			echo "  WARNING: the zone already holds $ex_count rate-limiting rule(s), so the free-plan one-slot cap means both commerce rules cannot fit: $ex_description (id $ex_id) | $ex_expressions" >&2
-			echo "  WARNING: on the free plan the operator has to choose between the /_emdash admin guard (RATE_LIMIT_MODE=admin) and the commerce rules. The retained rule was not touched." >&2
-			if [ "$ALLOW_OCCUPIED" != 1 ]; then
-				echo "  Refusing to silently trade the retained rule away. Set ALLOW_OCCUPIED=1 to merge the commerce rules alongside it (a paid plan with more than one rate-limit rule), or choose a mode deliberately." >&2
-				exit 1
-			fi
-			echo "  ALLOW_OCCUPIED=1 — merging the commerce rules alongside the retained rule."
-			apply_phase "$zone_id" "http_ratelimit_rules" "$(ratelimit_rule_py commerce "$zone")"
-		fi
+		echo "RATE_LIMIT_MODE=commerce is retired: the checkout routes were removed." >&2
+		exit 2
 	fi
 
 	if [ -n "${ALLOWED_IPS:-}" ]; then

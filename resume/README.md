@@ -64,30 +64,30 @@ pipes, in the text with `·`, and on the page they stack to the right. `title`,
 
 ## Knobs
 
-`metadata.yaml` holds them; any key can be overridden per build with
-`-V key=value`, and `resume.md`'s front matter wins over the file for keys it
-defines.
+`metadata.yaml` holds them; `resume.md`'s front matter wins over the file for
+keys it defines. `build.sh` also accepts `--font "<family>"` to override the
+body face; edit `metadata.yaml` for everything else.
 
 | Key | Default | Effect
 | --- | ------- | -------
 | `papersize` | `letter` | `letter` or `a4`.
 | `fontsize` | `10.5` | Body size in pt; fractional sizes work.
-| `margin`, `top`…`right` | `0.62in` sides | Page margins.
+| `margin`, `top`…`right` | `0.62in` sides, `0.5in` top | Page margins.
 | `mainfont` | TeX Gyre Pagella | Body face.
 | `sansfont` | TeX Gyre Heros | Name, section titles, entry titles.
 | `monofont` | DejaVu Sans Mono | `\texttt{}`.
 | `fallbackfont`, `fallbacksans`, `fallbackmono` | — | Second choice when a family is missing.
-| `accentcolor` | `1F3A5F` | Rules, section titles, company names (hex, no `#`).
-| `inkcolor`, `mutedcolor`, `rulecolor` | `1A1D21`, `5C6672`, `AEB7C0` | Body, dates and contacts, hairlines.
-| `namesize`, `nameTracking`, `titleTracking`, `subtitleTracking` | `21`, `8`, `6`, `16` | Name height; letter-spacing as a percentage.
+| `accentcolor`, `linkcolor` | `C1350E`, `9E2909` | Rules, section titles, company names; coloured links (hex, no `#`).
+| `inkcolor`, `mutedcolor`, `rulecolor` | `111216`, `4D515E`, `D6D3C9` | Body, dates and contacts, hairlines.
+| `namesize`, `nameTracking`, `titleTracking`, `subtitleTracking` | `21`, `4`, `2`, `0` | Name height; letter-spacing as a percentage.
 | `links` | `true` | Colourised but clickable links.
-| `nofooter` | `false` | `true` drops the "Page 2 of 2" footer.
+| `nofooter` | `true` | `true` drops the "Page 2 of 2" footer.
 | `contactSep` | `\,\textbar\,` | Between contact items (PDF only).
 | `icons` | `false` | FontAwesome glyphs in the contact line (PDF only; needs `fontawesome5`).
 
 The filter's own switches, each `true` unless noted: `dash_lists`, `drop_rules`,
 `date_rows`, `split_entries`, `entry_separator` (`·`), `inline_bullets`,
-`inline_bullet_max` (30), `inline_bullet_join` (`·`), `uppercase_sections`
+`inline_bullet_max` (40), `inline_bullet_join` (`,`), `uppercase_sections`
 (`false`), `build_contacts`, `plain_text` (`false`; `build.sh` sets it for the
 txt pass).
 

@@ -25,7 +25,7 @@ production path is a separate, explicit operator mode, `--remote --url <origin>
 
 ```bash
 # Rehearse on a copy, never on the main checkout.
-cp /home/codebam/Documents/git/seanbehan.ca/.wrangler/state/v3/d1/miniflare-D1DatabaseObject/e7352547963de7050bd7d94658afc4fe78b61811b7815da12d90be8e863abf4d.sqlite /tmp/d1-copy.sqlite
+cp .wrangler/state/v3/d1/miniflare-D1DatabaseObject/e7352547963de7050bd7d94658afc4fe78b61811b7815da12d90be8e863abf4d.sqlite /tmp/d1-copy.sqlite
 node scripts/repair-post-paragraphs.mjs --db /tmp/d1-copy.sqlite
 node --test scripts/repair-post-paragraphs.test.mjs
 ```
@@ -129,8 +129,8 @@ audit used as the visible checks. The same body is what HTML, RSS, `.md` and
 
 ## C2 - the DDoS post's inline base64 image
 
-Slug: `how-i-survived-a-ddos-flood`. Its only image is a bare `alt`, 13 KB
-`data:image/png;base64,...` inside the Portable Text. Uploading it and writing
+Slug: `how-i-survived-a-ddos-flood`. Its only image is a bare `alt`, a 13 KB
+PNG stored as a ~41 kB `data:image/png;base64,...` string inside the Portable Text. Uploading it and writing
 real alt text is a content decision, so the tool does not invent either. It
 can extract the bytes:
 
@@ -151,10 +151,10 @@ node scripts/repair-post-paragraphs.mjs --remote --url https://seanbehan.ca \
    under C4; the screenshot and its alt are the required fix here.
 
 Acceptance for this item: the live HTML contains no `data:image`, and the
-`<img>` has a non-empty `alt` plus integer `width`/`height`. Until reader lane
-R2 lands, RSS carries no body image at all; until R3 lands, the `.md`/`.json`
-export corrupts `data:` URLs into `https://seanbehan.cadata:...`; both are
-fixed in that lane, not here.
+`<img>` has a non-empty `alt` plus integer `width`/`height`. The reader lanes
+now carry body images in RSS (`src/lib/renderBody.ts`) and pass `data:`/`blob:`
+URLs through untouched in the markdown and JSON exports
+(`src/lib/markdown.ts`), so the content repair is the only remaining part.
 
 ## C3 - dimensions and variants for the other body images
 

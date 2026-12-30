@@ -1,5 +1,6 @@
 ---
 /** Every post carrying one tag, newest first. */
+import { decodeSlug } from 'emdash';
 import Base from '../../../layouts/Base.astro';
 import Masthead from '../../../components/Masthead.astro';
 import PostList from '../../../components/PostList.astro';
@@ -7,7 +8,9 @@ import { getPosts } from '../../../lib/posts';
 import { displayTag, slugifyTag } from '../../../lib/tags';
 import { site } from '../../../lib/site';
 
-const target = slugifyTag(Astro.params.tag!);
+const decoded = decodeSlug(Astro.params.tag ?? '');
+if (!decoded) return Astro.rewrite('/404');
+const target = slugifyTag(decoded);
 const { posts: all, cacheHint } = await getPosts({ includeBodies: false });
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 

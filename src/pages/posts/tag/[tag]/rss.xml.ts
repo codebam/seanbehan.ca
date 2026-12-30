@@ -4,6 +4,7 @@
  * <link rel="alternate">, which is how a reader's extension finds it.
  */
 import type { APIRoute } from 'astro';
+import { decodeSlug } from 'emdash';
 import { generateRSSFeed } from '../../../../lib/rssFeed';
 import { renderBodyHtml } from '../../../../lib/renderBody';
 import { getPosts } from '../../../../lib/posts';
@@ -11,7 +12,9 @@ import { displayTag, slugifyTag } from '../../../../lib/tags';
 import { site } from '../../../../lib/site';
 
 export const GET: APIRoute = async ({ params, cache }) => {
-	const target = slugifyTag(params.tag!);
+	const decoded = decodeSlug(params.tag ?? '');
+	if (!decoded) return new Response('Not found', { status: 404 });
+	const target = slugifyTag(decoded);
 	// One query, not two: `getPosts` already carried each entry's Portable Text,
 	// so `includeContent` keeps it instead of asking D1 for the same rows again
 	// — the same reason rss.xml.ts does it.
@@ -56,7 +59,7 @@ export const GET: APIRoute = async ({ params, cache }) => {
 		}),
 		{
 			headers: {
-				'Content-Type': 'application/xml',
+				'Content-Type': 'application/rss+xml; charset=utf-8',
 				'Cache-Control': 'max-age=3600'
 			}
 		}

@@ -45,28 +45,41 @@ export interface RateLimitResult {
 }
 
 /**
- * Cloudflare is the only writer of CF-Connecting-IP, and it appends the
- * connecting address to X-Forwarded-For, so the patterns only have to reject a
- * header that is not an address at all. The IPv6 bound keeps a client-supplied
- * line of hex from becoming an arbitrarily long bucket key.
+ * Cloudflare writes CF-Connecting-IP itself, so that is the only address this
+ * can trust. X-Forwarded-For is appended to whatever the client sent — its
+ * first hop is attacker-controlled — and is deliberately never read here. The
+ * IPv6 bound keeps a client-supplied line of hex from becoming an arbitrarily
+ * long bucket key, and IPv4 octets are checked to be real octets.
  */
 const IPV4_PATTERN = /^(?:\d{1,3}\.){3}\d{1,3}$/;
 const IPV6_PATTERN = /^[0-9a-fA-F:]{2,45}$/;
+const IPV4_MAPPED = /^::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/i;
 
-const looksLikeIp = (value: string): boolean =>
-	IPV4_PATTERN.test(value) || (value.includes(':') && IPV6_PATTERN.test(value));
+const isIpv4 = (value: string): boolean =>
+	IPV4_PATTERN.test(value) && value.split('.').every((part) => Number(part) <= 255);
+
+const isIpv6 = (value: string): boolean =>
+	value.includes(':') && IPV6_PATTERN.test(value) && value.split(':').length <= 9;
+
+/** Normalise one address; returns null when it is not a valid IPv4 or IPv6 literal. */
+export function normalizeClientIp(value: string): string | null {
+	const trimmed = value.trim();
+	const mapped = IPV4_MAPPED.exec(trimmed);
+	if (mapped) return isIpv4(mapped[1]!) ? mapped[1]! : null;
+	if (isIpv4(trimmed)) return trimmed;
+	if (isIpv6(trimmed)) return trimmed.toLowerCase();
+	return null;
+}
 
 export function getClientIp(request: Request): string | null {
 	// `request.cf` exists only on workerd. Without it — astro dev, or any other
-	// local proxy — there is no trustworthy client key, so the caller skips
-	// limiting instead of keying on a header the client can choose.
+	// local proxy — there is no trustworthy client key, so the caller decides
+	// whether to skip or share a fallback bucket.
 	const cf = (request as unknown as { cf?: unknown }).cf;
 	if (!cf) return null;
 
-	const direct = request.headers.get('CF-Connecting-IP')?.trim();
-	const forwarded = request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim();
-	const candidate = direct || forwarded;
-	return candidate && looksLikeIp(candidate) ? candidate : null;
+	const direct = request.headers.get('CF-Connecting-IP');
+	return direct ? normalizeClientIp(direct) : null;
 }
 
 /**

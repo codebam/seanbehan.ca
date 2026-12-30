@@ -35,9 +35,10 @@ export const GET: APIRoute = async ({ cache }) => {
 	const { posts, cacheHint, noIndex } = await getPosts({ includeBodies: false });
 	if (cache?.enabled) cache.set(cacheHint);
 	const newest = newestStamp(posts) || undefined;
-	const urls = staticPaths().map((path) =>
-		entry(path, path === '/' || path === '/posts' || path === '/posts/tags' ? newest : undefined)
-	);
+	// The template pages change with the site's content even though they are not
+	// entries, so the newest post stamp is the only honest freshness signal the
+	// database can give them; the exact timestamp is stable between renders.
+	const urls = staticPaths().map((path) => entry(path, newest));
 
 	if (site.id === 'seanbehan') {
 		// The SEO panel can mark a published post noIndex; the sitemap is the
@@ -72,8 +73,8 @@ export const GET: APIRoute = async ({ cache }) => {
 			urls.push(entry(`/pages/${page.id}`, changed ? iso(changed) : undefined));
 		}
 	} else {
-		urls.push(entry('/projects'));
-		urls.push(...featuredProjects.map((project) => entry(`/projects/${project.slug}`)));
+		urls.push(entry('/projects', newest));
+		urls.push(...featuredProjects.map((project) => entry(`/projects/${project.slug}`, newest)));
 	}
 
 	const body = `<?xml version="1.0" encoding="UTF-8"?>

@@ -2,7 +2,7 @@
  * The site table, as plain JavaScript.
  *
  * It lives outside site.ts so that build tooling can read it with plain
- * `node` — tools/og/build-cards.mjs needs the name and origin of the variant
+ * `node` — build tooling needs the name and origin of the variant
  * it is drawing cards for, and importing the TypeScript module would mean
  * either a compile step or a second copy of the identity that drifts.
  * site.ts owns the type and the selection; this file owns the values.
@@ -32,7 +32,7 @@ const seanbehan = {
 	url: 'https://seanbehan.ca',
 	name: 'Sean Behan',
 	title: 'Sean Behan — Agentic Systems Architect & Principal Engineer',
-	jobTitle: 'Agentic Systems Architect & Principal Engineer',
+	jobTitle: 'Staff/Principal Software Engineer & Agentic Systems Architect',
 	eyebrow: 'Agentic Systems Architect · Principal Engineer',
 	byline: 'Sean Behan · Ontario, Canada · Depth 0',
 	headline: {
@@ -92,7 +92,7 @@ const seanbehan = {
 			role: 'Independent Software Engineer',
 			org: 'Open Source',
 			period: '2021 – Present',
-			note: 'Runs a declarative multi-host NixOS agent fleet (tiered model routing, parallel git-worktree waves, XERJ + Obsidian dual memory) to ship Artery & Vein (Blood Wayland compositor), Viewport & viewport-vulkan (Rust/Vulkan), Matrix Workers (45,000-test suite, 1,000 federated servers), and @codebam/cf-workers-telegram-bot (214 forks, 120 npm releases, ~1,500 monthly downloads).'
+			note: 'Runs a declarative multi-host NixOS agent fleet (tiered model routing, parallel git-worktree waves, XERJ + Obsidian dual memory) to ship Artery & Vein (Blood Wayland compositor), Viewport & viewport-vulkan (Rust/Vulkan), Matrix Workers (retired; 45,000-test suite, 1,000 federated servers), and @codebam/cf-workers-telegram-bot (214 forks, 120 npm releases, ~3,300 monthly downloads).'
 		},
 		{
 			role: 'Systems Administrator and Moderator',

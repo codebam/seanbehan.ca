@@ -31,6 +31,7 @@ function decorate(holder: HTMLElement) {
 	button.type = 'button';
 	button.className = 'copy-address';
 	button.textContent = 'Copy';
+	button.setAttribute('aria-label', `Copy ${text}`);
 
 	holder.append(button, status);
 }
@@ -39,13 +40,16 @@ async function onClick(event: MouseEvent) {
 	const target =
 		event.target instanceof Element ? event.target.closest('button.copy-address') : null;
 	const button = target instanceof HTMLButtonElement ? target : null;
-	if (!button || button.disabled) return;
+	if (!button || button.dataset.busy === 'true') return;
 
 	const holder = button.parentElement;
 	const text = holder?.dataset.copyText;
 	if (!text) return;
 
-	button.disabled = true;
+	// aria-disabled rather than disabled: a disabled button is removed from the
+	// tab order, which drops keyboard focus out of the control on activation.
+	button.dataset.busy = 'true';
+	button.setAttribute('aria-disabled', 'true');
 	const copied = await copyText(text);
 
 	button.textContent = copied ? 'Copied' : 'Failed';
@@ -60,7 +64,8 @@ async function onClick(event: MouseEvent) {
 	setTimeout(() => {
 		button.textContent = 'Copy';
 		button.classList.remove('is-failed');
-		button.disabled = false;
+		button.removeAttribute('aria-disabled');
+		delete button.dataset.busy;
 	}, 1600);
 }
 

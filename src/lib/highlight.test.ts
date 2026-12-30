@@ -6,6 +6,20 @@ import { highlight } from './highlight';
 const tokens = (html: string) =>
 	html.slice(html.indexOf('<code>') + '<code>'.length, html.lastIndexOf('</code>'));
 
+const luminance = (hex: string) => {
+	const channels = hex
+		.replace('#', '')
+		.match(/.{2}/g)!
+		.map((part) => parseInt(part, 16) / 255)
+		.map((value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+	return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+};
+
+const contrast = (a: string, b: string) => {
+	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+	return (hi! + 0.05) / (lo! + 0.05);
+};
+
 describe('highlight', () => {
 	it.each([
 		['sh', 'echo hi'],
@@ -68,6 +82,22 @@ describe('highlight', () => {
 		expect(html).not.toContain('--shiki-light:#D73A49');
 		// The dark theme's red is a different value and already passes on its surface.
 		expect(html).toContain('--shiki-dark:#F97583');
+	});
+
+	it('keeps every emitted token colour at AA contrast on the code surface', async () => {
+		const samples: Array<[string, string]> = [
+			['html', '<a href="/x" class="y">hi</a>'],
+			['typescript', 'export const x = (value: number): string => (value > 0 ? "yes" : "no");'],
+			['sh', 'export FOO=1 # comment'],
+			['json', '{"key": true}']
+		];
+		for (const [lang, code] of samples) {
+			const html = await highlight(code, lang);
+			for (const match of html.matchAll(/--shiki-(light|dark):(#[0-9a-fA-F]{6})/g)) {
+				const surface = match[1] === 'light' ? '#e8e5dd' : '#1d212b';
+				expect(contrast(match[2]!, surface)).toBeGreaterThanOrEqual(4.5);
+			}
+		}
 	});
 
 	it('lowercases a fence label before resolving it', async () => {

@@ -96,8 +96,6 @@
 		'Inter Variable', 'Inter Variable Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--font-display:
 		'Newsreader Variable', 'Newsreader Variable Fallback', Georgia, 'Times New Roman', serif;
-	--font-ui:
-		'Inter Variable', 'Inter Variable Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	/* Local-first; no file ships for the named faces. See the Fonts note. */
 	--font-mono:
 		'Fira Code', 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Monaco,
@@ -151,18 +149,17 @@
 		--accent-signal: #e5481f;
 		--accent-hover: #9e2909;
 		--accent-on: #ffffff;
-		--accent-warm: #c1350e;
-		--accent-wash: color-mix(in srgb, #e5481f 8%, var(--panel));
-		--accent-line: color-mix(in srgb, #e5481f 38%, var(--line));
+		--accent-wash: color-mix(in srgb, var(--accent-signal) 8%, var(--panel));
+		--accent-line: color-mix(in srgb, var(--accent-signal) 38%, var(--line));
 
 		/* Telemetry & verification status signals */
 		--signal-cyan: #0a6c74;
-		--signal-cyan-wash: color-mix(in srgb, #0a6c74 9%, var(--panel));
-		--signal-cyan-line: color-mix(in srgb, #0a6c74 34%, var(--line));
+		--signal-cyan-wash: color-mix(in srgb, var(--signal-cyan) 9%, var(--panel));
+		--signal-cyan-line: color-mix(in srgb, var(--signal-cyan) 34%, var(--line));
 		--positive: #0f6b47;
-		--positive-wash: color-mix(in srgb, #0f6b47 9%, var(--panel));
-		--positive-line: color-mix(in srgb, #0f6b47 34%, var(--line));
-		--focus-ring: #c1350e;
+		--positive-wash: color-mix(in srgb, var(--positive) 9%, var(--panel));
+		--positive-line: color-mix(in srgb, var(--positive) 34%, var(--line));
+		--focus-ring: var(--accent);
 
 		/* Inverted graphite colophon anchors the foot of every page */
 		--footer-bg: #111216;
@@ -177,7 +174,6 @@
 
 		/* Shared vertical rhythm */
 		--pad-section: clamp(3.25rem, 6vw, 5rem);
-		--pad-hero: clamp(2.75rem, 5.2vw, 4.5rem);
 		--pad-after-hero: clamp(2.5rem, 4.5vw, 3.5rem);
 		--pad-masthead: clamp(2.5rem, 4.5vw, 3.85rem);
 		--pad-post-masthead: clamp(2.5rem, 5vw, 3.75rem) clamp(2rem, 4vw, 2.75rem);
@@ -209,17 +205,16 @@
 			--accent-signal: #ff6b3d;
 			--accent-hover: #ff855e;
 			--accent-on: #0c0e12;
-			--accent-warm: #ff6b3d;
-			--accent-wash: color-mix(in srgb, #ff6b3d 13%, var(--panel));
-			--accent-line: color-mix(in srgb, #ff6b3d 44%, var(--line));
+			--accent-wash: color-mix(in srgb, var(--accent-signal) 13%, var(--panel));
+			--accent-line: color-mix(in srgb, var(--accent-signal) 44%, var(--line));
 
 			--signal-cyan: #38d6e0;
-			--signal-cyan-wash: color-mix(in srgb, #38d6e0 11%, var(--panel));
-			--signal-cyan-line: color-mix(in srgb, #38d6e0 38%, var(--line));
+			--signal-cyan-wash: color-mix(in srgb, var(--signal-cyan) 11%, var(--panel));
+			--signal-cyan-line: color-mix(in srgb, var(--signal-cyan) 38%, var(--line));
 			--positive: #34d399;
-			--positive-wash: color-mix(in srgb, #34d399 11%, var(--panel));
-			--positive-line: color-mix(in srgb, #34d399 38%, var(--line));
-			--focus-ring: #ff6b3d;
+			--positive-wash: color-mix(in srgb, var(--positive) 11%, var(--panel));
+			--positive-line: color-mix(in srgb, var(--positive) 38%, var(--line));
+			--focus-ring: var(--accent);
 
 			--footer-bg: #07080b;
 			--footer-panel: #11141a;
@@ -236,6 +231,20 @@
 	html {
 		scroll-behavior: smooth;
 		scrollbar-gutter: stable;
+	}
+
+	/* Defined here rather than relying on Tailwind scanning the literal in
+	   scripts and templates. */
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border-width: 0;
 	}
 
 	/* A portrait <picture> must not become a layout box, or the hero aside and
@@ -420,7 +429,6 @@
 	.destination-list strong,
 	.channel-list strong,
 	.tag-grid strong,
-	.project-card h3,
 	.post-card h3 {
 		text-wrap: balance;
 	}
@@ -679,12 +687,12 @@
 		transform: translateX(3px);
 	}
 
-	/* Standalone breadcrumb / back links clear WCAG 2.5.8 target height. */
+	/* Standalone breadcrumb / back links clear the site's 44px target height. */
 	.post-kicker a,
 	.link-accent.back {
 		display: inline-flex;
 		align-items: center;
-		min-height: 1.5rem;
+		min-height: 2.75rem;
 	}
 
 	/* Kumo Input re-inked for crisp 3:1 boundaries, 16px iOS-safe text, and 44px height. */
@@ -742,10 +750,20 @@
 			border-color 0.18s ease,
 			background-color 0.18s ease;
 	}
+	a.tag {
+		position: relative;
+		border-color: var(--line-strong);
+	}
+	/* Keep the small chip, but give the touch target the 44px floor. */
+	a.tag::after {
+		content: '';
+		position: absolute;
+		inset: -0.625rem -0.125rem;
+	}
 	a.tag:hover,
 	a.tag:focus-visible {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--accent-hover);
+		border-color: var(--accent-hover);
 	}
 	.tag-lang {
 		color: var(--accent);
@@ -782,6 +800,11 @@
 	--tw-prose-td-borders: var(--line);
 	line-height: 1.75;
 	text-wrap: pretty;
+}
+/* Legal, CMS and case-study pages ask for a 68ch measure; a Tailwind utility
+   cannot override this unlayered rule, so the override is unlayered too. */
+.prose.prose-wide {
+	max-width: 68ch;
 }
 
 .prose :where(h1, h2, h3, h4, h5, h6) {
@@ -1153,9 +1176,17 @@
 	border-radius: var(--radius-xs);
 	padding: 0.3rem 0.6rem;
 	min-height: 1.75rem;
+	position: relative;
 	transition:
 		color 0.15s ease,
 		border-color 0.15s ease;
+}
+/* The visible controls stay compact; the hit area reaches the 44px floor. */
+.code-copy::after,
+.copy-address::after {
+	content: '';
+	position: absolute;
+	inset: -0.5rem;
 }
 .copy-address:hover {
 	color: var(--accent);
@@ -1164,7 +1195,7 @@
 .copy-address.is-failed {
 	color: var(--accent);
 }
-.copy-address:disabled {
+.copy-address[aria-disabled='true'] {
 	cursor: default;
 }
 
@@ -1256,7 +1287,7 @@
 	transform: translateY(10px);
 }
 .reveal-in {
-	animation: fadeInUp 0.45s var(--ease-out-soft) both;
+	animation: fadeInUp 0.45s var(--ease-out-soft) backwards;
 	animation-delay: var(--reveal-delay, 0ms);
 }
 
@@ -1356,7 +1387,6 @@
 		--accent: #9e2909;
 		--accent-signal: #9e2909;
 		--accent-hover: #7d1f06;
-		--accent-warm: #9e2909;
 		--accent-on: #ffffff;
 		--accent-wash: transparent;
 		--accent-line: #d6d3c9;
@@ -1416,14 +1446,14 @@
 	}
 
 	body {
-		background: #ffffff;
-		color: #24211d;
+		background: var(--bg);
+		color: var(--text);
 		min-height: 0;
 	}
 	.panel,
 	.panel-alt {
-		background: #ffffff;
-		color: #24211d;
+		background: var(--bg);
+		color: var(--text);
 		box-shadow: none;
 	}
 

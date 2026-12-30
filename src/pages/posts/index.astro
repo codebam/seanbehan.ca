@@ -5,7 +5,7 @@ import Masthead from '../../components/Masthead.astro';
 import PostList from '../../components/PostList.astro';
 import PostSearch from '../../components/PostSearch.astro';
 import { getPosts, tagCounts } from '../../lib/posts';
-import { MIN_QUERY_LENGTH, isSearchableQuery, searchPosts } from '../../lib/search';
+import { MIN_QUERY_LENGTH, clampQuery, isSearchableQuery, searchPosts } from '../../lib/search';
 import { site } from '../../lib/site';
 
 /**
@@ -18,7 +18,7 @@ import { site } from '../../lib/site';
  * does not need them, and carrying every post's prose costs a second copy of
  * the archive in memory (see the note on getPosts).
  */
-const query = (Astro.url.searchParams.get('q') ?? '').trim();
+const query = clampQuery(Astro.url.searchParams.get('q') ?? '');
 const searchable = isSearchableQuery(query);
 // The same floor /search.json applies; below it there is no query to rank and
 // the whole archive is the answer both paths give.
@@ -67,7 +67,11 @@ const tags = tagCounts(posts);
 			</div>
 
 			<div data-reveal data-reveal-delay="60">
-				<PostSearch query={query} minQueryLength={MIN_QUERY_LENGTH} />
+				<PostSearch
+					query={query}
+					minQueryLength={MIN_QUERY_LENGTH}
+					emptyMessage={matched && matched.length === 0 ? `No posts match “${query}”.` : undefined}
+				/>
 			</div>
 
 			<div class="archive-list" data-reveal data-reveal-delay="100">

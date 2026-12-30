@@ -61,22 +61,22 @@ describe('edgeCacheKey', () => {
 		expect(searched.url).not.toBe(plain.url);
 	});
 
-	it('folds the query it keys the archive on, and ignores the rest of the URL', () => {
+	it('normalises the query it keys the archive on, and ignores the rest of the URL', () => {
 		const noisy = edgeCacheKey(
 			new URL('https://seanbehan.ca/posts?utm_source=x&nonce=7&q=%20NixOS%20%20Flakes%20')
 		);
 
-		expect(noisy.url).toBe('https://seanbehan.ca/__host/seanbehan.ca/posts?q=nixos%20flakes');
+		expect(noisy.url).toBe('https://seanbehan.ca/__host/seanbehan.ca/posts?q=NixOS%20Flakes');
 	});
 
 	it('keys /search.json on the normalised term and drops cache-busters', () => {
 		const spaced = edgeCacheKey(
 			new URL('https://seanbehan.ca/search.json?q=Hello%20World&nonce=1')
 		);
-		const plus = edgeCacheKey(new URL('https://seanbehan.ca/search.json?q=hello+world&nonce=2'));
+		const plus = edgeCacheKey(new URL('https://seanbehan.ca/search.json?q=Hello+World&nonce=2'));
 
 		expect(spaced.url).toBe(plus.url);
-		expect(spaced.url).toBe('https://seanbehan.ca/__host/seanbehan.ca/search.json?q=hello%20world');
+		expect(spaced.url).toBe('https://seanbehan.ca/__host/seanbehan.ca/search.json?q=Hello%20World');
 	});
 
 	it('caps a /search.json key at the same length as the archive key', () => {
@@ -90,7 +90,7 @@ describe('edgeCacheKey', () => {
 	it('leaves the /posts key behavior unchanged', () => {
 		const key = edgeCacheKey(new URL('https://seanbehan.ca/posts?q=Hello%20World&nonce=1'));
 
-		expect(key.url).toBe('https://seanbehan.ca/__host/seanbehan.ca/posts?q=hello%20world');
+		expect(key.url).toBe('https://seanbehan.ca/__host/seanbehan.ca/posts?q=Hello%20World');
 	});
 
 	it('drops cache-busters from image transform keys', () => {
@@ -469,6 +469,85 @@ describe('edge cache policy', () => {
 			}
 		}
 	);
+
+	it('does not let an arbitrary Authorization header bypass the Worker cache', async () => {
+		installFakeCache();
+		vi.stubEnv('DEV', false);
+		try {
+			const first = await runMiddleware(
+				makeContext('/about', {}, 'https://seanbehan.ca', {
+					Authorization: 'Bearer not-a-real-token'
+				}),
+				respondWith()
+			);
+			const second = await runMiddleware(
+				makeContext('/about', {}, 'https://seanbehan.ca', {
+					Authorization: 'Bearer another-bogus-token'
+				}),
+				respondWith()
+			);
+
+			expect(first.headers.get('X-Edge-Cache')).toBe('MISS');
+			expect(second.headers.get('X-Edge-Cache')).toBe('HIT');
+		} finally {
+			vi.unstubAllEnvs();
+			delete (globalThis as { caches?: unknown }).caches;
+		}
+	});
+
+	it('ignores newsletter result parameters on non-HTML routes', async () => {
+		installFakeCache();
+		vi.stubEnv('DEV', false);
+		try {
+			const first = await runMiddleware(
+				makeContext('/og/site.png?subscribed=done'),
+				respondWith({ 'Cache-Control': 'public, max-age=2592000' })
+			);
+			expect(first.headers.get('X-Edge-Cache')).toBe('MISS');
+			expect(first.headers.get('Cache-Control')).toBe('public, max-age=2592000');
+
+			const plain = await runMiddleware(
+				makeContext('/og/site.png'),
+				respondWith({ 'Cache-Control': 'public, max-age=2592000' })
+			);
+			expect(plain.headers.get('X-Edge-Cache')).toBe('HIT');
+		} finally {
+			vi.unstubAllEnvs();
+			delete (globalThis as { caches?: unknown }).caches;
+		}
+	});
+
+	it('strips a public Cloudflare-CDN-Cache-Control set by the cache provider', async () => {
+		installFakeCache();
+		vi.stubEnv('DEV', false);
+		try {
+			const response = await runMiddleware(
+				makeContext('/about'),
+				respondWith({ 'Cloudflare-CDN-Cache-Control': 'public' })
+			);
+			expect(response.headers.has('Cloudflare-CDN-Cache-Control')).toBe(false);
+			expect(response.headers.get('Cache-Control')).toBe('private, max-age=0, must-revalidate');
+		} finally {
+			vi.unstubAllEnvs();
+			delete (globalThis as { caches?: unknown }).caches;
+		}
+	});
+
+	it('does not give a 404 on a long-lived path a 30-day cache policy', async () => {
+		installFakeCache();
+		vi.stubEnv('DEV', false);
+		try {
+			const response = await runMiddleware(
+				makeContext('/og/does-not-exist.png'),
+				async () => new Response('not found', { status: 404 })
+			);
+			expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+			expect(response.headers.has('X-Edge-Cache')).toBe(false);
+		} finally {
+			vi.unstubAllEnvs();
+			delete (globalThis as { caches?: unknown }).caches;
+		}
+	});
 
 	it.each(['astro-session=abc', '__Host-astro-session=abc'])(
 		'treats a %s cookie as a live session and skips the Worker cache',

@@ -19,6 +19,15 @@ describe('slugifyTag', () => {
 		expect(slugifyTag('steam-deck')).toBe('steam-deck');
 		expect(slugifyTag('nixos')).toBe('nixos');
 	});
+
+	it('makes reserved URL characters safe', () => {
+		expect(slugifyTag('C#')).toBe('c-sharp');
+		expect(slugifyTag('C++')).toBe('c-plus-plus');
+		expect(slugifyTag('a/b')).toBe('a-b');
+		expect(slugifyTag('100%')).toBe('100');
+		expect(slugifyTag('Café')).toBe('cafe');
+		expect(slugifyTag('!!!')).toBe('tag');
+	});
 });
 
 describe('displayTag', () => {

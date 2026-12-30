@@ -142,6 +142,19 @@ describe('absolutizeUrls', () => {
 
 		expect(absolutizeUrls(html, 'https://seanbehan.ca')).toBe(html);
 	});
+
+	it('leaves root-relative URLs inside code blocks alone', () => {
+		const html =
+			'<p><a href="/posts/x">x</a></p>' +
+			'<pre><code class="language-html">&lt;img src="/img/a.png"&gt;</code></pre>' +
+			'<p><img src="/img/b.png" /></p>';
+
+		expect(absolutizeUrls(html, 'https://seanbehan.ca')).toBe(
+			'<p><a href="https://seanbehan.ca/posts/x">x</a></p>' +
+				'<pre><code class="language-html">&lt;img src="/img/a.png"&gt;</code></pre>' +
+				'<p><img src="https://seanbehan.ca/img/b.png" /></p>'
+		);
+	});
 });
 
 describe('feed options', () => {

@@ -14,7 +14,7 @@ const notes = [
 	},
 	{
 		title: 'Writing & receipts',
-		copy: 'The articles document systems I have architected, broken, and verified closely enough to teach. Technical posts carry working commands and measured outputs; meaningful later changes get an updated date, and every page on this site also answers for agents via /llms.txt and /mcp.'
+		copy: 'The articles document systems I have architected, broken, and verified closely enough to teach. Technical posts carry working commands and measured outputs, and meaningful later changes get an updated date. Agents can read the site brief at /llms.txt and query the content through /mcp.'
 	}
 ];
 
@@ -50,7 +50,7 @@ const destinations = [
 	{ label: 'Contact', href: '/contact', external: false }
 ];
 
-const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — Agentic Systems Architect in Ontario, Canada, orchestrating multi-agent NixOS fleets, Blood/Rust Wayland compositors, and Cloudflare Workers.`;
+const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — ${site.jobTitle} in Ontario, Canada, orchestrating multi-agent NixOS fleets, Blood/Rust Wayland compositors, and Cloudflare Workers.`;
 ---
 
 <Base title="About" description={ABOUT_DESCRIPTION} ogTitle={`About — ${site.name}`}>
@@ -68,34 +68,36 @@ const ABOUT_DESCRIPTION = `About ${LEGAL_NAME} (@${HANDLE}) — Agentic Systems 
 				<Availability availability={site.availability} />
 			</div>
 		)}
-		{site.showResume && (
-			<p class="masthead-actions">
-				<LinkButton href="/resume" variant="primary" size="lg" className="flat-control site-cta">
-					View the résumé
-				</LinkButton>
-				<LinkButton
-					href="/services"
-					variant="secondary"
-					size="lg"
-					className="flat-control site-secondary"
-				>
-					Advisory &amp; services
-				</LinkButton>
-				<a class="link-quiet" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
-					LinkedIn
-					<SiblingMark href={LINKEDIN_URL} newTab />
-				</a>
-				<a
-					class="link-quiet"
-					href="https://github.com/codebam"
-					target="_blank"
-					rel="noopener noreferrer"
-				>
-					GitHub
-					<SiblingMark href="https://github.com/codebam" newTab />
-				</a>
-			</p>
-		)}
+		<p class="masthead-actions">
+			{site.showResume && (
+				<>
+					<LinkButton href="/resume" variant="primary" size="lg" className="flat-control site-cta">
+						View the résumé
+					</LinkButton>
+					<LinkButton
+						href="/services"
+						variant="secondary"
+						size="lg"
+						className="flat-control site-secondary"
+					>
+						Advisory &amp; services
+					</LinkButton>
+					<a class="link-quiet" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+						LinkedIn
+						<SiblingMark href={LINKEDIN_URL} newTab />
+					</a>
+				</>
+			)}
+			<a
+				class="link-quiet"
+				href="https://github.com/codebam"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				GitHub
+				<SiblingMark href="https://github.com/codebam" newTab />
+			</a>
+		</p>
 		<Fragment slot="figure">
 			<OrchestrationDiagram variant={site.id === 'codebam' ? 'codebam' : 'seanbehan'} />
 		</Fragment>

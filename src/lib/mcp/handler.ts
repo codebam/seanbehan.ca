@@ -12,6 +12,7 @@
  */
 import { SITES } from '../site';
 import {
+	PROTOCOL_VERSIONS,
 	RPC_ERRORS,
 	failure,
 	initializeResult,
@@ -62,7 +63,8 @@ const BASELINE_HEADERS: Record<string, string> = {
 	'Permissions-Policy':
 		'accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), magnetometer=(), microphone=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()',
 	'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
-	'Cross-Origin-Opener-Policy': 'same-origin'
+	'Cross-Origin-Opener-Policy': 'same-origin',
+	'Cross-Origin-Resource-Policy': 'same-origin'
 };
 
 /**
@@ -224,6 +226,27 @@ export async function handleMcp(request: Request, env: McpEnv): Promise<Response
 				)
 			),
 			{ status: 406, headers }
+		);
+	}
+
+	// The 2025-06-18 transport spec asks for a 400 when a client sends a
+	// protocol version the server does not speak.
+	const protocolVersion = request.headers.get('MCP-Protocol-Version');
+	if (
+		protocolVersion !== null &&
+		!(PROTOCOL_VERSIONS as readonly string[]).includes(protocolVersion)
+	) {
+		const headers = noStore({ 'Content-Type': 'application/json; charset=utf-8' });
+		addVary(headers, 'Accept');
+		return new Response(
+			JSON.stringify(
+				failure(
+					null,
+					RPC_ERRORS.invalidRequest,
+					`Unsupported MCP-Protocol-Version. Supported: ${PROTOCOL_VERSIONS.join(', ')}.`
+				)
+			),
+			{ status: 400, headers }
 		);
 	}
 

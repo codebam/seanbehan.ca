@@ -4,7 +4,7 @@
  * no Cloudflare login, proving the local verify pipeline needs no deploy, no
  * remote D1/R2 and no `wrangler` credentials.
  *
- * One command, five steps, PASS/FAIL/WARN per step, non-zero exit on failure:
+ * One command, six steps, PASS/FAIL/WARN per step, non-zero exit on failure:
  *
  *   node scripts/cleanroom-smoke.mjs
  *

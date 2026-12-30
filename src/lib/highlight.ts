@@ -113,10 +113,24 @@ export async function highlight(code: string, lang?: string): Promise<string> {
 		lang: resolved ?? 'plaintext',
 		themes: { light: 'github-light', dark: 'github-dark' },
 		defaultColor: false,
-		// github-light's red (#D73A49) is only 3.90:1 on the light code
-		// surface (#eeede7), below WCAG AA's 4.5:1. The darkened replacement
-		// is 5.73:1; github-dark's own red already passes and is untouched.
-		colorReplacements: { 'github-light': { '#d73a49': '#b31d28' } },
+		// The code surface is app.css's --wash (#e8e5dd light, #1d212b dark).
+		// Several github-light foregrounds fall below WCAG AA 4.5:1 on it — red
+		// 3.63:1, green 3.68:1, orange 2.77:1, comment 3.83:1 — and github-dark's
+		// comment is 3.34:1. Each replacement below clears 4.5:1 on its surface
+		// (5.34, 5.24, 4.97, 5.46, 6.24); every other theme colour already passes.
+		colorReplacements: {
+			'github-light': {
+				'#d73a49': '#b31d28',
+				'#22863a': '#1a6b2e',
+				'#e36209': '#9a4a05',
+				'#6a737d': '#545b63',
+				'#f6f8fa': '#545b63'
+			},
+			'github-dark': {
+				'#6a737d': '#9aa2ad',
+				'#2f363d': '#9aa2ad'
+			}
+		},
 		// Shiki makes the <pre> focusable (tabindex="0") because a long line
 		// can make it a scroll container. Dropping the tabindex would hurt the
 		// keyboard reader who needs to reach that scroll, so the block keeps

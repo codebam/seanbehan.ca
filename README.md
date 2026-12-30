@@ -35,7 +35,7 @@ Use `npm run dev:codebam` for the handle-portfolio variant. Both variants share 
 
 The local database is a SQLite file under `.wrangler/state`, not committed. An empty one is seeded with the schema (posts, pages, tags) but no posts; see **Content** below for how the real ones got there.
 
-`/resume` reads its document out of R2 rather than the database, so a fresh clone renders it without the résumé in it. `npm run resume:seed` builds the two artifacts into the local store once, and the page is normal from then on.
+`/resume` reads its document out of R2 rather than the database, so a fresh clone renders it without the résumé in it. `npm run resume:seed` builds the three renderings and copies the markdown source into the local store once, and the page is normal from then on.
 
 ## Content
 
@@ -80,6 +80,8 @@ First deploy needs the bindings to exist:
 ```bash
 npx wrangler d1 create seanbehan-ca
 npx wrangler r2 bucket create seanbehan-ca-media
+npx wrangler r2 bucket create private
+npx wrangler r2 bucket create seanbehan-ca-backups
 npx emdash secrets generate
 npx wrangler secret put EMDASH_ENCRYPTION_KEY
 npx wrangler secret put EMDASH_ENCRYPTION_KEY --env codebam
@@ -87,7 +89,7 @@ npx wrangler secret put EMDASH_ENCRYPTION_KEY --env codebam
 
 Use the same generated encryption key for both Worker secret prompts.
 
-HTML is served with `s-maxage` so Cloudflare can hold it at the edge, but that only takes effect once a Cache Rule marks HTML cacheable — a zone setting, not a repo one. `docs/edge-caching.md` has the rule and the deploy-time purge it requires.
+HTML is held in the Worker's own Cache API for 60 seconds and served `private` to browsers; Cloudflare's zone cache bypasses Worker HTML on this compatibility date. `docs/edge-caching.md` covers the Worker cache, the zone rule and the deploy-time purge.
 
 Published posts canonical to `seanbehan.ca`; project case studies canonical to `codebam.ca`. Homes stay self-canonical.
 
@@ -129,7 +131,8 @@ configuration have to be re-provisioned or reissued afterwards.
 typesets it to PDF with tectonic and renders the same pass to an HTML fragment
 and a plain-text copy. CI does all three on a push that touches `resume/` —
 `.github/workflows/resume.yml` builds, checks, and writes `resume.pdf`,
-`resume.html` and `resume.txt` to the `private` bucket, then purges the zone.
+`resume.html`, `resume.txt` and the `resume.md` source to the `private`
+bucket, then purges the zone.
 
 The page renders the fragment inline; `/resume.pdf` streams the PDF out of the
 same bucket and `/resume.txt` the ATS copy, which is why the downloads are paths
@@ -137,7 +140,7 @@ on this origin and not a hostname. A résumé edit therefore goes live with an
 upload, not a deploy, and `npm run build` never needs TeX.
 
 ```bash
-npm run resume        # all three artifacts into resume/out/, via nix
+npm run resume        # the three renderings into resume/out/, via nix
 npm run resume:seed   # …and into the local dev bucket, for npm run dev
 ```
 
@@ -168,7 +171,7 @@ One command for a fresh clone: warns if the working tree is dirty, strips `CLOUD
 ## Assets
 
 - Profile image is WebP, with light and dark ground crops selected by the system preference on About and Contact
-- Open Studio uses local display faces and system UI type on public pages; the older variable fonts remain for the social-card renderer. Rebuild them with `tools/fonts/build-fonts.sh` after upgrading either Fontsource package — see `tools/fonts/README.md`
+- Public pages use subsetted Inter Variable and Newsreader Variable served from `public/fonts`; the static `og-*.woff` cuts remain for the social-card renderer. Rebuild them with `tools/fonts/build-fonts.sh` after upgrading either Fontsource package — see `tools/fonts/README.md`
 - `public/fonts/og-*.woff` are the static cuts the social-card renderer needs: satori misreads the variable fonts' `fvar` table, and a card needs one weight of each face
 - Social cards are drawn per request at `/og/<slug>.png` from the title in the database
 
@@ -179,8 +182,8 @@ One command for a fresh clone: warns if the working tree is dirty, strips `CLOUD
 | `src/pages`              | Routes. Every page is server-rendered.                            |
 | `src/layouts/Base.astro` | Head metadata, header, footer — the frame every page renders into |
 | `src/lib`                | The site's own logic: post adapter, identity, feed, highlighter   |
-| `src/components`         | Plain Astro templates, including the decorative canvas markup     |
-| `src/scripts`            | Canvas effects and small delegated client behaviours              |
+| `src/components`         | Plain Astro templates                                             |
+| `src/scripts`            | Small delegated client behaviours and progressive enhancement     |
 | `src/middleware.ts`      | Security headers and the cache policy                             |
 | `seed/seed.json`         | Schema a fresh database is built from                             |
 | `resume/`                | The résumé: Markdown source, pandoc templates, Lua filter, driver |

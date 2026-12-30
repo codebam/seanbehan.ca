@@ -30,7 +30,7 @@ export const GET: APIRoute = async ({ cache }) => {
 
 	return new Response(generateRSSFeed(posts, postHtml), {
 		headers: {
-			'Content-Type': 'application/xml',
+			'Content-Type': 'application/rss+xml; charset=utf-8',
 			'Cache-Control': 'max-age=3600'
 		}
 	});

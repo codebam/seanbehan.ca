@@ -1,10 +1,22 @@
 /**
- * Normalise a tag into a URL slug: trim, fold to lowercase and turn runs of
- * whitespace into a single hyphen ("Secure Boot" -> "secure-boot"). A leaf
- * module with no content-layer imports, so a template can use it without
- * pulling `emdash` in with it.
+ * Normalise a tag into a URL slug: trim, fold to lowercase, spell the two
+ * punctuation marks that carry meaning (# and +), and turn every other run of
+ * non-alphanumerics into a single hyphen ("Secure Boot" -> "secure-boot",
+ * "C++" -> "c-plus-plus"). A leaf module with no content-layer imports, so a
+ * template can use it without pulling `emdash` in with it.
  */
-export const slugifyTag = (tag: string): string => tag.trim().toLowerCase().replace(/\s+/g, '-');
+export const slugifyTag = (tag: string): string => {
+	const slug = tag
+		.trim()
+		.toLowerCase()
+		.normalize('NFKD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.replace(/#/g, ' sharp ')
+		.replace(/\+/g, ' plus ')
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '');
+	return slug || 'tag';
+};
 
 /**
  * Display form of a tag. D1 stores a lowercased slug beside the term's label,

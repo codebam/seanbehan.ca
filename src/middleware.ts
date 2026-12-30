@@ -204,10 +204,10 @@ const NO_STORE = 'private, no-store';
  * Where a copy stored in the Worker's own cache keeps the browser-facing
  * policy it was written with.
  *
- * The stored copy must carry `max-age=600` (or the route's own TTL) or the
+ * The stored copy must carry `max-age=60` (or the route's own TTL) or the
  * Cache API treats the page as unstoreable — but that same copy is what a
  * cache HIT hands back, so without this marker every reader after the first
- * would also be told `max-age=600` instead of the revalidate-every-visit
+ * would also be told `max-age=60` instead of the revalidate-every-visit
  * policy the route sent. It is internal to the cache and removed on the way
  * out, so a browser only ever sees the policy the first render wrote.
  */
@@ -248,6 +248,13 @@ const EDGE_BROWSER_POLICY = 'X-Edge-Browser-Cache-Control';
  * nor grant editor context — it can only drop it.
  */
 type MaybeSession = { get(key: string): Promise<unknown> } | undefined;
+type WaitUntil = ((promise: Promise<unknown>) => void) | undefined;
+
+/** The Cloudflare request context @astrojs/cloudflare puts on locals. */
+const waitUntilFor = (locals: unknown): WaitUntil => {
+	const cfContext = (locals as { cfContext?: { waitUntil?: WaitUntil } } | undefined)?.cfContext;
+	return cfContext?.waitUntil ? cfContext.waitUntil.bind(cfContext) : undefined;
+};
 
 /** Hosts served by local Astro or Wrangler development, never the public zone. */
 const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
@@ -255,30 +262,65 @@ const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 /** EmDash 1.8+ prefixes the production session cookie with `__Host-`. */
 const SESSION_COOKIE = /(?:^|;\s*)(?:__Host-)?astro-session=/;
 
-async function hasLiveSession(request: Request, session: MaybeSession): Promise<boolean> {
+async function hasLiveSession(
+	request: Request,
+	session: MaybeSession,
+	waitUntil?: WaitUntil
+): Promise<boolean> {
 	const cookie = request.headers.get('Cookie') ?? '';
 	if (!SESSION_COOKIE.test(cookie) || !session) return false;
 	const read = Promise.resolve(session.get('user')).catch(() => undefined);
-	const timeout = new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 3000));
-	const user = await Promise.race([read, timeout]);
-	return user !== undefined && user !== null;
+	// Anchor the read with the request context the way EmDash's own
+	// resolveSessionUser does: a cancelled request must not leave a
+	// never-settling promise behind in the isolate.
+	if (waitUntil)
+		waitUntil(
+			read.then(
+				() => undefined,
+				() => undefined
+			)
+		);
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const timeout = new Promise<undefined>((resolve) => {
+		timer = setTimeout(() => resolve(undefined), 3000);
+	});
+	try {
+		const user = await Promise.race([read, timeout]);
+		return user !== undefined && user !== null;
+	} finally {
+		if (timer !== undefined) clearTimeout(timer);
+	}
 }
 
 /** URL state that renders a per-reader result rather than the shared page. */
 const PERSONALIZED_QUERY_PARAMS = ['_preview', SUBSCRIBED_PARAM, SUBSCRIBE_ERROR_PARAM];
+
+/**
+ * Only an HTML page can render a draft preview or the newsletter result banner.
+ * Feeds, JSON, markdown, social cards, the résumé documents and the admin are
+ * never personalized by those parameters, so letting them opt out of the
+ * cache would turn a query string into a cache-bypass lever.
+ */
+const HTML_PATH =
+	/^(?!\/_emdash(?:\/|$)|\/og\/)(?!.*\.(?:xml|json|md|txt|pdf|png|jpe?g|webp|svg|ico|webmanifest)$).*$/i;
+
 const hasPersonalizedQuery = (url: URL) =>
+	HTML_PATH.test(url.pathname) &&
 	PERSONALIZED_QUERY_PARAMS.some((param) => url.searchParams.has(param));
 
 /**
  * Request shapes carrying per-person content that no session can explain
- * away: personalized query state and Bearer credentials. Both stay out of the
- * cache. Everything else that is a plain GET of a public path is cacheable
- * unless a live session is attached to it.
+ * away: personalized query state. It stays out of the cache. Everything else
+ * that is a plain GET of a public path is cacheable unless a live session is
+ * attached to it. Bearer credentials are not inspected here: the only bearer
+ * surfaces (/mcp and /_emdash) are answered outside this middleware, and an
+ * unvalidated Authorization header must never be able to force a render.
  */
 const isCacheable = async (context: {
 	request: Request;
 	url: URL;
 	session?: MaybeSession;
+	waitUntil?: WaitUntil;
 }): Promise<boolean> => {
 	const { request, url } = context;
 	// Miniflare persists Cache API entries across restarts. The Cloudflare
@@ -287,8 +329,7 @@ const isCacheable = async (context: {
 	if (import.meta.env.DEV || LOOPBACK_HOSTS.includes(url.hostname)) return false;
 	if (request.method !== 'GET' || url.pathname.startsWith('/_emdash')) return false;
 	if (hasPersonalizedQuery(url)) return false;
-	if (request.headers.get('Authorization')?.toLowerCase().startsWith('bearer ')) return false;
-	return !(await hasLiveSession(request, context.session));
+	return !(await hasLiveSession(request, context.session, context.waitUntil));
 };
 
 /**
@@ -385,7 +426,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const variant = negotiatedPath(context.request, context.url);
 
 	const cache = caches.default;
-	const cacheable = await isCacheable(context);
+	const cacheable = await isCacheable({ ...context, waitUntil: waitUntilFor(context.locals) });
 	// The match and the put must use this one key, or the second misses the
 	// first. With a variant, the key is the variant's URL: an unanswered
 	// markdown request must never be served the page a browser cached.
@@ -418,6 +459,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// routing without re-entering this middleware, so negotiation runs exactly
 	// once per request.
 	const response = await next(variant ?? undefined);
+
+	// Astro's Cloudflare cache provider writes `Cloudflare-CDN-Cache-Control:
+	// public` whenever a route calls Astro.cache.set(). Cloudflare gives that
+	// header priority over Cache-Control, so leaving it would turn the
+	// private/no-store policies and the short Worker windows below into the
+	// zone's heuristic TTL. The Worker's own cache is the only shared cache
+	// this policy describes.
+	response.headers.delete('Cloudflare-CDN-Cache-Control');
+	response.headers.delete('CDN-Cache-Control');
 
 	// Astro's dev image endpoint mislabels its own output as text/html, and the
 	// nosniff below then makes Chromium refuse every astro:assets image in
@@ -537,7 +587,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const routeCache = response.headers.get('Cache-Control');
 
 	if (!response.headers.has('Cache-Control')) {
-		if (IMMUTABLE.test(pathname)) {
+		if (response.status !== 200) {
+			// A missing card, image or route is a 404 for a moment, not a year: a
+			// 30-day LONG_LIVED entry on a 404 would keep answering it after the
+			// slug was published.
+			response.headers.set('Cache-Control', NO_STORE);
+		} else if (IMMUTABLE.test(pathname)) {
 			response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
 		} else if (LONG_LIVED.test(pathname)) {
 			response.headers.set('Cache-Control', 'public, max-age=2592000');
@@ -598,10 +653,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
 					: (routeCache ?? `public, max-age=${EDGE_SECONDS}`)
 		);
 		stored.headers.delete('X-Edge-Cache');
-		// Awaited rather than handed to waitUntil: Astro 6 removed the runtime
-		// context from locals, and a put of an already-rendered response costs
-		// about a millisecond.
-		await cache.put(key, stored);
+		// Hand the put to the request context when it exists so the response can
+		// leave the Worker immediately; tests and older adapters await it.
+		const put = cache.put(key, stored);
+		const waitUntil = waitUntilFor(context.locals);
+		if (waitUntil) waitUntil(put);
+		else await put;
 		response.headers.set('X-Edge-Cache', 'MISS');
 	}
 

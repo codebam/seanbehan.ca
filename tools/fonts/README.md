@@ -1,6 +1,6 @@
 # Fonts
 
-The site serves three woff2 files from `static/fonts`, built from the Fontsource
+The site serves three woff2 files from `public/fonts`, built from the Fontsource
 packages in `node_modules`. Nothing runs in CI — run the script by hand when
 either package is upgraded, and commit the result.
 
@@ -23,9 +23,9 @@ serif weights. Two changes cut that to 184 kB:
   files. The `opsz` axis stays variable, so `font-optical-sizing: auto` still
   works — the dropped 6–18 range is smaller than anything the site renders.
 
-Inter is copied through unchanged; it is already single-axis. It only gains a
-stable filename, which is what lets `app.html` preload all three with the HTML
-instead of discovering them a round trip later, after the stylesheet parses.
-
-Stable filenames mean the files are not content-hashed, so `_headers` caches
-them for 30 days rather than a year with `immutable`.
+Inter is instanced to `wght 400:700` (the site sets 400, 500 and 600) and gains
+a stable filename. Stable filenames mean the files are not content-hashed, so
+`_headers` caches them for 30 days rather than a year with `immutable`; there is
+no `<link rel="preload">` for them, so the stylesheet discovers them on its
+normal pass. The two `og-*.woff` cuts are static files for the social-card
+renderer.

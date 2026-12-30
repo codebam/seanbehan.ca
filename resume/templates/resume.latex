@@ -15,7 +15,7 @@
 %%    mainfont   [TeX Gyre Pagella]  body face
 %%    sansfont   [TeX Gyre Heros]    name, section titles, entry titles
 %%    monofont   [DejaVu Sans Mono]  typewriter face
-%%    fallbackfont / fallbacksans / fallbackfont
+%%    fallbackfont / fallbacksans / fallbackmono
 %%               second choice when the first font is not installed
 %%    accentcolor [1F3A5F]   section titles + rules      (HTML hex, no #)
 %%    inkcolor    [1A1D21]   body text + entry titles

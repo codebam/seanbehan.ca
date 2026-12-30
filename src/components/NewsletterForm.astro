@@ -49,6 +49,8 @@ const action = new URL(site.newsletter.submitPath, site.newsletter.url).toString
 		<p
 			class:list={['newsletter-banner', banner.tone === 'error' && 'newsletter-banner-error']}
 			role={banner.tone === 'error' ? 'alert' : 'status'}
+			tabindex="-1"
+			data-newsletter-banner
 		>
 			{banner.text}
 		</p>
@@ -90,6 +92,17 @@ const action = new URL(site.newsletter.submitPath, site.newsletter.url).toString
 		Confirmation email first. Unsubscribe any time.
 	</p>
 </form>
+
+<script>
+	// A live region that already contains its text at first paint is often not
+	// announced, so move focus to the banner of the form the reader returned to.
+	const formId = location.hash.slice(1);
+	const form = formId ? document.getElementById(formId) : null;
+	const banner =
+		form?.querySelector<HTMLElement>('[data-newsletter-banner]') ??
+		document.querySelector<HTMLElement>('[data-newsletter-banner]');
+	banner?.focus();
+</script>
 
 <style>
 	.newsletter-form {
@@ -180,6 +193,10 @@ const action = new URL(site.newsletter.submitPath, site.newsletter.url).toString
 	}
 	.newsletter-banner-error {
 		border-left-color: var(--accent);
+	}
+	.newsletter-banner:focus {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 
 	.newsletter-note {

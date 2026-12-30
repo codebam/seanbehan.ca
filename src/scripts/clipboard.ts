@@ -11,13 +11,18 @@
  */
 
 function copyFallback(text: string): boolean {
+	const previous = document.activeElement;
 	const area = document.createElement('textarea');
 	area.value = text;
 	area.setAttribute('readonly', '');
+	area.setAttribute('aria-hidden', 'true');
+	area.tabIndex = -1;
 	// Off the layout but still selectable: select() refuses a display:none box.
 	area.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
 	document.body.append(area);
 	area.select();
+	// iOS Safari needs the explicit range; select() alone does not copy there.
+	area.setSelectionRange(0, text.length);
 	let copied = false;
 	try {
 		copied = document.execCommand('copy');
@@ -25,6 +30,9 @@ function copyFallback(text: string): boolean {
 		// An execCommand that cannot copy simply did not.
 	}
 	area.remove();
+	if (previous && typeof (previous as HTMLElement).focus === 'function') {
+		(previous as HTMLElement).focus();
+	}
 	return copied;
 }
 

@@ -38,10 +38,10 @@ describe('getClientIp', () => {
 		expect(getClientIp(withCf({ 'CF-Connecting-IP': '  2001:db8::1  ' }))).toBe('2001:db8::1');
 	});
 
-	it('uses the trimmed first forwarded entry when no direct header is present', () => {
+	it('never falls back to X-Forwarded-For when no direct header is present', () => {
 		const request = withCf({ 'X-Forwarded-For': '  198.51.100.9 , 203.0.113.7' });
 
-		expect(getClientIp(request)).toBe('198.51.100.9');
+		expect(getClientIp(request)).toBeNull();
 	});
 
 	it('rejects a candidate past the IPv6 length bound', () => {

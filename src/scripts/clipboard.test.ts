@@ -7,6 +7,7 @@ function stubFallback(result: boolean) {
 		style: { cssText: '' },
 		setAttribute: vi.fn(),
 		select: vi.fn(),
+		setSelectionRange: vi.fn(),
 		remove: vi.fn()
 	};
 	const execCommand = vi.fn(() => result);

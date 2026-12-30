@@ -258,7 +258,7 @@ describe('getClientIp', () => {
 		expect(getClientIp(requestWith({ 'X-Forwarded-For': '203.0.113.7' }))).toBeNull();
 	});
 
-	it('prefers CF-Connecting-IP to the first X-Forwarded-For entry', () => {
+	it('reads only CF-Connecting-IP and ignores a client-supplied X-Forwarded-For', () => {
 		const request = requestWith(
 			{
 				'CF-Connecting-IP': '203.0.113.7',
@@ -268,16 +268,22 @@ describe('getClientIp', () => {
 		);
 
 		expect(getClientIp(request)).toBe('203.0.113.7');
+		expect(
+			getClientIp(requestWith({ 'X-Forwarded-For': '198.51.100.9' }, { colo: 'YYZ' }))
+		).toBeNull();
 	});
 
-	it('falls back to the first forwarded entry and rejects junk', () => {
+	it('normalises IPv4-mapped IPv6 and rejects junk', () => {
 		expect(
-			getClientIp(requestWith({ 'X-Forwarded-For': '198.51.100.9, 203.0.113.7' }, { colo: 'YYZ' }))
-		).toBe('198.51.100.9');
+			getClientIp(requestWith({ 'CF-Connecting-IP': '::ffff:203.0.113.7' }, { colo: 'YYZ' }))
+		).toBe('203.0.113.7');
 		expect(
 			getClientIp(requestWith({ 'CF-Connecting-IP': 'not an address' }, { colo: 'YYZ' }))
 		).toBeNull();
-		expect(getClientIp(requestWith({ 'CF-Connecting-IP': '2001:db8::1' }, { colo: 'YYZ' }))).toBe(
+		expect(
+			getClientIp(requestWith({ 'CF-Connecting-IP': '999.0.0.1' }, { colo: 'YYZ' }))
+		).toBeNull();
+		expect(getClientIp(requestWith({ 'CF-Connecting-IP': '2001:DB8::1' }, { colo: 'YYZ' }))).toBe(
 			'2001:db8::1'
 		);
 	});

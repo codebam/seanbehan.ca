@@ -33,6 +33,8 @@ function decorate(container: HTMLElement) {
 		button.type = 'button';
 		button.className = 'code-copy';
 		button.textContent = 'Copy';
+		const label = pre.getAttribute('aria-label');
+		button.setAttribute('aria-label', label ? `Copy ${label}` : 'Copy code block');
 
 		block.append(button, status, pre);
 	}
@@ -41,11 +43,14 @@ function decorate(container: HTMLElement) {
 async function onCopyClick(event: MouseEvent) {
 	const target = event.target instanceof Element ? event.target.closest('button.code-copy') : null;
 	const button = target instanceof HTMLButtonElement ? target : null;
-	if (!button || button.disabled) return;
+	if (!button || button.dataset.busy === 'true') return;
 	const pre = button.parentElement?.querySelector('pre');
 	if (!pre) return;
 
-	button.disabled = true;
+	// aria-disabled rather than disabled: a disabled button is removed from the
+	// tab order, which drops keyboard focus out of the control on activation.
+	button.dataset.busy = 'true';
+	button.setAttribute('aria-disabled', 'true');
 	const status = button.parentElement?.querySelector('[role="status"]');
 	// textContent rather than innerText: identical for a code block (the text is
 	// what it is, no rendering to honour) and it exists everywhere.
@@ -60,7 +65,8 @@ async function onCopyClick(event: MouseEvent) {
 	setTimeout(() => {
 		button.textContent = 'Copy';
 		button.classList.remove('is-failed');
-		button.disabled = false;
+		button.removeAttribute('aria-disabled');
+		delete button.dataset.busy;
 	}, 1600);
 }
 

@@ -1,4 +1,4 @@
-import { MAX_QUERY_LENGTH, clampQuery } from './search';
+import { clampQuery } from './search';
 
 /**
  * Routes whose response can change with their query string. Only the image
@@ -48,16 +48,12 @@ function imageQuery(url: URL): string {
  * Not the whole query string: only `q` can change what the archive or
  * /search.json renders, so anything else on the URL (`utm_source`, a
  * `?nonce=1..N` loop) is dropped rather than turned into a fresh cache entry.
- * Case and surrounding space are folded too, since the ranking treats them as
- * the same search, and clampQuery caps the length before it can key an
- * unbounded number of entries.
+ * Whitespace is clamped and the length is capped, but case is preserved: the
+ * archive echoes the query in its title, count and input, so a lowercased key
+ * would serve one reader's casing to another.
  */
 function filteredQuery(url: URL): string {
-	const q = clampQuery(url.searchParams.get('q') ?? '')
-		.toLowerCase()
-		// Folding case can expand one code point; take the cap again so the key
-		// itself, not just the pre-fold string, is bounded.
-		.slice(0, MAX_QUERY_LENGTH);
+	const q = clampQuery(url.searchParams.get('q') ?? '');
 	return q ? `?q=${encodeURIComponent(q)}` : '';
 }
 

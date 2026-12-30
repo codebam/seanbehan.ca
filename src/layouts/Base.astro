@@ -39,7 +39,7 @@ interface Props {
 	/** Set on a post page; drives the article metadata and the canonical rule. */
 	post?: PostSummary;
 	image?: string;
-	/** Retained for callers that describe long-form pages; Open Studio uses system reading type. */
+	/** Retained for callers that describe long-form pages; the current design sets them in Inter Variable. */
 	serif?: boolean;
 	robots?: string;
 	canonical?: string;
@@ -738,7 +738,7 @@ const navItems = nav.map((item) => ({
 	.footer-link {
 		display: inline-flex;
 		align-items: center;
-		min-height: 1.75rem;
+		min-height: 2.75rem;
 		overflow-wrap: anywhere;
 		font-size: 0.9rem;
 		color: var(--footer-text);

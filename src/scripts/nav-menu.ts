@@ -18,6 +18,13 @@ if (menu) {
 		menu.addEventListener('toggle', sync);
 		sync();
 
+		// A same-page link (for example /#work while already on the home page) does
+		// not navigate, so the panel would otherwise stay open over the content.
+		menu.addEventListener('click', (event) => {
+			const target = event.target;
+			if (target instanceof Element && target.closest('a')) menu.open = false;
+		});
+
 		document.addEventListener('keydown', (event) => {
 			if (event.key === 'Escape' && menu.open) {
 				menu.open = false;

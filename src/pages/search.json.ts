@@ -46,8 +46,8 @@ const json = (body: { slugs: string[] }) =>
 	new Response(JSON.stringify(body), {
 		headers: {
 			'Content-Type': 'application/json; charset=utf-8',
-			// Ranked per query string, so the browser revalidates and the edge
-			// holds it for ten minutes like any other anonymous render.
+			// Ranked per query string, so the browser revalidates and the
+			// Worker cache holds it for this route's own ten-minute window.
 			'Cache-Control': 'public, max-age=0, s-maxage=600, must-revalidate'
 		}
 	});

@@ -39,7 +39,7 @@ const facts: Fact[] = [
 	{
 		code: '02',
 		value: '45k+',
-		label: 'automated tests kept green',
+		label: 'automated tests across shipped systems',
 		href: projectHref('/projects/matrix-workers')
 	},
 	{
@@ -51,7 +51,7 @@ const facts: Fact[] = [
 	{
 		code: '04',
 		value: `${starCount}${starSuffix}`,
-		label: 'GitHub stars across open repos',
+		label: 'GitHub stars on featured projects',
 		href: 'https://github.com/codebam?tab=repositories',
 		external: true
 	}
@@ -67,18 +67,23 @@ const facts: Fact[] = [
 				</span>
 				{fact.href ? (
 					<a
-						class="stat-value stat-link"
+						class="stat-link"
 						href={fact.href}
 						target={fact.external ? '_blank' : undefined}
 						rel={fact.external ? 'noopener noreferrer' : undefined}
 					>
-						{fact.value}
-						<SiblingMark href={fact.href} newTab={fact.external} />
+						<span class="stat-value">
+							{fact.value}
+							<SiblingMark href={fact.href} newTab={fact.external} />
+						</span>
+						<span class="stat-label">{fact.label}</span>
 					</a>
 				) : (
-					<span class="stat-value">{fact.value}</span>
+					<>
+						<span class="stat-value">{fact.value}</span>
+						<span class="stat-label">{fact.label}</span>
+					</>
 				)}
-				<span class="stat-label">{fact.label}</span>
 			</div>
 		))}
 	</div>
@@ -140,11 +145,12 @@ const facts: Fact[] = [
 		line-height: 1.45;
 		color: var(--muted);
 	}
-	a.stat-value {
+	a.stat-link {
+		display: block;
 		text-decoration: none;
 	}
 	@media (hover: hover) {
-		.stats-grid > div:hover a.stat-value {
+		.stats-grid > div:hover .stat-link .stat-value {
 			text-decoration: underline;
 			text-decoration-thickness: 1px;
 			text-underline-offset: 4px;
@@ -155,8 +161,8 @@ const facts: Fact[] = [
 		outline-offset: 3px;
 		border-radius: var(--radius-xs);
 	}
-	a.stat-value :global(svg),
-	a.stat-value :global(.sibling-mark) {
+	.stat-value :global(svg),
+	.stat-value :global(.sibling-mark) {
 		font-size: 0.55em;
 		vertical-align: super;
 	}

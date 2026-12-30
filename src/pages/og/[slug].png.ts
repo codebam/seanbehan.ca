@@ -43,7 +43,7 @@
 import type { APIRoute } from 'astro';
 import { ImageResponse } from '@cf-wasm/og';
 import { env } from 'cloudflare:workers';
-import { getEmDashEntry } from 'emdash';
+import { decodeSlug, getEmDashEntry } from 'emdash';
 import { featuredProjects } from '../../lib/projects';
 import { MATERIALS } from '../../lib/materials';
 import { site } from '../../lib/site';
@@ -255,7 +255,8 @@ async function fonts(origin: string) {
 }
 
 export const GET: APIRoute = async ({ params, url, cache }) => {
-	const slug = params.slug!;
+	const slug = decodeSlug(params.slug ?? '');
+	if (!slug) return new Response('Not found', { status: 404 });
 	const host = site.url.replace(/^https?:\/\//, '');
 
 	let payload: Card;

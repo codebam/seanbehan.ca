@@ -124,32 +124,33 @@ How to fetch this site:
 - The RSS feed carries the full text of recent posts in \`content:encoded\`,
   which answers questions about the corpus in one request rather than ten.
 - Unpublished drafts appear in no list, feed or file here; a draft's URL
-  still renders if you already hold it, marked noindex.
+  answers 404 unless requested with a valid preview token or an editor
+  session, and preview responses are noindex and no-store.
 
 ## Asking with MCP
 
 A read-only MCP server answers from the same published content, at
-${WRITING}/mcp — Streamable HTTP, POST, no authentication and no session. Its
+${WRITING}/mcp — Streamable HTTP, POST, no session. Its
 tools are \`search_content\`, \`get_entry\`, \`list_posts\`, \`get_resume\`,
-\`get_facts\` and \`ask\`; the first five retrieve, and \`ask\` returns a grounded
-answer with the source URLs it used. Prefer the retrieval tools when a quote or
+\`get_facts\` and \`ask\`; the first five tools retrieve and need no authentication, and \`ask\` returns a grounded
+answer with the source URLs it used. ask requires an Authorization: Bearer token and is disabled when the deployment has no ask token. Prefer the retrieval tools when a quote or
 a URL has to be exact. This is a complete request; a tools/call is answered
 without a prior initialize:
 
 \`\`\`bash
-curl -s ${WRITING}/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ask","arguments":{"question":"What has Sean written about NixOS?"}}}'
+curl -s ${WRITING}/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_content","arguments":{"query":"NixOS"}}}'
 \`\`\`
 
 ## Hiring, Advisory & Résumé
 
-${LEGAL_NAME} (@codebam) is an Agentic Systems Architect & Principal Engineer in Ontario, Canada — open to Staff/Principal Agentic Systems or Systems Engineering roles (remote or Greater Toronto Area hybrid) and scoped agentic architecture / advisory engagements. Core discipline: hierarchical multi-agent orchestration, tiered model routing, deterministic verification gates, NixOS fleets, Rust/Blood Wayland compositors, and Cloudflare Workers/MCP systems.
+${LEGAL_NAME} (@codebam) is ${site.jobTitle} in Ontario, Canada${site.availability ? ' — open to ' + site.availability.detail : ''}. Core discipline: hierarchical multi-agent orchestration, tiered model routing, deterministic verification gates, NixOS fleets, Rust/Blood Wayland compositors, and Cloudflare Workers/MCP systems.
 
 - [Résumé (HTML)](${WRITING}/resume): inline résumé, operating profile, and download links.
 - [Résumé (Markdown)](${WRITING}/resume.md): source document the HTML page, PDF, and plain text are generated from.
 - [Résumé (PDF)](${WRITING}/resume.pdf): print-ready résumé.
 - [Résumé (Plain text)](${WRITING}/resume.txt): ATS-friendly plain-text résumé.
 - [Advisory & Services](${WRITING}/services): multi-agent orchestration, MCP/tool infrastructure, verification gates, and architectural builds.
-- [Contact](${site.url}/contact): email (${SITES.seanbehan.email}), LinkedIn, GitHub, and public channels.
+- [Contact](${site.url}/contact): email (${site.email})${site.showResume ? ', LinkedIn' : ''}, GitHub, and public channels.
 
 ## Writing
 
@@ -160,7 +161,7 @@ ${LEGAL_NAME} (@codebam) is an Agentic Systems Architect & Principal Engineer in
 
 ${pagesSection}## Work
 
-- [Projects](${CODE}/projects): case studies of the control plane and the shipped open-source systems it produces — including the Declarative Agent Fleet (multi-host NixOS fleet, tiered model routing, parallel git-worktree waves, XERJ + Obsidian dual memory), Artery & Vein (zero-Rust Blood Wayland compositor and native compositor library), Viewport & viewport-vulkan (Rust Wayland compositor across 6 browser engines with custom HDR/blur Vulkan renderer), Matrix Workers (Cloudflare Workers homeserver with v1.20 protocol work, Sliding Sync, verified matrix.org federation across room versions 1–12, and a 45,000-test suite), and @codebam/cf-workers-telegram-bot (214 forks, 120 npm releases, ~1,500 monthly downloads).
+- [Projects](${CODE}/projects): case studies of the control plane and the shipped open-source systems it produces — including the Declarative Agent Fleet (multi-host NixOS fleet, tiered model routing, parallel git-worktree waves, XERJ + Obsidian dual memory), Artery & Vein (zero-Rust Blood Wayland compositor and native compositor library), Viewport & viewport-vulkan (Rust Wayland compositor across 6 browser engines with custom HDR/blur Vulkan renderer), Matrix Workers (Cloudflare Workers homeserver with v1.20 protocol work, Sliding Sync, verified matrix.org federation across room versions 1–12, and a 45,000-test suite), and @codebam/cf-workers-telegram-bot (214 forks, 120 npm releases, ~3,300 monthly downloads).
 - [Advisory & Services](${WRITING}/services): multi-agent orchestration workflows, MCP & memory infrastructure, verification gates, and custom production builds.
 - [Legal](${WRITING}/legal): the privacy policy.
 
