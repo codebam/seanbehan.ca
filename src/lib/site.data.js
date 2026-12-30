@@ -89,7 +89,7 @@ const seanbehan = {
 	// and org must match resume/resume.md 1:1 (enforced by site.test.ts).
 	experience: [
 		{
-			role: 'Agentic Systems Architect & Independent Engineer',
+			role: 'Independent Software Engineer',
 			org: 'Open Source',
 			period: '2021 – Present',
 			note: 'Runs a declarative multi-host NixOS agent fleet (tiered model routing, parallel git-worktree waves, XERJ + Obsidian dual memory) to ship Artery & Vein (Blood Wayland compositor), Viewport & viewport-vulkan (Rust/Vulkan), Matrix Workers (45,000-test suite, 1,000 federated servers), and @codebam/cf-workers-telegram-bot (214 forks, 120 npm releases, ~1,500 monthly downloads).'
