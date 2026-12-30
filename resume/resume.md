@@ -32,7 +32,7 @@ abstract: "Software engineer since 2018 and open-source maintainer in Toronto, O
 *2021 – Present*
 
 - Ship production software with multi-agent fleets on a declarative multi-host NixOS control plane (workstation, Hetzner cx53 server, Tailscale llama.cpp router), running parallel git-worktree waves with Nix and test gates before merge
-- Shipped and maintain four production systems from this workflow: Artery & Vein, Viewport & viewport-vulkan, Matrix Workers, and @codebam/cf-workers-telegram-bot
+- Shipped four production systems from this workflow: Artery & Vein, Viewport & viewport-vulkan, Matrix Workers (retired), and @codebam/cf-workers-telegram-bot
 
 ### Systems Administrator and Moderator · mstdn.ca
 *Jan 2024 – Present*
@@ -62,7 +62,7 @@ abstract: "Software engineer since 2018 and open-source maintainer in Toronto, O
 # PROJECTS
 
 ### Declarative Agent Fleet · NixOS Control Plane
-*[github.com/codebam/nixos](https://github.com/codebam/nixos) · 2026 – Present*
+*[github.com/codebam/nixos](https://github.com/codebam/nixos) · 2024 – Present*
 
 - Architected a multi-host NixOS fleet (workstation, Hetzner cx53 server, Tailscale local inference router) for persistent specialist agent profiles and parallel git-worktree kanban waves
 - Implemented tiered model routing across frontier, workhorse, security-audit, and zero-egress local llama.cpp models, with Nix checks and tests gating every merge
