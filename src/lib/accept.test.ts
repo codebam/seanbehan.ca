@@ -49,13 +49,14 @@ describe('requestedFormat', () => {
 
 describe('isNegotiablePath', () => {
 	it('marks the paths the middleware has to vary for', () => {
+		expect(isNegotiablePath('/')).toBe(true);
 		expect(isNegotiablePath('/posts/nixos')).toBe(true);
 		expect(isNegotiablePath('/pages/about-site')).toBe(true);
 		expect(isNegotiablePath('/resume')).toBe(true);
 	});
 
 	it('leaves HTML-only paths and existing variants alone', () => {
-		expect(isNegotiablePath('/')).toBe(false);
+		expect(isNegotiablePath('/about')).toBe(false);
 		expect(isNegotiablePath('/posts')).toBe(false);
 		expect(isNegotiablePath('/posts/tags')).toBe(false);
 		expect(isNegotiablePath('/posts/tag/nixos')).toBe(false);
@@ -79,6 +80,12 @@ describe('negotiatedPath', () => {
 		expect(negotiatedPath(request, request.url ? new URL(request.url) : url('/x'))).toBe(
 			'/posts/nixos.md?_preview=t'
 		);
+	});
+
+	it('offers the home page its markdown brief, and no JSON sibling', () => {
+		expect(negotiatedPath(get('text/markdown'), url('/'))).toBe('/index.md');
+		expect(negotiatedPath(get('text/markdown'), url('/?utm=1'))).toBe('/index.md?utm=1');
+		expect(negotiatedPath(get('application/json'), url('/'))).toBeNull();
 	});
 
 	it('negotiates only pages that have more than one answer', () => {

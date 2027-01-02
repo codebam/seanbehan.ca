@@ -60,9 +60,17 @@ const CHECKS = [
 		type: 'text/html',
 		contains: ['NixOS Flakes']
 	},
-	// The section pages are HTML only -- the alternates exist for stored
-	// entries, not for the hand-written templates llms.txt now names as such.
-	// Appending a suffix here must stay a 404, not quietly grow a variant.
+	// The home page has a markdown brief of its own, both directly and through
+	// Accept negotiation. The remaining hand-written section templates are HTML
+	// only, and appending a suffix there must stay a 404 rather than quietly
+	// growing a variant.
+	{ path: '/index.md', type: 'text/markdown', contains: ['# ', '## Selected work'] },
+	{
+		path: '/',
+		headers: { Accept: 'text/markdown' },
+		type: 'text/markdown',
+		contains: ['# ', '## Selected work']
+	},
 	{ path: '/about.md', status: 404 },
 	{ path: '/contact', contains: ['Say', 'mailto:'] },
 	// The résumé is the page whose words come from neither D1 nor the bundle: the

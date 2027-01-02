@@ -28,20 +28,24 @@ export type ContentFormat = 'md' | 'json';
 
 /**
  * Detail pages of the two collections whose words live in the database. Lists
- * and tag archives are navigation rather than content, and the hand-written
- * templates (home, about, contact) have no stored body to convert; projects are
- * hand-written templates on their own origin, not entries.
+ * and tag archives are navigation rather than content, and the remaining
+ * hand-written templates (about, contact, links, services, legal, projects)
+ * have no stored body to convert; projects are hand-written templates on their
+ * own origin, not entries.
  */
 // `/posts/tags` is the static tag index (HTML-only), not a post slug.
 const NEGOTIABLE = /^\/(?:posts\/(?!tags$)[^/]+|pages\/[^/]+)$/;
 
 /**
- * The résumé answers in markdown only: its words were written as the file
- * `/resume.md` serves (see that route), so there is nothing to convert and
- * less still to hand a bot as JSON. A reader asking for the last is not
- * refused — just left with the page they were given before this existed.
+ * Pages that answer in markdown only. `/resume` serves the file the résumé was
+ * written as; `/` serves the home-page brief at `/index.md`. Neither has a
+ * JSON sibling, and a reader asking for JSON is not refused — just left with
+ * the page it was given before this existed.
  */
-const MD_ONLY = new Set(['/resume']);
+const MD_ONLY = new Map<string, string>([
+	['/resume', '/resume.md'],
+	['/', '/index.md']
+]);
 
 /** A request already for one of the variants: nothing left to negotiate. */
 const ALREADY_VARIANT = /\.(md|json)$/i;
@@ -131,6 +135,7 @@ export function negotiatedPath(request: Request, url: URL): string | null {
 	const format = requestedFormat(request.headers.get('Accept'));
 	if (!format) return null;
 	if (NEGOTIABLE.test(url.pathname)) return `${url.pathname}.${format}${url.search}`;
-	if (format === 'md' && MD_ONLY.has(url.pathname)) return `${url.pathname}.md${url.search}`;
+	const markdownOnly = MD_ONLY.get(url.pathname);
+	if (format === 'md' && markdownOnly) return `${markdownOnly}${url.search}`;
 	return null;
 }

@@ -105,15 +105,16 @@ How to fetch this site:
   \`Accept: application/json\`. HTML stays the answer for browsers, for
   \`*/*\`, and for any client that does not name a format — there is no
   user-agent sniffing to trip over.
-- Everything else is HTML only, and appending a suffix is a 404 rather than a
-  variant. The section pages — the home page, \`/about\`, \`/contact\` and
-  \`/links\`, plus \`/services\` and the legal pages on the
-  writing origin and \`/projects\` on the handle origin — are hand-written
-  templates with no stored entry behind them; the
-  archive \`/posts\` and the tag index \`/posts/tags\` are navigation over the
-  entries. A post's markdown and JSON hang off the post's own URL, never the
-  archive's. The résumé is the one section page that also answers as a
-  document (below).
+- The home page answers in markdown too: request \`/\` with
+  \`Accept: text/markdown\` (or fetch \`/index.md\`). Everything else is HTML
+  only, and appending a suffix is a 404 rather than a variant. The other
+  section pages — \`/about\`, \`/contact\` and \`/links\`, plus \`/services\` and
+  the legal pages on the writing origin and \`/projects\` on the handle origin —
+  are hand-written templates with no stored entry behind them; the archive
+  \`/posts\` and the tag index \`/posts/tags\` are navigation over the entries. A
+  post's markdown and JSON hang off the post's own URL, never the archive's.
+  The home page and the résumé are the section pages that also answer as
+  documents (below).
 - The markdown forms open with a metadata header (canonical URL, author,
   published and updated dates, tags, reading time) and carry the body with
   fenced code and absolute image URLs. The JSON forms hold the same facts as
@@ -174,6 +175,7 @@ ${recent}
 - [Sitemap for this origin](${site.url}/sitemap.xml): every indexable URL it serves.
 - [Sitemap for the other origin](${site.id === 'codebam' ? WRITING : CODE}/sitemap.xml): the same, across.
 - [robots.txt](${site.url}/robots.txt): crawl rules — everything is open apart from the admin, and the few scrapers that take without giving back.
+- [Home page (Markdown)](${site.url}/index.md): the front page as a markdown brief.
 `;
 
 	return new Response(body, {

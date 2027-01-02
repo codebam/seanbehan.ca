@@ -63,7 +63,8 @@ describe('negotiatedPath — remaining edges', () => {
 	});
 
 	it('leaves non-negotiable paths alone even when a format is asked for', () => {
-		expect(negotiatedPath(requestFor('/', 'text/markdown'), url('/'))).toBeNull();
+		expect(negotiatedPath(requestFor('/', 'text/markdown'), url('/'))).toBe('/index.md');
+		expect(negotiatedPath(requestFor('/', 'application/json'), url('/'))).toBeNull();
 		expect(negotiatedPath(requestFor('/pages', 'application/json'), url('/pages'))).toBeNull();
 		expect(
 			negotiatedPath(requestFor('/posts/foo/bar', 'text/markdown'), url('/posts/foo/bar'))
