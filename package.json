@@ -38,7 +38,7 @@
 		"migrate:core:check": "emdash migrate --wrangler-config wrangler.jsonc --check"
 	},
 	"dependencies": {
-		"@astrojs/cloudflare": "^14.4.11",
+		"@astrojs/cloudflare": "^15.0.0",
 		"@astrojs/react": "^7.1.11",
 		"@cf-wasm/og": "^0.8.1",
 		"@cloudflare/kumo": "2.19.0",
