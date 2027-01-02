@@ -144,11 +144,6 @@ const updated = post.meta.updated
 	    answered by the suffixed route (see lib/accept.ts). */}
 	<link slot="head" rel="alternate" type="text/markdown" href={`${Astro.url.pathname}.md`} />
 	<link slot="head" rel="alternate" type="application/json" href={`${Astro.url.pathname}.json`} />
-	{/* Reading progress: a 2px accent strip across the top of the viewport,
-	    driven entirely by a scroll timeline in app.css. No scroll listener, and
-	    it is hidden outright for reduced-motion readers. */}
-	<div class="read-progress" aria-hidden="true"></div>
-
 	<article class="panel">
 		<header class="post-masthead control-grid-bg">
 			<div class="shell read-column">

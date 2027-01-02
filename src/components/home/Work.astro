@@ -10,6 +10,11 @@
  * card — the image and the title — carry the sibling mark the header uses, so
  * the origin change is never silent; on codebam's own build the hrefs stay
  * relative and SiblingMark renders nothing.
+ *
+ * The <Image> is the only media the server renders. The data-video-* attributes
+ * are read by src/scripts/project-video.ts, which upgrades the card to a
+ * looping preview when the browser and the reader allow motion; without it the
+ * card is exactly what it always was.
  */
 import { Image } from 'astro:assets';
 import { projectHref } from '../../lib/site';
@@ -59,10 +64,18 @@ const metaLine = (project: FeaturedProject) =>
 			<article
 				class="card project-item"
 				data-reveal
+				data-reveal-kind="scale"
 				data-reveal-delay={Math.min(i, 2) * 40}
 				style={{ '--project-plate': project.mockupBackground }}
 			>
-				<a class="project-media" href={projectHref(`/projects/${project.slug}`)}>
+				<a
+					class="project-media"
+					href={projectHref(`/projects/${project.slug}`)}
+					data-reveal
+					data-reveal-kind="left"
+					data-video-webm={project.video?.webm}
+					data-video-mp4={project.video?.mp4}
+				>
 					<Image
 						src={project.mockup}
 						alt={project.mockupAlt}
@@ -74,7 +87,7 @@ const metaLine = (project: FeaturedProject) =>
 					/>
 					<SiblingMark href={projectHref(`/projects/${project.slug}`)} overlay />
 				</a>
-				<div class="project-body">
+				<div class="project-body" data-reveal data-reveal-kind="right" data-reveal-delay="80">
 					<p class="project-meta">
 						<span class="project-index">{formatIndex(i)}</span>
 						<span>{metaLine(project)}</span>

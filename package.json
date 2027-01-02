@@ -21,6 +21,7 @@
 		"test:run": "vitest run && npm run test:scripts",
 		"smoke": "node scripts/smoke.mjs",
 		"mockups": "node tools/mockups/build.mjs",
+		"mockups:video": "node tools/mockups/build-videos.mjs",
 		"ads": "node tools/ads/build-ads.mjs",
 		"types": "emdash types",
 		"resume": "nix run .#resume -- --outdir resume/out",

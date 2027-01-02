@@ -197,6 +197,12 @@ const navItems = nav.map((item) => ({
 	<body>
 		<EmDashBodyStart page={pageCtx} />
 
+		{/* Site-wide scroll progress rail: the 2px Signal Vermilion strip at the
+		    top of the viewport, driven entirely by a scroll timeline in app.css.
+		    It used to live only on post pages; on every route it gives the
+		    reader the same position cue. Hidden under reduced motion and print. */}
+		<div class="read-progress" aria-hidden="true"></div>
+
 		<a href="#main" class="skip-link">
 			Skip to content
 		</a>
@@ -428,6 +434,7 @@ const navItems = nav.map((item) => ({
 			import '../scripts/reveal';
 			import '../scripts/nav-menu';
 			import '../scripts/image-fallback';
+			import '../scripts/project-video';
 		</script>
 	</body>
 </html>

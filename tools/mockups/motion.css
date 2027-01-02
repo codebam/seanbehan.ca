@@ -1,0 +1,800 @@
+/*
+	Capture-only motion for the project preview videos.
+
+	Never linked from the site: tools/mockups/build-videos.mjs injects this file
+	as a <style> element after the page has loaded and drives every animation's
+	currentTime frame by frame. Each animation is 6s, infinite, and starts and
+	ends on the page's resting style, so frame 0 matches the static still and the
+	video loops without a seam.
+
+	Only transform, opacity, background-color, border-color and box-shadow are
+	animated: nothing here can reflow the page, so the composition is identical
+	to the still at every frame.
+
+	Negative animation-delay is how items are staggered. With an infinite
+	animation a negative delay shifts the phase without a before-phase, so every
+	item is in exactly the same place at t = 0 and t = 6000 ms.
+*/
+
+* {
+	transition: none !important;
+}
+
+/* -- Declarative Agent Fleet ------------------------------------------ */
+
+@keyframes fleetNode {
+	0%,
+	100% {
+		background-color: var(--panel);
+		box-shadow: 0 0 0 0 rgba(255, 107, 61, 0);
+	}
+	8% {
+		background-color: #241a1d;
+		box-shadow:
+			0 0 0 1px rgba(255, 107, 61, 0.7),
+			0 14px 30px -14px rgba(255, 107, 61, 0.9);
+	}
+	24% {
+		background-color: var(--panel);
+		box-shadow: 0 0 0 0 rgba(255, 107, 61, 0);
+	}
+}
+@keyframes fleetNodeCyan {
+	0%,
+	100% {
+		background-color: var(--panel);
+		box-shadow: 0 0 0 0 rgba(56, 214, 224, 0);
+	}
+	8% {
+		background-color: #16262c;
+		box-shadow:
+			0 0 0 1px rgba(56, 214, 224, 0.7),
+			0 14px 30px -14px rgba(56, 214, 224, 0.85);
+	}
+	24% {
+		background-color: var(--panel);
+		box-shadow: 0 0 0 0 rgba(56, 214, 224, 0);
+	}
+}
+@keyframes fleetNodeEmerald {
+	0%,
+	100% {
+		background-color: var(--panel);
+		box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+	}
+	8% {
+		background-color: #13261f;
+		box-shadow:
+			0 0 0 1px rgba(52, 211, 153, 0.7),
+			0 14px 30px -14px rgba(52, 211, 153, 0.85);
+	}
+	24% {
+		background-color: var(--panel);
+		box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+	}
+}
+/* Depth 0 pulses at 0.5s, Depth 1 at 1.7s, Depth 2 at 2.9s — one depth at a
+   time, top to bottom, matching the arrow direction. */
+.dag .nodes:not(.two):not(.three) .node {
+	animation: fleetNode 6s ease-in-out infinite both;
+}
+.dag .nodes.two .node {
+	animation: fleetNode 6s ease-in-out infinite both;
+	animation-delay: -4800ms;
+}
+.dag .nodes.three .node {
+	animation: fleetNode 6s ease-in-out infinite both;
+	animation-delay: -3600ms;
+}
+.dag .nodes.two .node.cyan,
+.dag .nodes.three .node.cyan {
+	animation-name: fleetNodeCyan;
+}
+.dag .nodes.three .node.emerald {
+	animation-name: fleetNodeEmerald;
+}
+
+@keyframes fleetConnector {
+	0%,
+	100% {
+		opacity: 1;
+		transform: translateY(0);
+	}
+	8% {
+		opacity: 0.35;
+		transform: translateY(3px);
+	}
+	18% {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+.dag .connector {
+	animation: fleetConnector 6s ease-in-out infinite both;
+}
+.dag .nodes.two + .connector {
+	animation-delay: -3000ms;
+}
+
+/* One model-routing row lights at a time, walking down the five rows. Each
+   row owns a 20% slot (1200ms); the lit window sits at 4—12% of it. */
+@keyframes fleetRoute {
+	0%,
+	100% {
+		background-color: var(--panel);
+		border-color: var(--line);
+		box-shadow: 0 0 0 0 rgba(255, 107, 61, 0);
+	}
+	4%,
+	12% {
+		background-color: #2a2024;
+		border-color: rgba(255, 107, 61, 0.6);
+		box-shadow:
+			0 0 0 1px rgba(255, 107, 61, 0.4),
+			0 10px 24px -12px rgba(255, 107, 61, 0.7);
+	}
+	20% {
+		background-color: var(--panel);
+		border-color: var(--line);
+		box-shadow: 0 0 0 0 rgba(255, 107, 61, 0);
+	}
+}
+.routes .route {
+	animation: fleetRoute 6s ease-in-out infinite both;
+}
+.routes .route:nth-child(2) {
+	animation-delay: -4800ms;
+}
+.routes .route:nth-child(3) {
+	animation-delay: -3600ms;
+}
+.routes .route:nth-child(4) {
+	animation-delay: -2400ms;
+}
+.routes .route:nth-child(5) {
+	animation-delay: -1200ms;
+}
+
+@keyframes fleetChip {
+	0%,
+	6%,
+	14%,
+	100% {
+		background-color: rgba(52, 211, 153, 0.09);
+		box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+	}
+	10% {
+		background-color: rgba(52, 211, 153, 0.22);
+		box-shadow:
+			0 0 0 3px rgba(52, 211, 153, 0.14),
+			0 0 24px rgba(52, 211, 153, 0.45);
+	}
+}
+.topbar .chip.ok {
+	animation: fleetChip 6s ease-in-out infinite both;
+}
+
+@keyframes fleetMemory {
+	0%,
+	6%,
+	14%,
+	100% {
+		background-color: rgba(56, 214, 224, 0.06);
+		box-shadow: 0 0 0 0 rgba(56, 214, 224, 0);
+	}
+	10% {
+		background-color: rgba(56, 214, 224, 0.16);
+		box-shadow:
+			0 0 0 1px rgba(56, 214, 224, 0.35),
+			0 16px 34px -18px rgba(56, 214, 224, 0.8);
+	}
+}
+.memory .mem-box {
+	animation: fleetMemory 6s ease-in-out infinite both;
+}
+.memory .mem-box:nth-child(2) {
+	animation-delay: -4000ms;
+}
+
+@keyframes fleetReceipt {
+	0%,
+	6%,
+	14%,
+	100% {
+		background-color: rgba(255, 107, 61, 0.09);
+		box-shadow: 0 0 0 0 rgba(255, 107, 61, 0);
+	}
+	10% {
+		background-color: rgba(255, 107, 61, 0.2);
+		box-shadow:
+			0 0 0 1px rgba(255, 107, 61, 0.4),
+			0 18px 36px -18px rgba(255, 107, 61, 0.85);
+	}
+}
+.receipt {
+	animation: fleetReceipt 6s ease-in-out infinite both;
+	animation-delay: -2000ms;
+}
+
+/* -- Artery & Vein ------------------------------------------------- */
+
+@keyframes arteryLayer {
+	0%,
+	100% {
+		background-color: #171114;
+		box-shadow: 0 0 0 0 rgba(229, 72, 31, 0);
+	}
+	3.333% {
+		background-color: #171114;
+		box-shadow: 0 0 0 0 rgba(229, 72, 31, 0);
+	}
+	8% {
+		background-color: #2c1a1c;
+		box-shadow:
+			0 0 0 1px rgba(229, 72, 31, 0.55),
+			0 14px 30px -16px rgba(229, 72, 31, 0.9);
+	}
+	15% {
+		background-color: #171114;
+		box-shadow: 0 0 0 0 rgba(229, 72, 31, 0);
+	}
+}
+@keyframes arteryLayerTeal {
+	0%,
+	100% {
+		background-color: #171114;
+		box-shadow: 0 0 0 0 rgba(56, 214, 224, 0);
+	}
+	3.333% {
+		background-color: #171114;
+		box-shadow: 0 0 0 0 rgba(56, 214, 224, 0);
+	}
+	8% {
+		background-color: #14262b;
+		box-shadow:
+			0 0 0 1px rgba(56, 214, 224, 0.55),
+			0 14px 30px -16px rgba(56, 214, 224, 0.9);
+	}
+	15% {
+		background-color: #171114;
+		box-shadow: 0 0 0 0 rgba(56, 214, 224, 0);
+	}
+}
+@keyframes arteryLayerMint {
+	0%,
+	100% {
+		background-color: #171114;
+		box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+	}
+	3.333% {
+		background-color: #171114;
+		box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+	}
+	8% {
+		background-color: #16261d;
+		box-shadow:
+			0 0 0 1px rgba(74, 222, 128, 0.55),
+			0 14px 30px -16px rgba(74, 222, 128, 0.9);
+	}
+	15% {
+		background-color: #171114;
+		box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+	}
+}
+/* shell → compositor → library: one layer at a time, top to bottom. */
+.layers .layer:nth-child(1) {
+	animation: arteryLayer 6s ease-in-out infinite both;
+}
+.layers .layer:nth-child(2) {
+	animation: arteryLayerTeal 6s ease-in-out infinite both;
+	animation-delay: -4000ms;
+}
+.layers .layer:nth-child(3) {
+	animation: arteryLayerMint 6s ease-in-out infinite both;
+	animation-delay: -2000ms;
+}
+
+/* Workspace tabs cycle the active pill across the three tabs. Each tab is
+   active for a quarter of the cycle, with a short cross-fade between. */
+@keyframes arteryTabFirst {
+	0%,
+	25% {
+		background-color: var(--panel);
+		border-color: var(--crimson);
+		color: var(--ink);
+	}
+	32%,
+	94% {
+		background-color: transparent;
+		border-color: transparent;
+		color: var(--muted);
+	}
+	100% {
+		background-color: var(--panel);
+		border-color: var(--crimson);
+		color: var(--ink);
+	}
+}
+@keyframes arteryTabMiddle {
+	0%,
+	32% {
+		background-color: transparent;
+		border-color: transparent;
+		color: var(--muted);
+	}
+	39%,
+	58% {
+		background-color: var(--panel);
+		border-color: var(--crimson);
+		color: var(--ink);
+	}
+	65%,
+	100% {
+		background-color: transparent;
+		border-color: transparent;
+		color: var(--muted);
+	}
+}
+@keyframes arteryTabLast {
+	0%,
+	65% {
+		background-color: transparent;
+		border-color: transparent;
+		color: var(--muted);
+	}
+	72%,
+	91% {
+		background-color: var(--panel);
+		border-color: var(--crimson);
+		color: var(--ink);
+	}
+	98%,
+	100% {
+		background-color: transparent;
+		border-color: transparent;
+		color: var(--muted);
+	}
+}
+.ws span:nth-child(1) {
+	animation: arteryTabFirst 6s ease-in-out infinite both;
+}
+.ws span:nth-child(2) {
+	animation: arteryTabMiddle 6s ease-in-out infinite both;
+}
+.ws span:nth-child(3) {
+	animation: arteryTabLast 6s ease-in-out infinite both;
+}
+
+/* A slow scan band across the code pane: the overlay is one pane tall and
+   glides from above the box to below it, so the bright stripe crosses the code
+   exactly once per cycle. */
+@keyframes arteryCodeScan {
+	0% {
+		transform: translateY(-100%);
+	}
+	85% {
+		transform: translateY(100%);
+	}
+	100% {
+		transform: translateY(100%);
+	}
+}
+.code-pane pre {
+	position: relative;
+}
+.code-pane pre::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: linear-gradient(
+		to bottom,
+		transparent 36%,
+		rgba(255, 122, 89, 0.2) 50%,
+		transparent 64%
+	);
+	animation: arteryCodeScan 6s linear infinite both;
+}
+
+@keyframes arteryPulse {
+	0%,
+	6%,
+	14%,
+	100% {
+		background-color: var(--panel);
+		box-shadow: 0 0 0 0 rgba(255, 122, 89, 0);
+	}
+	10% {
+		background-color: #2c1a1c;
+		box-shadow:
+			0 0 0 1px rgba(255, 122, 89, 0.5),
+			0 12px 28px -14px rgba(255, 122, 89, 0.85);
+	}
+}
+.bar .badge {
+	animation: arteryPulse 6s ease-in-out infinite both;
+}
+@keyframes arteryZeroRust {
+	0%,
+	6%,
+	14%,
+	100% {
+		color: var(--mint);
+		opacity: 1;
+	}
+	10% {
+		color: #b8ffd2;
+		opacity: 1;
+		text-shadow: 0 0 18px rgba(74, 222, 128, 0.85);
+	}
+}
+.bar > div:not(.bar-left) {
+	animation: arteryZeroRust 6s ease-in-out infinite both;
+	animation-delay: -3000ms;
+}
+@keyframes arteryMetric {
+	0%,
+	6%,
+	14%,
+	100% {
+		background-color: var(--panel);
+		box-shadow: 0 0 0 0 rgba(255, 122, 89, 0);
+	}
+	10% {
+		background-color: #2a1a1c;
+		box-shadow:
+			0 0 0 1px rgba(255, 122, 89, 0.45),
+			0 12px 26px -14px rgba(255, 122, 89, 0.8);
+	}
+}
+.metrics .metric {
+	animation: arteryMetric 6s ease-in-out infinite both;
+}
+.metrics .metric:nth-child(2) {
+	animation-delay: -4000ms;
+}
+.metrics .metric:nth-child(3) {
+	animation-delay: -2000ms;
+}
+
+/* -- Matrix Workers ------------------------------------------------ */
+
+/* The dashed codebam.ca <-> matrix.org link is a 15px repeating gradient, so
+   shifting it by a whole number of periods (4 x 15px) over the cycle is a
+   seamless march, and a whole one so the last frame lines up with the first. */
+@keyframes matrixMarch {
+	from {
+		background-position: 0 0;
+	}
+	to {
+		background-position: 60px 0;
+	}
+}
+.network::before {
+	animation: matrixMarch 6s linear infinite both;
+}
+
+/* A packet rides the same line: the ::after spans the line (plus a 5px
+   radius on each end) and slides one full line width, so the dot starts at
+   26% and ends at 74%. */
+@keyframes matrixPacket {
+	0% {
+		transform: translateX(0);
+		opacity: 0;
+	}
+	4% {
+		opacity: 1;
+	}
+	46% {
+		transform: translateX(calc(100% - 10px));
+		opacity: 1;
+	}
+	50% {
+		transform: translateX(calc(100% - 10px));
+		opacity: 0;
+	}
+	100% {
+		transform: translateX(calc(100% - 10px));
+		opacity: 0;
+	}
+}
+.network::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: calc(26% - 5px);
+	right: calc(26% - 5px);
+	height: 10px;
+	margin-top: -5px;
+	pointer-events: none;
+	background: radial-gradient(
+		circle 5px at 5px 50%,
+		#ffffff 0 1.5px,
+		var(--purple) 2px 4px,
+		transparent 5px
+	);
+	animation: matrixPacket 6s linear infinite both;
+}
+
+@keyframes matrixProtocols {
+	0%,
+	6%,
+	14%,
+	100% {
+		background-color: #ffffff;
+		box-shadow: 0 0 0 0 rgba(109, 74, 255, 0);
+	}
+	10% {
+		background-color: #f3eeff;
+		box-shadow:
+			0 0 0 2px rgba(109, 74, 255, 0.25),
+			0 10px 26px -12px rgba(109, 74, 255, 0.8);
+	}
+}
+.protocols {
+	animation: matrixProtocols 6s ease-in-out infinite both;
+	animation-delay: -3000ms;
+}
+
+@keyframes matrixLive {
+	0%,
+	100% {
+		transform: scale(1);
+		box-shadow: 0 0 0 0 rgba(16, 167, 123, 0.45);
+	}
+	50% {
+		transform: scale(1.35);
+		box-shadow: 0 0 0 5px rgba(16, 167, 123, 0.18);
+	}
+}
+.live i {
+	animation: matrixLive 6s ease-in-out infinite both;
+}
+
+@keyframes matrixCheck {
+	0%,
+	100% {
+		background-color: rgba(255, 255, 255, 0.055);
+		border-color: rgba(255, 255, 255, 0.09);
+		box-shadow: 0 0 0 0 rgba(118, 226, 184, 0);
+	}
+	3.333% {
+		background-color: rgba(255, 255, 255, 0.055);
+		border-color: rgba(255, 255, 255, 0.09);
+		box-shadow: 0 0 0 0 rgba(118, 226, 184, 0);
+	}
+	8% {
+		background-color: rgba(118, 226, 184, 0.16);
+		border-color: rgba(118, 226, 184, 0.55);
+		box-shadow: 0 10px 26px -14px rgba(118, 226, 184, 0.9);
+	}
+	15% {
+		background-color: rgba(255, 255, 255, 0.055);
+		border-color: rgba(255, 255, 255, 0.09);
+		box-shadow: 0 0 0 0 rgba(118, 226, 184, 0);
+	}
+}
+.checks .check-row {
+	animation: matrixCheck 6s ease-in-out infinite both;
+}
+.checks .check-row:nth-child(2) {
+	animation-delay: -4000ms;
+}
+.checks .check-row:nth-child(3) {
+	animation-delay: -2000ms;
+}
+
+@keyframes matrixVerdict {
+	0%,
+	6%,
+	14%,
+	100% {
+		background-color: rgba(16, 167, 123, 0.12);
+		box-shadow: 0 0 0 0 rgba(118, 226, 184, 0);
+	}
+	10% {
+		background-color: rgba(16, 167, 123, 0.24);
+		box-shadow:
+			0 0 0 1px rgba(118, 226, 184, 0.5),
+			0 16px 34px -18px rgba(118, 226, 184, 0.9);
+	}
+}
+.verdict {
+	animation: matrixVerdict 6s ease-in-out infinite both;
+	animation-delay: -1500ms;
+}
+
+@keyframes matrixStat {
+	0%,
+	100% {
+		background-color: #ffffff;
+		border-color: var(--line);
+		box-shadow: 0 0 0 0 rgba(109, 74, 255, 0);
+	}
+	3.333% {
+		background-color: #ffffff;
+		border-color: var(--line);
+		box-shadow: 0 0 0 0 rgba(109, 74, 255, 0);
+	}
+	8% {
+		background-color: #f6f2ff;
+		border-color: rgba(109, 74, 255, 0.4);
+		box-shadow: 0 12px 28px -14px rgba(109, 74, 255, 0.65);
+	}
+	15% {
+		background-color: #ffffff;
+		border-color: var(--line);
+		box-shadow: 0 0 0 0 rgba(109, 74, 255, 0);
+	}
+}
+.stats .stat {
+	animation: matrixStat 6s ease-in-out infinite both;
+}
+.stats .stat:nth-child(2) {
+	animation-delay: -4000ms;
+}
+.stats .stat:nth-child(3) {
+	animation-delay: -2000ms;
+}
+
+/* -- Telegram Bot for Cloudflare Workers ----------------------------------- */
+
+/* Same scan band as Artery, tuned to the warm editor palette. */
+@keyframes telegramCodeScan {
+	0% {
+		transform: translateY(-100%);
+	}
+	85% {
+		transform: translateY(100%);
+	}
+	100% {
+		transform: translateY(100%);
+	}
+}
+.editor {
+	position: relative;
+}
+.editor::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: linear-gradient(
+		to bottom,
+		transparent 36%,
+		rgba(245, 158, 11, 0.18) 50%,
+		transparent 64%
+	);
+	animation: telegramCodeScan 6s linear infinite both;
+}
+
+@keyframes telegramInstall {
+	0%,
+	6%,
+	14%,
+	100% {
+		background-color: #302823;
+		box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+	}
+	10% {
+		background-color: #3a2f28;
+		box-shadow:
+			0 0 0 1px rgba(245, 158, 11, 0.45),
+			0 14px 30px -16px rgba(245, 158, 11, 0.75);
+	}
+}
+.install {
+	animation: telegramInstall 6s ease-in-out infinite both;
+	animation-delay: -3000ms;
+}
+@keyframes telegramCopy {
+	0%,
+	6%,
+	14%,
+	100% {
+		background-color: rgba(255, 255, 255, 0.08);
+		color: #cdbdb0;
+	}
+	10% {
+		background-color: rgba(245, 158, 11, 0.35);
+		color: #ffffff;
+	}
+}
+.install .copy {
+	animation: telegramCopy 6s ease-in-out infinite both;
+}
+
+@keyframes telegramFeature {
+	0%,
+	100% {
+		transform: scale(1);
+		box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+	}
+	3.333% {
+		transform: scale(1);
+		box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+	}
+	8% {
+		transform: scale(1.14);
+		box-shadow:
+			0 0 0 1px rgba(245, 158, 11, 0.55),
+			0 10px 24px -12px rgba(245, 158, 11, 0.9);
+	}
+	15% {
+		transform: scale(1);
+		box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+	}
+}
+.features .feature:nth-child(1) i {
+	animation: telegramFeature 6s ease-in-out infinite both;
+}
+.features .feature:nth-child(2) i {
+	animation: telegramFeature 6s ease-in-out infinite both;
+	animation-delay: -4000ms;
+}
+.features .feature:nth-child(3) i {
+	animation: telegramFeature 6s ease-in-out infinite both;
+	animation-delay: -2000ms;
+}
+
+@keyframes telegramFlow {
+	0%,
+	100% {
+		color: var(--orange);
+		transform: translateX(0);
+	}
+	3.333% {
+		color: var(--orange);
+		transform: translateX(0);
+	}
+	8% {
+		color: #ffd48a;
+		transform: translateX(4px);
+	}
+	15% {
+		color: var(--orange);
+		transform: translateX(0);
+	}
+}
+.flow span {
+	animation: telegramFlow 6s ease-in-out infinite both;
+}
+.flow span:nth-of-type(2) {
+	animation-delay: -5000ms;
+}
+
+@keyframes telegramNpm {
+	0%,
+	100% {
+		transform: scale(1);
+		box-shadow: 0 0 0 0 rgba(203, 56, 55, 0);
+	}
+	50% {
+		transform: scale(1.06);
+		box-shadow:
+			0 0 0 1px rgba(203, 56, 55, 0.45),
+			0 10px 22px -12px rgba(203, 56, 55, 0.8);
+	}
+}
+.nav .npm {
+	animation: telegramNpm 6s ease-in-out infinite both;
+}
+@keyframes telegramStars {
+	0%,
+	6%,
+	14%,
+	100% {
+		background-color: #fff5d9;
+		box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+	}
+	10% {
+		background-color: #ffe9ae;
+		box-shadow:
+			0 0 0 2px rgba(245, 158, 11, 0.2),
+			0 8px 20px -10px rgba(245, 158, 11, 0.8);
+	}
+}
+.pills .stars {
+	animation: telegramStars 6s ease-in-out infinite both;
+	animation-delay: -3000ms;
+}
