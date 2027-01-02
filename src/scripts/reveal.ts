@@ -11,10 +11,25 @@
  * page of invisible blocks waiting on an observer that never runs. For the same
  * reason anything already on screen at load is revealed without animating: the
  * first paint should not flicker.
+ *
+ * `data-reveal-kind="left|right|scale"` picks a different entry gesture for an
+ * element — the project cards slide their media and body in from opposite
+ * sides — and an absent or unknown kind keeps the original upward fade.
+ * `data-reveal-delay` staggers siblings in milliseconds.
  */
 
 const prefersReducedMotion = () =>
 	typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export type RevealKind = 'up' | 'left' | 'right' | 'scale';
+
+const REVEAL_KINDS: readonly RevealKind[] = ['left', 'right', 'scale'];
+
+/** Normalise the requested reveal gesture; unknown values fall back to 'up'. */
+export function revealKind(node: HTMLElement): RevealKind {
+	const requested = node.dataset.revealKind;
+	return REVEAL_KINDS.includes(requested as RevealKind) ? (requested as RevealKind) : 'up';
+}
 
 export function initReveal() {
 	if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return;
@@ -48,6 +63,11 @@ export function initReveal() {
 	for (const node of pending) {
 		const delay = node.dataset.revealDelay;
 		if (delay) node.style.setProperty('--reveal-delay', `${delay}ms`);
+		const kind = revealKind(node);
+		// CSS keys the variant keyframes off the attribute, so normalise it here:
+		// an unknown value must fall back to the default rather than match nothing.
+		if (kind === 'up') delete node.dataset.revealKind;
+		else node.dataset.revealKind = kind;
 		node.classList.add('reveal-pending');
 		observer.observe(node);
 	}

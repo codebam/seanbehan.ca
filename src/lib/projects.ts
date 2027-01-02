@@ -32,6 +32,7 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		outcome:
 			'Reproducible multi-host orchestration across workstation and Hetzner cx53 server, with monotonic model routing, uncapped worktree fan-out, and Assisted-by provenance on every commit.',
 		mockup: agentFleetMockup,
+		video: { webm: '/media/projects/agent-fleet.webm', mp4: '/media/projects/agent-fleet.mp4' },
 		mockupBackground: '#0c0e12',
 		mockupAlt:
 			'Declarative NixOS agent fleet control plane showing Depth-0 to Depth-2 routing, model tiers, hosts, and XERJ plus Obsidian memory',
@@ -64,6 +65,7 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		outcome:
 			'Full Wayland + XWayland compositor and native compositor library (Vein) architected in Blood with zero Rust dependencies and an out-of-process web desktop shell.',
 		mockup: arteryMockup,
+		video: { webm: '/media/projects/artery.webm', mp4: '/media/projects/artery.mp4' },
 		mockupBackground: '#110d0f',
 		mockupAlt:
 			'Artery Wayland compositor architecture diagram and Blood policy handler code built on the Vein native library',
@@ -95,6 +97,7 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		outcome:
 			'Zero-copy web desktop shell across six browser engines, custom HDR/blur Vulkan renderer, desktop portals, and multi-wave agent optimization & bugfix passes verified on main.',
 		mockup: viewportMockup,
+		video: { webm: '/media/projects/viewport.webm', mp4: '/media/projects/viewport.mp4' },
 		mockupBackground: '#0b0e14',
 		mockupAlt: 'Viewport running nested at 1600×1000 with btop and its web shell',
 		tags: ['wayland', 'smithay', 'vulkan', 'agent-waves'],
@@ -126,6 +129,10 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		outcome:
 			'FederationOK against matrix.org across room versions 1–12 and 1,000 federated peers, backed by a 45,000-test verification suite.',
 		mockup: matrixMockup,
+		video: {
+			webm: '/media/projects/matrix-workers.webm',
+			mp4: '/media/projects/matrix-workers.mp4'
+		},
 		mockupBackground: '#eeeaf7',
 		mockupAlt:
 			'A federation report for codebam.ca — signed server key, room versions 1–12, E2EE exchanged over federation',
@@ -160,6 +167,10 @@ export const featuredProjects: Array<FeaturedProject & { seoDescription: string 
 		outcome:
 			'214 forks, 120 npm releases, and ~3,300 monthly downloads with zero runtime dependencies beyond type definitions.',
 		mockup: telegramMockup,
+		video: {
+			webm: '/media/projects/cloudflare-telegram-bot.webm',
+			mp4: '/media/projects/cloudflare-telegram-bot.mp4'
+		},
 		mockupBackground: '#f3e7d8',
 		mockupAlt: 'The package page and a Worker that hands its fetch handler to the bot',
 		tags: ['cloudflare', 'telegram', 'npm'],

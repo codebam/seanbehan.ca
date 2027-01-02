@@ -1270,14 +1270,129 @@
 		animation: heroFadeUp 0.42s var(--ease-out-soft) both;
 		animation-delay: var(--hero-delay, 0ms);
 	}
-	.reveal-pending::after {
-		transform: scaleX(0);
+	/* Where view timelines exist they own the accent rule's scaleX (see the
+	   scroll-driven block below), so the one-shot draw only runs on browsers
+	   that cannot drive an animation from scroll position. Animating the same
+	   transform from both would make the two fight. */
+	@supports not (animation-timeline: view()) {
+		.reveal-pending::after {
+			transform: scaleX(0);
+		}
+		.section-head.reveal-in::after,
+		.section-heading.reveal-in::after,
+		.archive-heading.reveal-in::after {
+			animation: drawRule 0.45s var(--ease-out-soft) 0.1s both;
+		}
 	}
-	.section-head.reveal-in::after,
-	.section-heading.reveal-in::after,
-	.archive-heading.reveal-in::after {
-		animation: drawRule 0.45s var(--ease-out-soft) 0.1s both;
+}
+
+/* ── Scroll-driven motion ──
+   Restrained control-plane movement: the page draws itself as you scroll past
+   it, but nothing moves backwards, nothing bounces and nothing hides content
+   where scroll-driven animations are unsupported — every rule here sits inside
+   @supports, so a browser without animation-timeline keeps the static page.
+   The view() timelines use the element's own progress through the viewport;
+   the reduced-motion block at the end of this section switches all of it off
+   explicitly as well as through these media queries. */
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) {
+		/* Drafting grid drifts by exactly one 28px cell across the element's
+		   journey, so the end of the animation is the same picture as the start. */
+		.control-grid-bg::before {
+			animation: gridDrift linear both;
+			animation-timeline: view();
+		}
+		/* Project media gets a gentle parallax: 1.2% of travel plus a constant
+		   1.03 scale so the contained picture never shows a gap at either end. */
+		.project-media img,
+		.project-media video {
+			animation: projectParallax linear both;
+			animation-timeline: view();
+		}
+		/* The section accent rule draws itself in as the heading enters. */
+		.section-head::after,
+		.section-heading::after,
+		.archive-heading::after {
+			animation: drawRule linear both;
+			animation-timeline: view();
+			animation-range: entry 0% cover 18%;
+		}
+		/* Each résumé row's period dot fills in as the row enters. */
+		.experience-row .experience-period::before {
+			animation: experienceDot linear both;
+			animation-timeline: view();
+			animation-range: entry 20% entry 100%;
+		}
 	}
+	@supports (animation-timeline: scroll()) {
+		/* The header settles in over the first 120px of scroll. */
+		.site-header {
+			animation: headerSettle linear both;
+			animation-timeline: scroll(root block);
+			animation-range: 0 120px;
+		}
+	}
+}
+
+@keyframes gridDrift {
+	from {
+		background-position:
+			0 0,
+			0 0,
+			0 0;
+	}
+	to {
+		background-position:
+			0 28px,
+			0 28px,
+			0 0;
+	}
+}
+@keyframes projectParallax {
+	from {
+		transform: translateY(-1.2%) scale(1.03);
+	}
+	to {
+		transform: translateY(1.2%) scale(1.03);
+	}
+}
+@keyframes experienceDot {
+	from {
+		background-color: var(--line-strong);
+	}
+	to {
+		background-color: var(--accent);
+	}
+}
+@keyframes headerSettle {
+	from {
+		box-shadow: 0 0 0 0 transparent;
+		border-bottom-color: var(--line);
+	}
+	to {
+		box-shadow: var(--shadow-sm);
+		border-bottom-color: color-mix(in srgb, var(--line-strong) 45%, var(--line));
+	}
+}
+
+/* ── Project preview video ──
+   Work.astro server-renders the <img>; this is the layer project-video.ts builds
+   over it only once the card is near the viewport and the video has started
+   playing. It stays transparent until then so the still is never replaced by a
+   blank frame. */
+.project-video {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	background: var(--project-plate, var(--surface-alt));
+	opacity: 0;
+	transition: opacity 0.35s ease;
+	pointer-events: none;
+}
+.project-video.is-ready {
+	opacity: 1;
 }
 
 /* `reveal-pending` is added by src/scripts/reveal.ts, never by markup,
@@ -1289,6 +1404,56 @@
 .reveal-in {
 	animation: fadeInUp 0.45s var(--ease-out-soft) backwards;
 	animation-delay: var(--reveal-delay, 0ms);
+}
+/* Entry gestures opted into with data-reveal-kind. reveal.ts drops unknown
+   values, so anything else falls back to the upward fade above. */
+.reveal-pending[data-reveal-kind='left'] {
+	transform: translateX(-14px);
+}
+.reveal-pending[data-reveal-kind='right'] {
+	transform: translateX(14px);
+}
+.reveal-pending[data-reveal-kind='scale'] {
+	transform: scale(0.985);
+}
+@keyframes fadeInLeft {
+	from {
+		opacity: 0;
+		transform: translateX(-14px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+@keyframes fadeInRight {
+	from {
+		opacity: 0;
+		transform: translateX(14px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+@keyframes fadeInScale {
+	from {
+		opacity: 0;
+		transform: scale(0.985);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+.reveal-in[data-reveal-kind='left'] {
+	animation-name: fadeInLeft;
+}
+.reveal-in[data-reveal-kind='right'] {
+	animation-name: fadeInRight;
+}
+.reveal-in[data-reveal-kind='scale'] {
+	animation-name: fadeInScale;
 }
 
 /* ── Reading progress ── */
@@ -1346,11 +1511,28 @@
 		opacity: 1;
 		transform: none;
 	}
-	.reveal-pending {
+	.reveal-pending,
+	.reveal-pending[data-reveal-kind],
+	.reveal-in[data-reveal-kind] {
 		opacity: 1;
 		transform: none;
 	}
 	.read-progress {
+		display: none;
+	}
+	/* Explicitly off, on top of the blanket duration override below: no
+	   scroll-driven layer may move for a reader who asked for no motion. */
+	.site-header,
+	.control-grid-bg::before,
+	.project-media img,
+	.project-media video,
+	.experience-row .experience-period::before,
+	.section-head::after,
+	.section-heading::after,
+	.archive-heading::after {
+		animation: none;
+	}
+	.project-video {
 		display: none;
 	}
 	*,
@@ -1434,6 +1616,7 @@
 	.site-header,
 	.site-footer,
 	.read-progress,
+	.project-video,
 	nav[aria-label='Primary'],
 	.code-copy,
 	.copy-address,

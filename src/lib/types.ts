@@ -37,6 +37,12 @@ export interface FeaturedProject {
 	homepageLabel?: string;
 	/** Presentation image used on the home page and project case study. */
 	mockup: ImageMetadata;
+	/**
+	 * Looping preview video for the home page card, in the two formats the
+	 * card's lazy loader offers in order. The mockup above stays the poster and
+	 * the JS-off fallback, so a card without a video is still a complete card.
+	 */
+	video?: { webm: string; mp4: string };
 	/** Plate colour behind the fully contained image, including any letterboxing. */
 	mockupBackground: string;
 	mockupAlt: string;

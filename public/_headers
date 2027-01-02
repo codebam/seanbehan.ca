@@ -7,8 +7,10 @@
 # repeat visit revalidated ten files.
 #
 # Stable filenames rather than content-hashed ones, so a month of caching and
-# not a year with `immutable`: a rebuilt font, favicon or mockup should reach
-# readers within 30 days instead of never.
+# not a year with `immutable`: a rebuilt font, favicon, mockup or project
+# preview video should reach readers within 30 days instead of never. The
+# preview videos are checked in under public/media/projects/, so they get the
+# same 30-day policy as the mockup stills they animate.
 #
 # The patterns are extensions at the root and nothing else, because a `*` here
 # matches across `/` — `/*.webp` already covers `/img/profile.webp`, and a
@@ -29,6 +31,12 @@
   Cache-Control: public, max-age=2592000
 
 /*.webp
+  Cache-Control: public, max-age=2592000
+
+/*.webm
+  Cache-Control: public, max-age=2592000
+
+/*.mp4
   Cache-Control: public, max-age=2592000
 
 /*.woff2

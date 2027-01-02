@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>Viewport - motion wrapper</title>
+		<style>
+			/*
+				Capture-only wrapper for the real 1600x1000 Viewport capture.
+				The still is the photograph; this only adds a slow Ken Burns zoom.
+
+				The picture is held at 96% of the frame so the largest frame of the
+				zoom (96% x 1.04 = 99.84%) never exceeds the stage. The whole capture
+				- btop header included - stays visible at every moment of the loop,
+				and the 0.16% of exposed plate matches the card's project plate.
+				A pan on top of a zoom this size would have had 1.28px of margin to
+				move in, so the motion is the zoom alone.
+			*/
+			html,
+			body {
+				width: 1600px;
+				height: 1000px;
+				margin: 0;
+				overflow: hidden;
+				background: #0b0e14;
+			}
+			.stage {
+				position: absolute;
+				inset: 0;
+				display: grid;
+				place-items: center;
+				overflow: hidden;
+			}
+			.capture {
+				display: block;
+				width: 96%;
+				height: 96%;
+				object-fit: contain;
+				transform-origin: center center;
+				animation: viewportKenBurns 6s ease-in-out infinite both;
+			}
+			@keyframes viewportKenBurns {
+				0%,
+				100% {
+					transform: scale(1);
+				}
+				50% {
+					transform: scale(1.04);
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="stage">
+			<img class="capture" src="../../src/assets/projects/project-viewport.webp" alt="" />
+		</div>
+	</body>
+</html>
