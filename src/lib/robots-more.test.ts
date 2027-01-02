@@ -16,7 +16,19 @@ const BLOCKED = [
 	'AspiegelBot',
 	'ZoominfoBot',
 	'Yandex',
-	'MJ12bot'
+	'MJ12bot',
+	'Bytespider',
+	'CCBot'
+];
+
+const RETRIEVAL = [
+	'OAI-SearchBot',
+	'ChatGPT-User',
+	'Claude-SearchBot',
+	'Claude-User',
+	'PerplexityBot',
+	'Perplexity-User',
+	'Bingbot'
 ];
 
 describe('robots.txt sitemap directive', () => {
@@ -58,8 +70,11 @@ describe('robots.txt host rules', () => {
 		}
 	});
 
-	it('has one disallow-all group per blocked scraper and no extras', () => {
+	it('names every retrieval crawler once, then every blocked scraper, with no extras', () => {
 		const groups = body.match(/^User-agent: (?!\*).+$/gm) ?? [];
-		expect(groups.map((line) => line.slice('User-agent: '.length))).toEqual(BLOCKED);
+		expect(groups.map((line) => line.slice('User-agent: '.length))).toEqual([
+			...RETRIEVAL,
+			...BLOCKED
+		]);
 	});
 });

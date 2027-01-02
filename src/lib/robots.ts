@@ -24,8 +24,44 @@ const BLOCKED = [
 	'AspiegelBot',
 	'ZoominfoBot',
 	'Yandex',
-	'MJ12bot'
+	'MJ12bot',
+	'Bytespider',
+	'CCBot'
 ];
+
+/**
+ * Retrieval crawlers fetch a page to answer a person's question, unlike the
+ * training crawlers that build a corpus. They are named explicitly so AI
+ * clients and site-readiness checks can see the site is open to them.
+ *
+ * A named User-agent group replaces the wildcard group (RFC 9309), so every
+ * group repeats the CMS exclusions or a retrieval bot would be allowed back
+ * into /_emdash/ simply by being named. PerplexityBot also carries the
+ * generic /api/ block from the recommended baseline.
+ */
+const RETRIEVAL: { label: string; agents: string[]; extra?: string[] }[] = [
+	{ label: 'OpenAI retrieval', agents: ['OAI-SearchBot', 'ChatGPT-User'] },
+	{ label: 'Anthropic retrieval', agents: ['Claude-SearchBot', 'Claude-User'] },
+	{
+		label: 'Perplexity retrieval',
+		agents: ['PerplexityBot', 'Perplexity-User'],
+		extra: ['Disallow: /api/']
+	},
+	{ label: 'Bing / Copilot', agents: ['Bingbot'] }
+];
+
+function retrievalGroup(label: string, agents: string[], extra: string[] = []): string {
+	const groups = agents.map((bot) =>
+		[
+			`User-agent: ${bot}`,
+			'Allow: /',
+			'Allow: /_emdash/api/media/file/',
+			'Disallow: /_emdash/',
+			...extra
+		].join('\n')
+	);
+	return `# ${label}\n${groups.join('\n\n')}`;
+}
 
 export function robotsTxt(): string {
 	return `# ${site.name} — everything is crawlable by default; the blocks below are
@@ -38,6 +74,13 @@ User-agent: *
 Allow: /
 Allow: /_emdash/api/media/file/
 Disallow: /_emdash/
+Disallow: /api/
+Disallow: /admin/
+Disallow: /checkout/
+Disallow: /login/
+Crawl-delay: 1
+
+${RETRIEVAL.map((entry) => retrievalGroup(entry.label, entry.agents, entry.extra)).join('\n\n')}
 
 ${BLOCKED.map((bot) => `User-agent: ${bot}\nDisallow: /`).join('\n')}
 

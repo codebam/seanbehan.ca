@@ -11,7 +11,9 @@ const BOTS = [
 	'AspiegelBot',
 	'ZoominfoBot',
 	'Yandex',
-	'MJ12bot'
+	'MJ12bot',
+	'Bytespider',
+	'CCBot'
 ];
 
 const body = robotsTxt();
