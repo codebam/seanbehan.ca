@@ -41,7 +41,7 @@ const seanbehan = {
 		after: ' that build them.'
 	},
 	intro:
-		'Systems engineer since 2018. I design the specifications, model-routing topologies, declarative NixOS agent fleets, and deterministic verification gates that ship Wayland compositors, federated edge runtimes, and production infrastructure.',
+		'Systems engineer since 2018, designing the agent fleets and verification gates that ship production systems.',
 	writingLinkLabel: 'Read the writing',
 	email: 'sean@seanbehan.ca',
 	newsletter: {
